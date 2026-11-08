@@ -67,7 +67,8 @@ em { font-style: normal; }
 .screen [tabindex="-1"]:focus { outline: none; }
 .screen.is-hidden { visibility: hidden; pointer-events: none; }
 .screen[data-screen="home"] { --sb-h: 49px; }
-.screen[data-screen="list"] { --sb-h: 54px; }
+.screen[data-screen="list"],
+.screen[data-screen="detail"] { --sb-h: 54px; }
 
 /* 폰 폭 컨테이너: 360~440 유동 (360·393 이 검수 기준점, 440 은 가장 큰 iPhone) */
 .app {
@@ -125,6 +126,7 @@ em { font-style: normal; }
 .t-13m { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: var(--ls-s); }
 .t-12m { font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); }
 .t-11s { font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: var(--ls-s); }
+.t-11r { font-size: 11px; line-height: 15px; font-weight: 400; letter-spacing: var(--ls-s); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;

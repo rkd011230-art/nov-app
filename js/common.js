@@ -33,6 +33,20 @@
       return;
     }
 
+    // 목록 더보기 ↔ 접기 (예: 상세 분배금 내역). 숨은 줄은 CSS 가 .is-open 으로 보인다
+    var more = e.target.closest('[data-toggle-rows]');
+    if (more) {
+      var rows = document.getElementById(more.getAttribute('data-toggle-rows'));
+      if (rows) {
+        var open = !rows.classList.contains('is-open');
+        rows.classList.toggle('is-open', open);
+        more.setAttribute('aria-expanded', String(open));
+        var label = more.querySelector('span');
+        if (label) label.textContent = open ? '접기' : '더보기';
+      }
+      return;
+    }
+
     // 검색어 지우기
     var clear = e.target.closest('[data-clear]');
     if (clear) {

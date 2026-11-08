@@ -8,8 +8,9 @@ Figma `xnZg8ukl3gdChjaRIRy0Vg` (58 강용선) 페이지 `내보내기용`의 360
 |---|---|---|---|---|---|
 | 홈 A | `#/` | `css/home.css` | `1945:6909` | `1964:7040` | 완료 2026-11-08 |
 | 107 상품 목록 | `#/list` | `css/list.css` | `1893:3697` | `1979:7678` | 완료 2026-11-09 |
+| 105 상품 상세 (+분배금 펼침) | `#/detail` | `css/detail.css` | `1937:6909` (펼침 `1955:6922`) | `2009:7678` | 완료 2026-11-09 |
 
-다음 순서: 105 상세(+분배금 펼침, `#/detail` 로 연결 예정 — 목록 카드 링크가 이미 가리킴), 99 뉴스, 106, 100·101, 102·103·104. 홈 B(`1945:7126`)는 위 시트가 접힌 상태라 따로 다룬다.
+다음 순서: 99 뉴스, 106, 100·101, 102·103·104. 홈 B(`1945:7126`)는 위 시트가 접힌 상태라 따로 다룬다.
 
 ## 실행
 
@@ -27,11 +28,11 @@ npm run start   # 빌드본을 http://localhost:5180 에서
 ## 구조
 
 ```
-index.html          모든 화면 마크업 원본. <section class="screen" data-screen="home|list">
+index.html          모든 화면 마크업 원본. <section class="screen" data-screen="home|list|detail">
 css/base.css        토큰·글자·칩·버튼·하트 + 앱 틀(.screen) + 상태바 자리(.top-veil) + 설치 모드 규칙
 css/<화면>.css      화면 전용
 js/app.js           화면 전환(#/ 경로, 앞으로=오른쪽에서 밀려 들어옴, 뒤로=반대), 뒤로가기 기록
-js/common.js        하트 토글, 새로고침 회전, 정렬 칩 단일 선택, 검색어 지우기
+js/common.js        하트 토글, 새로고침 회전, 정렬 칩 단일 선택, 더보기↔접기, 검색어 지우기
 app/layout.tsx      Apple 웹앱·뷰포트 메타, CSS 묶기
 app/page.tsx        index.html 의 body 를 그대로 그리고 JS 두 개를 붙임
 app/manifest.ts     /manifest.webmanifest (fullscreen, 세로, 아이콘)
@@ -67,6 +68,7 @@ _ref/               검수용 (Figma 렌더, 웹 캡처, 도구) — 배포 대�
 # 1) 360·393 캡처 (헤드리스 Chrome 은 창 최소 폭이 500이라 _ref/frame.html iframe 으로 폭을 고정)
 sh _ref/tools/shot.sh "index.html#/" home 2042
 sh _ref/tools/shot.sh "index.html#/list" list 1341
+sh _ref/tools/shot.sh "index.html#/detail" detail 3542
 # 2) 구간별 차이 + [Figma | 웹 | 차이] 이미지
 python _ref/tools/cmp.py _ref/home-360.png _ref/web-home-360.png _ref/c360 0 360 340 760
 # 3) 요소별 몇 px 어긋났는지
@@ -84,7 +86,17 @@ Figma 렌더는 `get_screenshot`(maxDimension = 화면 높이)으로 받아 `_re
 - **393 2열 카드**: 웹은 175.5 두 칸 + 간격 10, Figma 는 175 + 간격 11. 왼쪽 열 하트가 0.5px 다름.
 - **분배금 글자 안쪽 15px**: Figma 그대로(판매수익은 16). 금액 위 간격도 주문가능현금 0 / 아래 두 칸 2 로 Figma 그대로.
 - **홈 A 스파크라인은 인기 2위 카드에만** 있다(Figma 그대로).
-- 아직 화면이 없는 링크(뉴스·내 투자·상품 상세 `#/detail`)는 눌러도 그대로 있다.
+- 아직 화면이 없는 링크(뉴스·내 투자)는 눌러도 그대로 있다. 목록의 모든 카드는 같은 105 상세(CoRE 미국S&P500배당귀족커버드콜)로 간다.
+
+### 105 상세
+
+- 좌표 점검: `chrome --headless=new --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom file:///.../_ref/test-detail.html` → Figma 360 좌표와 0.6px 넘게 다른 요소에 ✗ 표시, 분배금 펼침 줄 위치·토글·넘침·깨진 그림도 찍힘. 남는 ✗ 는 아래 항목과 가운데 정렬 블록(x 비교 무의미)뿐.
+- **Figma 선은 y 바로 위 픽셀 줄에 그려진다**: 누적 수익률 격자선 top 은 Figma y - 1(그래서 ✗ y-1). 점선은 2 칠·2 빔, x=-1 에서 시작.
+- **레이어 흐림은 Figma 화면 렌더가 SVG export 의 절반 세기**: 투자 비중 띠의 빛(`band-glow.svg`)은 export 의 `stdDeviation 50` 을 25 로 바꾸고, 흐림이 퍼지게 그림 둘레 100 을 포함(clipPath 제거). 그림자(drop/inner shadow)는 export 값 그대로 맞다.
+- **위험 카드 글자**: Figma 첫 카드만 top 17(나머지 15) — 그대로 따름.
+- **보유 종목 칩 간격 6 고정**(Figma 4~6 들쭉날쭉). 이름과 등락률 사이는 공백 하나(한 span 안).
+- **소개 카드 머리 그림**: Figma 는 361 폭 사각형을 카드로 잘라 보여준다 → 왼쪽 기준 361, 카드가 더 넓으면 늘림.
+- **더보기 버튼 폭** 75(Figma 80) — 배경이 없어 글자·화살표 위치는 같다.
 
 ### 107 에서 Figma 와 일부러 다르게 한 것 (Figma 안에서 카드마다 달라 하나의 규칙으로 맞춤)
 
@@ -98,6 +110,14 @@ Figma 렌더는 `get_screenshot`(maxDimension = 화면 높이)으로 받아 `_re
 
 `download_assets` 의 통짜 export 는 섹션·화면·카드 배경을 합성해서 준다. 아이콘은 `get_design_context` 의 단독 에셋 URL 을 쓰고, 차트처럼 통짜가 필요하면 `python _ref/tools/strip_export_bg.py <svg>` 로 배경을 걷어낸다(clipPath 안 흰 사각형은 남김). 늘어나야 하는 SVG 는 `preserveAspectRatio="none"` + 선에 `vector-effect="non-scaling-stroke"`.
 
-## 배포
+## 저장소 · 배포 (2026-11-09)
 
-아직 안 함. 스타벅스처럼 비공개 GitHub 저장소 + Vercel(로그인 없이 열리게)로 올리면 휴대폰에서 HTTPS 주소로 설치할 수 있다 — 사용자 확인 후 진행.
+| | |
+|---|---|
+| 저장소 | [rkd011230-art/nov-app](https://github.com/rkd011230-art/nov-app) — **비공개** |
+| 배포 | <https://nov-app.vercel.app> — 로그인 없이 열린다 (미리보기: `/preview.html`) |
+
+- `main` 에 푸시하면 Vercel 이 자동으로 다시 배포한다(프로젝트 `nov-app`, GitHub 연결됨). `vercel ls nov-app` 으로 Ready 확인.
+- 새 Vercel 프로젝트에 기본으로 켜지는 **Vercel Authentication(SSO 보호)은 껐다** — 켜져 있으면 링크를 받은 사람이 Vercel 로그인을 요구받는다. 확인: `vercel project protection nov-app`.
+- 이 저장소의 git 작성자는 저장소 로컬 설정(`rkd01 <rkd011230@gmail.com>`, 스타벅스와 같음). 이 PC 에 전역 설정이 없다.
+- 휴대폰 설치: 배포 주소를 열고 홈 화면에 추가 → **홈 화면 아이콘으로 실행**. 실제 기기 확인은 아직.

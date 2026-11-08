@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>상세 좌표 점검</title></head>
+<body>
+<pre id="out">running</pre>
+<iframe id="f" src="../index.html#/detail" width="360" height="800" style="border:0"></iframe>
+<script>
+  // Figma 360 `1937:6909` 좌표 [x, y, w, h] — 글자는 줄 상자 기준
+  var FIG = {
+    'risk chip':      ['.dt-risk', 28, 102, 52, 21],
+    'name':           ['.dt-name', 28, 131, null, 24],
+    'price':          ['.dt-price', 27.5, 164, null, 31],
+    'change':         ['.dt-change', 28, 199, null, 20],
+    'chip 1':         ['.dt-summary .chip', 28, 225, 51, 18],
+    'chart':          ['.dt-chart', 2, 271, 358, 141.85],
+    'period 1일':     ['.dt-period button', 28, 440, 40, 24],
+    'period filter':  ['.dt-filter', 297, 436, 32, 32],
+    'card 1':         ['.dt-card', 16, 500, 161, 107],
+    'card chip':      ['.dt-card-chip', 107, 508, 46, 20],
+    'card1 text':     ['.dt-card--price > p', 28, 576, null, 20],
+    'tabs':           ['.dt-tabs', 0, 631, 360, 55],
+    'tab 1':          ['.dt-tab', 20, 653, null, 24],
+    'tab 2':          ['.dt-tab:nth-child(2)', 128, 653, null, 24],
+    'info':           ['.dt-info', 16, 735, 328, 165],
+    'info title':     ['.dt-info-head h2', 32, 791, null, 24],
+    'info text':      ['.dt-info > p', 32, 840, null, 40],
+    'stats':          ['.dt-stats', 16, 912, 328, 84],
+    'stats dt1':      ['.dt-stats dl dt', 97, 933, null, 20],
+    'stats dd1':      ['.dt-stats dl dd', 97, 953, null, 26],
+    'stats dt2':      ['.dt-stats dl:nth-of-type(2) dt', 263, 933, null, 20],
+    'band':           ['.dt-band', 0, 1076, 360, 394],
+    'band title':     ['.dt-band .dt-head h2', 16, 1100, null, 25],
+    'band note':      ['.dt-band .dt-note', 123, 1108, null, 17],
+    'band lead':      ['.dt-band-lead', 33, 1202, null, 48],
+    'holding 1':      ['.dt-co', 16, 1309, 135, 36],
+    'holding row2':   ['.dt-holdings > div:nth-child(2) .dt-co', 16, 1353, 180, 36],
+    'band more':      ['.dt-band .dt-more', 0, 1418, 360, 52],
+    'band more btn':  ['.dt-band .dt-more button', 144, 1428, 80, 32],
+    'risk title':     ['.dt-risk-title h2', 16, 1550, null, 25],
+    'gauge img':      ['.dt-gauge > img', 104, 1623, 152, 152],
+    'gauge chip':     ['.dt-gauge-chip', 79, 1629, 52, 21],
+    'gauge num':      ['.dt-gauge-num', null, 1673, null, 52],
+    'risk desc':      ['.dt-risk-desc', null, 1772, null, 40],
+    'risk card 1':    ['.dt-risk-card', 16, 1862, 156, 171],
+    'risk card1 p':   ['.dt-risk-card > p', 31, 1879, null, 40],
+    'risk card1 num': ['.dt-risk-card > strong', 31, 1989, null, 31],
+    'risk card2':     ['.dt-risk-card:nth-child(2)', 184, 1862, 156, 171],
+    'dots':           ['.dt-dots', 168, 2040, 24, 6],
+    'return title':   ['.dt-return-head h2', 16, 2126, null, 25],
+    'seg':            ['.dt-seg', 129, 2125, 215, 27],
+    'seg 1주':        ['.dt-seg button', 131, 2127, 34, 23],
+    'return big':     ['.dt-big', null, 2199, null, 52],
+    'return desc':    ['.dt-return-desc', null, 2261, null, 40],
+    'axis %':         ['.dt-graph .axis', 16, 2343, null, 15],
+    'axis 8':         ['.dt-graph .axis:nth-of-type(2)', 16, 2365, null, 15],
+    'grid 1':         ['.dt-graph .grid', 0, 2381, 360, 1],
+    'grid base':      ['.dt-graph .grid--base', 0, 2525, 360, 1],
+    'return chart':   ['.dt-graph > img', -2, 2422, 362.15, 102.87],
+    'pay title':      ['.dt-pay-title h2', 16, 2605, null, 25],
+    'pay note':       ['.dt-pay-title .dt-note', 104, 2613, null, 17],
+    'pay big':        ['.dt-pay-big', null, 2678, null, 52],
+    'pay desc':       ['.dt-pay-desc', null, 2740, null, 40],
+    'pay 2026':       ['.dt-pay-table li', 16, 2830, 328, 21],
+    'pay 11월':       ['.dt-pay-table li:nth-child(2)', 16, 2875, 328, 21],
+    'pay chip':       ['.dt-pay-chip', 52, 2876, 55, 20],
+    'pay 10월':       ['.dt-pay-table li:nth-child(3)', 16, 2912, 328, 21],
+    'pay 9월':        ['.dt-pay-table li:nth-child(4)', 16, 2949, 328, 21],
+    'pay more':       ['.dt-pay-more', 0, 2999, 360, 52],
+    'pay more btn':   ['.dt-pay-more button', 144, 3009, 80, 32],
+    'inv title':      ['.dt-inv-title h2', 16, 3131, null, 25],
+    'inv note':       ['.dt-inv-title .dt-note', 220, 3139, null, 17],
+    'inv head':       ['.dt-inv-head', 16, 3204, null, 24],
+    'ratio':          ['.dt-ratio', 16, 3240, 328, 12],
+    'ratio fill':     ['.dt-ratio span', 16, 3240, 230, 12],
+    'ratio labels':   ['.dt-ratio-labels', 16, 3260, 328, 17],
+    'hold':           ['.dt-hold', 16, 3301, 328, 160],
+    'hold title':     ['.dt-hold h3', 32, 3317, null, 20],
+    'hold base':      ['.dt-hold .dt-base', 271, 3319, 57, 17],
+    'hold row1':      ['.dt-hold li', 32, 3353, 296, 20],
+    'hold bar1':      ['.dt-hold li .bar i', 128, 3359, 18, 8],
+    'hold bar2':      ['.dt-hold li:nth-child(2) .bar i', 128, 3395, 70, 8],
+    'hold bar3':      ['.dt-hold li:nth-child(3) .bar i', 128, 3431, 120, 8],
+    'hold row3':      ['.dt-hold li:nth-child(3)', 32, 3425, 296, 20],
+    'disclaimer':     ['.dt-disclaimer', 16, 3477, null, 17]
+  };
+  var f = document.getElementById('f');
+  f.addEventListener('load', function () {
+    setTimeout(function () {
+      var d = f.contentDocument, S = d.querySelector('[data-screen=detail]');
+      var r = [], app = S.querySelector('.app').getBoundingClientRect();
+      var W = +(new URLSearchParams(location.search).get('w') || 360);
+      f.width = W;
+      var app = S.querySelector('.app').getBoundingClientRect();
+      Object.keys(FIG).forEach(function (k) {
+        var v = FIG[k], el = S.querySelector(v[0]);
+        if (!el) { r.push('MISSING ' + k); return; }
+        var b = el.getBoundingClientRect();
+        var got = [b.left - app.left, b.top - app.top, b.width, b.height];
+        var bad = [];
+        ['x', 'y', 'w', 'h'].forEach(function (n, i) {
+          var want = v[i + 1];
+          if (want === null || W !== 360) return;
+          var dlt = got[i] - want;
+          if (Math.abs(dlt) > 0.6) bad.push(n + (dlt > 0 ? '+' : '') + (Math.round(dlt * 100) / 100));
+        });
+        r.push((bad.length ? '✗ ' : '  ') + k + '  [' + got.map(function (n) { return Math.round(n * 100) / 100; }).join(', ') + ']' + (bad.length ? '  ' + bad.join(' ') : ''));
+      });
+      r.push('app h ' + Math.round(app.height));
+      // 더보기 토글
+      var btn = S.querySelector('[data-toggle-rows]'), ul = d.getElementById('pay-rows');
+      var h0 = ul.getBoundingClientRect().height; btn.click();
+      var h1 = ul.getBoundingClientRect().height;
+      // 펼침 Figma 360 `1955:6922`: 8월 2986, 2025년 3290, 12월 3335, 더보기 3385
+      var top = function (el) { return Math.round((el.getBoundingClientRect().top - app.top) * 100) / 100; };
+      r.push('open rows: 8월 ' + top(ul.children[4]) + ' / 2025년 ' + top(ul.children[12]) + ' / 12월 ' + top(ul.children[13]) + ' / 더보기 ' + top(S.querySelector('.dt-pay-more')) + '  (Figma 2986 / 3290 / 3335 / 3385)');
+      r.push('toggle: open=' + ul.classList.contains('is-open') + ' aria=' + btn.getAttribute('aria-expanded') + ' label=' + btn.querySelector('span').textContent + ' h ' + Math.round(h0) + '->' + Math.round(h1));
+      btn.click();
+      r.push('toggle back: open=' + ul.classList.contains('is-open') + ' label=' + btn.querySelector('span').textContent);
+      // 넘침
+      var over = [];
+      S.querySelectorAll('.app *').forEach(function (el) {
+        if (el.closest('.dt-cards, .dt-holdings, .dt-risk-cards')) return;
+        var b = el.getBoundingClientRect();
+        if (b.width && (b.right > app.right + 2.5 || b.left < app.left - 2.5)) over.push(el.className || el.tagName);
+      });
+      r.push('overflow: ' + (over.length ? over.join(' | ') : 'none'));
+      var broken = Array.prototype.filter.call(d.images, function (i) { return !i.complete || i.naturalWidth === 0; }).map(function (i) { return i.getAttribute('src'); });
+      r.push('images broken: ' + (broken.length ? broken.join(',') : 'none'));
+      document.getElementById('out').textContent = r.join('\n');
+    }, 2000);
+  });
+</script>
+</body>
+</html>

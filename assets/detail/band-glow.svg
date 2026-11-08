@@ -1,0 +1,18 @@
+<svg width="394" height="345" viewBox="-100 -100 394 345" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="exp-band-glow">
+<g id="Ellipse 311" filter="url(#filter0_f_1251_5316)">
+<path d="M194 145C194 120.86 183.78 97.7087 165.589 80.6391C147.398 63.5696 122.726 1.82252e-06 97 0C71.274 -1.82252e-06 46.6017 63.5696 28.4107 80.6391C10.2196 97.7087 3.88452e-06 120.86 0 145L97 145H194Z" fill="url(#paint0_radial_1251_5316)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_1251_5316" x="-100" y="-100" width="394" height="345" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="25" result="effect1_foregroundBlur_1251_5316"/>
+</filter>
+<radialGradient id="paint0_radial_1251_5316" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(97 141.268) rotate(-90) scale(60.2382 64.1958)">
+<stop stop-color="#F9F9FF"/>
+<stop offset="1" stop-color="#2B3192"/>
+</radialGradient>
+</defs>
+</svg>

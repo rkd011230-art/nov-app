@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" width="361" height="93" viewBox="0 0 361 93" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="exp-info-head" clip-path="url(#clip0_1251_5316)">
+<g id="Rectangle 1485921">
+<rect width="361" height="93" fill="#D9D9D9"/>
+<rect width="361" height="93" fill="url(#paint0_linear_1251_5316)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_1251_5316" x1="180.5" y1="2.293e-06" x2="206.083" y2="125.874" gradientUnits="userSpaceOnUse">
+<stop stop-color="#3B3B3B"/>
+<stop offset="1" stop-color="#1E1E1E"/>
+</linearGradient>
+<clipPath id="clip0_1251_5316">
+<rect width="361" height="93" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -19,9 +19,16 @@ PATTERNS = [
 for path in sys.argv[1:]:
     s = open(path, encoding='utf-8').read()
     total = 0
+    # clipPath·mask 안의 도형은 잘라내기용이라 지우면 그림 전체가 사라진다 → 잠시 빼 두었다가 되돌림
+    keep = []
+    def stash(m):
+        keep.append(m.group(0))
+        return f'@@KEEP{len(keep) - 1}@@'
+    s = re.sub(r'<(clipPath|mask)\b.*?</\1>', stash, s, flags=re.S)
     for p in PATTERNS:
         s, n = re.subn(p, '', s)
         total += n
+    s = re.sub(r'@@KEEP(\d+)@@', lambda m: keep[int(m.group(1))], s)
     open(path, 'w', encoding='utf-8').write(s)
     left = re.findall(r'fill="(#414141|#444444|#F3F4F6)"', s)
     print(f'{path}: removed {total}, leftover bg fills {left}')

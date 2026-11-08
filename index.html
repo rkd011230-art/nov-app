@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/list.css">
+  <link rel="stylesheet" href="css/detail.css">
 </head>
 <body>
   <div class="nov">
@@ -410,6 +411,170 @@
             </div>
           </div>
         </main>
+      </div>
+    </section>
+
+
+    <!-- 105 상품 상세 · Figma 360 1937:6909 / 393 2009:7678 (분배금 펼침 360 1955:6922) -->
+    <section class="screen is-hidden" data-screen="detail" aria-label="상품 상세" inert>
+      <div class="app detail">
+        <div class="top-veil" aria-hidden="true"></div>
+
+        <header class="dt-gnb">
+          <a class="icon-btn icon-btn--44 dt-back" href="#/" data-back aria-label="뒤로"><img src="assets/detail/back.svg" width="24" height="24" alt=""></a>
+          <button class="fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+            <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
+          </button>
+        </header>
+
+        <section class="dt-summary" aria-label="상품 요약">
+          <span class="dt-risk t-11s">낮은 위험</span>
+          <h1 class="dt-name t-16s">CoRE 미국S&amp;P500배당귀족커버드콜(합성)</h1>
+          <p class="dt-price">7,560원</p>
+          <p class="dt-change t-14m">250원 (+2.23%)</p>
+          <div class="chip-row"><span class="chip t-11s">S&amp;P500</span><span class="chip t-11s">커버드콜</span></div>
+        </section>
+
+        <img class="dt-chart" src="assets/detail/chart-main.svg" width="358" height="142" alt="최근 가격 그래프">
+
+        <div class="dt-period" data-single role="group" aria-label="기간">
+          <button class="t-14m" type="button" aria-pressed="true">1일</button>
+          <button class="t-14m" type="button" aria-pressed="false">1주</button>
+          <button class="t-14m" type="button" aria-pressed="false">3달</button>
+          <button class="t-14m" type="button" aria-pressed="false">1년</button>
+          <button class="t-14m" type="button" aria-pressed="false">5년</button>
+          <button class="dt-filter" type="button" aria-pressed="false" aria-label="기간 설정"><img src="assets/detail/filter.svg" width="32" height="32" alt=""></button>
+        </div>
+
+        <div class="dt-cards" aria-label="한눈에 보기">
+          <div class="dt-card dt-card--price">
+            <img src="assets/detail/card-price.svg" width="169" height="107" alt="">
+            <p class="t-14s">원래 가격보다 비싸요</p>
+            <p class="dt-card-chip t-12m">+2.5%</p>
+          </div>
+          <div class="dt-card dt-card--soft">
+            <img src="assets/detail/card-dividend.png" width="161" height="107" alt="">
+            <p class="t-14s">한달에 한번<br>평균 1%를 나눠줘요</p>
+          </div>
+          <div class="dt-card dt-card--soft">
+            <img src="assets/detail/card-consumer.png" width="161" height="107" alt="">
+            <p class="t-14s">미국 상장된<br>소비재에 투자해요.</p>
+          </div>
+        </div>
+
+        <div class="dt-tabs" role="tablist">
+          <button class="dt-tab t-16s" type="button" role="tab" aria-selected="true">쉽게 알아보기</button>
+          <button class="dt-tab t-16m" type="button" role="tab" aria-selected="false">상세정보</button>
+        </div>
+
+        <article class="dt-info">
+          <div class="dt-info-head">
+            <img src="assets/detail/info-head.svg" width="361" height="93" alt="">
+            <img class="dt-info-logo" src="assets/detail/info-logo.svg" width="28" height="28" alt="CoRE">
+            <h2 class="t-16s">CoRE 미국S&amp;P500배당귀족커버드콜(합성)</h2>
+          </div>
+          <p class="t-14m">미국 S&amp;P500 구성종목 중 <br>지난 25년간 꾸준히 배당이 증가한 기업에 투자해요.</p>
+        </article>
+
+        <div class="dt-stats">
+          <img class="dt-stat-pie" src="assets/detail/stats-pie.svg" width="48" height="48" alt="">
+          <img class="dt-stat-move" src="assets/detail/stats-transfer.svg" width="53" height="40" alt="">
+          <dl><dt class="t-14m">분배율</dt><dd class="t-20s">12.8%</dd></dl>
+          <dl><dt class="t-14m">거래빈도</dt><dd class="t-20s">높음</dd></dl>
+        </div>
+
+        <section class="dt-band" aria-label="투자 비중 정보">
+          <img class="dt-band-glow" src="assets/detail/band-glow.svg" width="394" height="345" alt="">
+          <div class="dt-head"><h2 class="t-18s">투자 비중 정보</h2><span class="dt-note t-12m">*최근 1개월 기준</span></div>
+          <p class="dt-band-lead t-16s">S&amp;P500지수에서 <br>고배당 종목으로 골라 비슷한 비중으로 투자해요.</p>
+          <div class="dt-holdings">
+            <div>
+              <span class="dt-co t-12m"><img src="assets/detail/logo-caterpillar.png" alt=""><span>캐터필러 <em class="is-up">+2.3%</em></span></span>
+              <span class="dt-co t-12m"><img src="assets/detail/logo-roper.png" alt=""><span>로퍼 테크놀로지 <em class="is-up">+10.6%</em></span></span>
+              <span class="dt-co t-12m"><img src="assets/detail/logo-walmart.png" alt=""><span>월마트 <em class="is-up">+1.3%</em></span></span>
+              <span class="dt-co t-12m"><img src="assets/detail/logo-clorox.png" alt=""><span>클로락스 <em class="is-down">-1.6%</em></span></span>
+            </div>
+            <div>
+              <span class="dt-co t-12m"><img src="assets/detail/logo-stanley.png" alt=""><span>스탠리 블랙 앤 데커 <em class="is-down">-2.1%</em></span></span>
+              <span class="dt-co t-12m"><img src="assets/detail/logo-mcdonalds.png" alt=""><span>맥도날드 <em class="is-up">+1.5%</em></span></span>
+              <span class="dt-co t-12m"><img src="assets/detail/logo-mccormick.png" alt=""><span>맥코믹 앤 컴퍼니 <em class="is-up">+2.7%</em></span></span>
+            </div>
+          </div>
+          <div class="dt-more"><button class="t-14m" type="button">더보기 <img src="assets/detail/chevron-down-light.svg" width="16" height="16" alt=""></button></div>
+        </section>
+
+        <div class="dt-head dt-risk-title"><h2 class="t-18s">분석한 위험수준</h2></div>
+        <div class="dt-gauge">
+          <img src="assets/detail/gauge.svg" width="152" height="152" alt="">
+          <span class="dt-gauge-chip t-11s">낮은 위험</span>
+          <p class="dt-gauge-num">2</p>
+        </div>
+        <p class="dt-center-text dt-risk-desc t-14m">2등급으로 <br>낮은 위험 수준으로 평가했어요.</p>
+
+        <div class="dt-risk-cards" aria-label="위험 요인">
+          <div class="dt-risk-card"><img src="assets/detail/risk-card-1.svg" width="168" height="171" alt=""><p class="t-14m">높은 채권 비중으로<br>변동성이 비교적 낮아요.</p><strong>57%</strong></div>
+          <div class="dt-risk-card"><img src="assets/detail/risk-card-2.svg" width="168" height="171" alt=""><p class="t-14m">커버드콜 전략으로<br>하락에 일부 대비해요.</p><strong>주 1회</strong></div>
+          <div class="dt-risk-card"><img src="assets/detail/risk-card-3.svg" width="172" height="171" alt=""><p class="t-14m">주식의 비중으로<br>약간의 위험이 있어요.</p><strong>33%</strong></div>
+        </div>
+        <div class="dt-dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span></div>
+
+        <div class="dt-return-head">
+          <h2 class="t-18s">누적 수익률</h2>
+          <div class="dt-seg" data-single role="group" aria-label="기간">
+            <button class="t-14m" type="button" style="--c:19px" aria-pressed="true">1주</button>
+            <button class="t-14m" type="button" style="--c:55px" aria-pressed="false">1달</button>
+            <button class="t-14m" type="button" style="--c:92.5px" aria-pressed="false">3달</button>
+            <button class="t-14m" type="button" style="--c:130px" aria-pressed="false">1년</button>
+            <button class="t-14m" type="button" style="--c:181px" aria-pressed="false">상장이후</button>
+          </div>
+        </div>
+        <p class="dt-big"><b>5.8</b><small>%</small></p>
+        <p class="dt-center-text dt-return-desc t-14m">커버드콜 상품 특성상 <br>분배금을 포함한 수익률로 알려드려요.</p>
+        <div class="dt-graph" aria-hidden="true">
+          <span class="axis t-11r" style="top:0">(%)</span>
+          <span class="axis t-11r" style="top:22px">8</span><span class="grid" style="top:37px"></span>
+          <span class="axis t-11r" style="top:58px">6</span><span class="grid" style="top:73px"></span>
+          <span class="axis t-11r" style="top:94px">4</span><span class="grid" style="top:109px"></span>
+          <span class="axis t-11r" style="top:130px">2</span><span class="grid" style="top:145px"></span>
+          <span class="axis t-11r" style="top:166px">0</span><span class="grid grid--base" style="top:181px"></span>
+          <img src="assets/detail/chart-return.svg" width="362" height="103" alt="">
+        </div>
+
+        <div class="dt-head dt-pay-title"><h2 class="t-18s">분배금 내역</h2><span class="dt-note t-12m">*현재가 기준</span></div>
+        <p class="dt-big dt-pay-big"><b>90</b><small>원</small></p>
+        <p class="dt-center-text dt-pay-desc t-14m">11월 26일까지 구매하면<br>1주당 약 90원을 받아요.</p>
+        <ul class="dt-pay-table" id="pay-rows">
+          <li class="dt-year"><span>2026년</span><span>12.8%</span></li>
+          <li><span>11월 <em class="dt-pay-chip">지급예정</em></span><span>1.2%</span></li>
+          <li><span>10월</span><span>0.9%</span></li>
+          <li><span>9월</span><span>1.1%</span></li>
+          <li class="is-extra"><span>8월</span><span>1.3%</span></li>
+          <li class="is-extra"><span>7월</span><span>1.1%</span></li>
+          <li class="is-extra"><span>6월</span><span>1.2%</span></li>
+          <li class="is-extra"><span>5월</span><span>1.3%</span></li>
+          <li class="is-extra"><span>4월</span><span>1.0%</span></li>
+          <li class="is-extra"><span>3월</span><span>1.3%</span></li>
+          <li class="is-extra"><span>2월</span><span>1.1%</span></li>
+          <li class="is-extra"><span>1월</span><span>1.3%</span></li>
+          <li class="is-extra dt-year"><span>2025년</span><span>12.1%</span></li>
+          <li class="is-extra"><span>12월</span><span>1.2%</span></li>
+        </ul>
+        <div class="dt-more dt-more--light dt-pay-more"><button class="t-14m" type="button" aria-expanded="false" aria-controls="pay-rows" data-toggle-rows="pay-rows"><span>더보기</span> <img src="assets/detail/chevron-down-dark.svg" width="16" height="16" alt=""></button></div>
+
+        <div class="dt-head dt-inv-title"><h2 class="t-18s">이 상품을 산 투자자의 수익률</h2><span class="dt-note t-12m">*최근 1년 기준</span></div>
+        <p class="dt-inv-head t-16s">10명 중 7명이 수익을 보고 있어요.</p>
+        <div class="dt-ratio" role="img" aria-label="수익 중 7명, 손실 중 3명"><span></span></div>
+        <div class="dt-ratio-labels t-12m"><span>수익 중 7명</span><span>손실 중 3명</span></div>
+        <div class="dt-hold">
+          <h3 class="t-14s">오래 들고 있을수록 더 벌었어요</h3>
+          <span class="dt-base t-12m">10만원 기준</span>
+          <ul>
+            <li><span class="t-14m">3개월 미만</span><span class="bar"><i style="width:15%"></i></span><b class="t-14s">+1,200원</b></li>
+            <li><span class="t-14m">3개월~1년</span><span class="bar"><i style="width:58.33%"></i></span><b class="t-14s">+4,800원</b></li>
+            <li class="is-best"><span class="t-14m">1년 이상</span><span class="bar"><i style="width:100%"></i></span><b class="t-14s">+8,200원</b></li>
+          </ul>
+        </div>
+        <p class="dt-disclaimer t-12m">과거 수익률이 앞으로의 수익을 보장하진 않아요.</p>
       </div>
     </section>
 
