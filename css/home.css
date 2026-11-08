@@ -1,0 +1,254 @@
+/* 홈 A — Figma 360 `1945:6909` / 393 `1964:7040`
+   오른쪽에 붙는 요소는 right 로, 꽉 차는 요소는 left+right 로 잡아서
+   360 과 393 을 같은 규칙으로 맞춘다. 화면 높이 2042 (360·393 동일). */
+
+.home { padding-bottom: calc(103px + var(--safe-bottom)); }
+
+/* ── 1. 투자 개요 (흰 시트) ───────────────────────── */
+/* 설치 앱에서 상태바 자리가 바뀌면(--top-shift) 시트 높이와 안의 요소를 같이 옮긴다 */
+.overview {
+  position: relative;
+  height: calc(347px + var(--top-shift));
+  background: var(--card);
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  /* 도넛 묶음은 오른쪽 기준: 360 에서의 x + (폭 - 360) */
+  --dx: calc(100% - 360px);
+}
+.overview > * { position: absolute; translate: 0 var(--top-shift); }
+
+.ov-profile {
+  left: 16px; top: 57px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(139deg, #2a73b7 0%, #133351 87%);
+}
+.ov-profile img {
+  position: absolute;
+  left: -7.36%; top: -4.47%;
+  width: 111.76%; height: 111.76%;
+}
+
+.ov-bell { right: 53px; top: 53px; }
+.ov-menu { right: 5px; top: 53px; }
+
+.ov-greet { left: 16px; top: 118px; color: var(--text-body); }
+.ov-greet em { color: var(--brand); }
+
+.ov-refresh {
+  right: 16px; top: 124px;
+  width: 32px; height: 32px;
+  border-radius: 43px;
+  background: #000;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+.ov-refresh img { position: absolute; left: 3px; top: 4px; }
+
+.ov-points-label {
+  left: 16px; top: 187px;
+  display: flex; align-items: center; gap: 2px;
+  color: var(--text-body);
+}
+.ov-points-label span { opacity: 0.6; }
+
+.ov-amount { left: 16px; top: 212px; color: var(--text-body); white-space: nowrap; }
+
+/* 도넛 (52 / 36 / 12) */
+.ov-arc { pointer-events: none; }
+.ov-arc--52 { left: calc(185.53px + var(--dx)); top: 169.4px; }
+.ov-arc--36 { left: calc(268.58px + var(--dx)); top: 185.26px; }
+.ov-arc--12 { left: calc(296.63px + var(--dx)); top: 205.14px; }
+
+.ov-pill {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 37px;
+  color: #fff;
+  white-space: nowrap;
+}
+.ov-pill--52 {
+  left: calc(180px + var(--dx)); top: 199px; width: 39px; height: 20px;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.61);
+  -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px);
+}
+.ov-pill--52 span {
+  background: linear-gradient(90deg, #2b8eff 8.621%, #1a5599 93.103%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.ov-pill--36,
+.ov-pill--12 {
+  background: rgba(86, 86, 86, 0.32);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.ov-pill--36 { left: calc(286px + var(--dx)); top: 181px; width: 36px; height: 18px; }
+.ov-pill--12 { left: calc(311px + var(--dx)); top: 221px; width: 36px; height: 17px; }
+
+.ov-invest {
+  left: 16px; right: 16px; top: 271px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 2px 2px 12.8px rgba(255, 255, 255, 0.2), 0 0 4px rgba(0, 0, 0, 0.25);
+}
+
+.ov-handle {
+  left: 50%; top: 336px;
+  width: 52px; height: 3px;
+  margin-left: -26px;
+  border-radius: 1.5px;
+  background: var(--handle);
+}
+
+/* ── 2. 내 투자 (어두운 카드) ─────────────────────── */
+.summary {
+  position: relative;
+  margin: 8px 4px 0;
+  height: 383px;
+  padding: 35px 20px 0;
+  border-radius: 28px;
+  background: var(--dark);
+  color: var(--text-ondark);
+}
+
+.sum-head { display: flex; align-items: flex-start; gap: 2px; }
+.sum-head img { margin-top: 2px; }
+
+.sum-amount-row { display: flex; align-items: center; gap: 7px; margin-top: 1px; height: 33px; }
+.sum-amount { white-space: nowrap; }
+.sum-refresh {
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px;
+  margin-top: 1px;
+  border-radius: 43px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.sum-change { margin-top: 4px; color: var(--up-dark); }
+
+.sum-badge {
+  position: absolute;
+  right: 20px; top: 35px;
+  width: 75px; height: 75px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(143.84deg, rgba(50, 95, 209, 0.4) 9.518%, rgba(74, 68, 130, 0.4) 106.69%);
+  box-shadow: 0 0 26.4px -5px rgba(5, 46, 255, 0.25);
+}
+.sum-badge::after {
+  content: "";
+  position: absolute; inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sum-badge img { position: absolute; left: 0; top: 0; }
+.sum-badge p { position: absolute; left: 0; right: 0; top: 52px; text-align: center; }
+
+.sum-box {
+  border-radius: 20px;
+  background: var(--dark-inner);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  height: 72px;
+  padding: 13px 15px 0;
+}
+.sum-box dt { color: var(--brand); }
+.sum-box dd { margin: 0; white-space: nowrap; }
+.sum-box--cash { margin-top: 17px; }
+.sum-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.sum-split .sum-box dd { margin-top: 2px; }
+.sum-split .sum-box + .sum-box { padding-left: 14px; } /* Figma: 분배금 글자만 카드 안쪽 15 */
+
+.sum-actions { display: flex; gap: 11px; margin-top: 14px; }
+.sum-actions .btn--primary { flex: 1; }
+.sum-actions .btn--secondary { width: 100px; flex: none; }
+
+/* ── 3. 뉴스 하이라이트 (가로 스크롤) ──────────────── */
+.news {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--gutter);
+  scrollbar-width: none;
+}
+.news::-webkit-scrollbar { display: none; }
+
+.news-card {
+  position: relative;
+  flex: none;
+  width: 188px; height: 184px;
+  border-radius: 20px;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+.news-card > * { position: absolute; }
+.news-card--1 { background: linear-gradient(180deg, #b1d2f7 0%, #fff 53.804%); }
+.news-card--2 { background: linear-gradient(180deg, #b1b9f7 0%, #fff 53.804%); }
+.news-card--3 { background: linear-gradient(180deg, #bcb1f7 0%, #fff 53.804%); }
+.news-num { left: 16px; top: 16px; opacity: 0.4; }
+.news-card--1 .news-num { color: var(--brand); }
+.news-card--2 .news-num { color: #392bff; }
+.news-card--3 .news-num { color: #8a2bff; }
+.news-title { left: 16px; top: 39px; color: var(--text-body); white-space: nowrap; }
+.news-card--1 img { left: 67px; top: 70px; width: 116px; height: 116px; object-fit: cover; opacity: 0.8; }
+.news-card--2 img { left: 80px; top: 81px; width: 105px; height: 105px; }
+.news-card--3 img { left: 85px; top: 83px; width: 101px; height: 101px; object-fit: cover; }
+
+/* ── 4. 관심목록 ────────────────────────────────── */
+.home .section-title + .watch-list,
+.home .section-title + .picks { margin-top: 12px; }
+
+.watch-list { display: flex; flex-direction: column; gap: 8px; padding: 0 var(--gutter); }
+
+.watch-card {
+  position: relative;
+  height: 119px;
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+}
+.watch-info {
+  position: absolute; left: 16px; top: 16px;
+  height: 87px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.watch-top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; height: 47px; }
+.watch-top p { color: var(--text-body); white-space: nowrap; }
+.logo-box { display: flex; padding: 1px; }
+.logo-box--core { min-height: 18px; align-items: flex-start; }
+.logo-box--equis { padding: 1px 0; }
+.watch-info .chip-row { height: 20px; padding-left: 1px; }
+
+.watch-price {
+  position: absolute; right: 14px; bottom: 12px;
+  width: 80px; height: 43px;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+  text-align: right;
+}
+.watch-price .t-20s { color: var(--text-body); white-space: nowrap; }
+
+/* ── 5. 비슷한 투자자가 선택한 상품 (2열, 열마다 쌓기) ─ */
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 var(--gutter); align-items: start; }
+.picks-col { display: flex; flex-direction: column; gap: 10px; }
+
+.pick-card {
+  position: relative;
+  border-radius: 16px;
+  background: var(--card);
+  padding: 16px 10px 63px 16px;
+}
+.pick-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.pick-main { display: flex; flex-direction: column; gap: 13px; width: 100%; }
+.pick-info { display: flex; flex-direction: column; gap: 2px; }
+.pick-name-price { display: flex; flex-direction: column; gap: 8px; color: var(--text-body); }
+.pick-price { white-space: nowrap; }
+
+.pick-spark {
+  position: absolute;
+  left: 0; top: 165px;
+  width: calc(100% + 1px); height: 58px;
+  pointer-events: none;
+}

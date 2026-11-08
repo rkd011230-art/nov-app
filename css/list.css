@@ -1,0 +1,117 @@
+/* 107 상품 목록 — Figma 360 `1893:3697` / 393 `1979:7678`
+   헤더(상태바 포함)는 스크롤 고정. 카드 높이는 내용으로 정해진다:
+   16 + 제목(20×줄) + 8 + 가격 26 + 2 + 등락 17 + 8 + 칩 18 + 19 + 차트 69 */
+
+.list { padding-bottom: calc(24px + var(--safe-bottom)); }
+
+/* ── 헤더 (0~102, 고정) ───────────────────────── */
+.list-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: calc(102px + var(--top-shift));
+  background: var(--bg);
+}
+.list-header > .top-veil { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
+.list-header > a,
+.list-header > button,
+.list-search { position: absolute; translate: 0 var(--top-shift); }
+
+.list-back { left: 15px; top: 59px; width: 32px; height: 32px; }
+.list-menu { right: 16px; top: 59px; width: 32px; height: 32px; }
+
+/* 검색창: 360 은 54.16~W-59.61, 393 은 58~W-64 */
+.list-search {
+  left: calc(54.16px + var(--k) * 0.11636);
+  right: calc(59.61px + var(--k) * 0.13303);
+  top: 54px;
+  height: 42px;
+  border-radius: 21px;
+  background: var(--card);
+}
+.list-search input {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  border-radius: inherit;
+  background: transparent;
+  /* 안내 글자는 두 시안 모두 화면 x 74 */
+  padding: 0 40px 0 calc(19.84px - var(--k) * 0.11636);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: var(--ls);
+  color: var(--text-body);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.list-search input::placeholder { color: #878787; opacity: 1; }
+.list-search input::-webkit-search-cancel-button { display: none; }
+.list-search-clear {
+  position: absolute;
+  right: calc(10px + var(--k) * 0.06061);
+  top: 11px;
+  width: 20px; height: 20px;
+  border-radius: 12px;
+  background: #c4c4c4;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── 정렬 칩 (가로 스크롤) ─────────────────────── */
+.list-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.list-filters::-webkit-scrollbar { display: none; }
+.list-filters > * { flex: none; }
+.sort-chips { display: contents; }
+.filter-btn { width: 32px; height: 32px; }
+.sort-chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text-badge);
+  white-space: nowrap;
+}
+.sort-chip[aria-pressed="true"] { background: var(--text-badge); color: var(--text-ondark); }
+
+/* ── 상품 카드 (2열, 열마다 쌓기) ──────────────── */
+.products {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  align-items: start;
+  margin-top: 18px;
+  padding: 0 var(--gutter);
+}
+.products-col { display: flex; flex-direction: column; gap: 12px; }
+
+.product {
+  position: relative;
+  display: block;
+  padding: 16px 0 88px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+}
+/* 제목 오른쪽 41: 하트 자리. 360 에서 'CoRE 200 / 레버리지', 393 에서 한 줄이 되는 폭 */
+.product-name { padding-right: 41px; color: var(--text-body); }
+.product-price { margin-top: 8px; color: var(--text-body); white-space: nowrap; }
+.product-change { margin-top: 2px; }
+.product .chip-row { margin-top: 8px; }
+.product-warn { width: 16px; height: 16px; }
+.product-chart {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%;
+  height: 69px;
+  pointer-events: none;
+}

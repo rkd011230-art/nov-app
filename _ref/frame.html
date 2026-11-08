@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>검수용 고정 폭 프레임</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  iframe { display: block; border: 0; }
+</style>
+</head>
+<body>
+<script>
+  // ?w=360&h=2042&src=../index.html — 지정 폭으로 화면을 띄워 Figma 렌더와 대조
+  var q = new URLSearchParams(location.search);
+  var f = document.createElement('iframe');
+  f.width = q.get('w') || 360;
+  f.height = q.get('h') || 2042;
+  f.src = q.get('src') || '../index.html';
+  document.body.appendChild(f);
+</script>
+</body>
+</html>

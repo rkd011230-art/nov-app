@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>목록 동작 점검</title></head>
+<body>
+<pre id="out">running</pre>
+<iframe id="f" src="../index.html#/list" width="360" height="800" style="border:0"></iframe>
+<script>
+  var f = document.getElementById('f');
+  f.addEventListener('load', function () {
+    var d = f.contentDocument, r = []; var L = d.querySelector('[data-screen=list]');
+    setTimeout(function () {
+      // 정렬 칩: 하나만 눌림
+      var chips = L.querySelectorAll('.sort-chip');
+      chips[2].click();
+      r.push('sort pressed: ' + Array.prototype.map.call(chips, function (c) { return c.getAttribute('aria-pressed'); }).join(','));
+      // 하트
+      var fav = L.querySelectorAll('[data-fav]')[1];
+      var before = fav.getAttribute('aria-pressed');
+      fav.click();
+      var onVis = f.contentWindow.getComputedStyle(fav.querySelector('.fav-on')).display;
+      r.push('fav ' + before + ' -> ' + fav.getAttribute('aria-pressed') + ' (on img display=' + onVis + ')');
+      // 검색어 지우기
+      var q = d.getElementById('q'); q.value = '배당';
+      d.querySelector('[data-clear]').click();
+      r.push('search cleared: ' + (q.value === '') + ', focused: ' + (d.activeElement === q));
+      // 폭별: 넘침, 제목 줄 수, 카드 높이
+      [360, 375, 393, 414, 430].forEach(function (W) {
+        f.width = W;
+        var app = L.querySelector('.app').getBoundingClientRect();
+        var over = [];
+        L.querySelectorAll('.app *').forEach(function (el) {
+          if (el.closest('.list-filters')) return;
+          var b = el.getBoundingClientRect();
+          if (b.width && (b.right > app.right + 0.5 || b.left < app.left - 0.5)) over.push(el.className || el.tagName);
+        });
+        var lines = Array.prototype.map.call(L.querySelectorAll('.product-name'), function (h) { return Math.round(h.getBoundingClientRect().height / 20); }).join('');
+        var heights = Array.prototype.map.call(L.querySelectorAll('.product'), function (p) { return Math.round(p.getBoundingClientRect().height); }).join(',');
+        r.push('W ' + Math.round(app.width) + ': overflow ' + (over.length ? over.slice(0, 4).join('|') : 'none') + ' | lines ' + lines + ' | h ' + heights);
+      });
+      var imgs = Array.prototype.slice.call(d.images);
+      var broken = imgs.filter(function (i) { return !i.complete || i.naturalWidth === 0; }).map(function (i) { return i.getAttribute('src'); });
+      r.push('images ' + imgs.length + ' broken ' + (broken.length ? broken.join(',') : 'none'));
+      // 헤더 고정: 스크롤 후 헤더 위치
+      L.scrollTop = 600;
+      r.push('header top after scroll: ' + Math.round(L.querySelector('.list-header').getBoundingClientRect().top));
+      document.getElementById('out').textContent = r.join('\n');
+    }, 1500);
+  });
+</script>
+</body>
+</html>

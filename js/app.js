@@ -1,0 +1,139 @@
+// Nov · 화면 전환 (한 페이지 앱)
+// 주소: #/ 홈, #/list 상품 목록. 없는 화면(#/detail 등)으로 가는 링크는 아직 아무 일도 하지 않는다.
+// 앞으로 가기는 새 화면이 오른쪽에서 밀려 들어오고, 뒤로(버튼·브라우저·안드로이드 뒤로)는 반대로 나간다.
+(function () {
+  'use strict';
+
+  var screens = {};
+  document.querySelectorAll('.screen[data-screen]').forEach(function (el) {
+    screens[el.getAttribute('data-screen')] = el;
+  });
+
+  var DURATION = 320;
+  var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var current = null;
+  var index = 0;        // 앱 안에서 쌓인 기록 깊이 (history.state.i)
+  var busy = null;      // 진행 중인 전환 정리 함수
+
+  function nameFromHash(hash) {
+    var name = String(hash || '').replace(/^#\/?/, '').split(/[?#]/)[0];
+    return name === '' ? 'home' : name;
+  }
+
+  function hashFor(name) {
+    return name === 'home' ? '#/' : '#/' + name;
+  }
+
+  function activate(el) {
+    el.classList.remove('is-hidden');
+    el.removeAttribute('inert');
+    el.removeAttribute('aria-hidden');
+  }
+
+  function deactivate(el) {
+    el.classList.add('is-hidden');
+    el.setAttribute('inert', '');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.zIndex = '';
+  }
+
+  // dir: 'push'(앞으로) | 'pop'(뒤로) | null(애니메이션 없이)
+  function show(name, dir) {
+    var next = screens[name];
+    if (!next || next === current) return;
+    if (busy) busy();
+
+    var prev = current;
+    current = next;
+    activate(next);
+    document.title = name === 'home' ? 'Nov' : 'Nov · ' + (next.getAttribute('aria-label') || name);
+
+    if (!prev || !dir || reduceMotion || !next.animate) {
+      if (prev) deactivate(prev);
+      if (prev) focusScreen(next); // 첫 진입은 포커스를 옮기지 않는다
+      return;
+    }
+
+    var timing = { duration: DURATION, easing: EASE, fill: 'both' };
+    var anims;
+    if (dir === 'push') {
+      prev.style.zIndex = '1';
+      next.style.zIndex = '2';
+      anims = [
+        next.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], timing),
+        prev.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-25%)', filter: 'brightness(0.94)' }], timing)
+      ];
+    } else {
+      prev.style.zIndex = '2';
+      next.style.zIndex = '1';
+      anims = [
+        prev.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], timing),
+        next.animate([{ transform: 'translateX(-25%)', filter: 'brightness(0.94)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], timing)
+      ];
+    }
+
+    var done = false;
+    busy = function () {
+      if (done) return;
+      done = true;
+      busy = null;
+      anims.forEach(function (a) { a.cancel(); });
+      deactivate(prev);
+      next.style.zIndex = '';
+      focusScreen(next);
+    };
+    anims[0].onfinish = busy;
+  }
+
+  function focusScreen(el) {
+    var target = el.querySelector('h1, h2') || el;
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+  }
+
+  // 앱 안 링크(#/...) 가로채기
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+
+    if (a.hasAttribute('data-back')) {
+      goBack();
+      return;
+    }
+    var name = nameFromHash(a.getAttribute('href'));
+    if (!screens[name] || screens[name] === current) return;
+    index += 1;
+    history.pushState({ i: index }, '', hashFor(name));
+    show(name, 'push');
+  });
+
+  function goBack() {
+    if (index > 0) {
+      history.back();
+    } else {
+      // 앱 안 기록이 없으면(목록 주소로 바로 들어온 경우) 홈으로 바꿔 끼운다
+      history.replaceState({ i: 0 }, '', hashFor('home'));
+      show('home', 'pop');
+    }
+  }
+
+  window.addEventListener('popstate', function (e) {
+    var name = nameFromHash(location.hash);
+    if (!screens[name]) name = 'home';
+    var i = e.state && typeof e.state.i === 'number' ? e.state.i : 0;
+    var dir = i < index ? 'pop' : 'push';
+    index = i;
+    show(name, dir);
+  });
+
+  // 첫 화면
+  var start = nameFromHash(location.hash);
+  if (!screens[start]) start = 'home';
+  history.replaceState({ i: 0 }, '', hashFor(start));
+  Object.keys(screens).forEach(function (k) { if (k !== start) deactivate(screens[k]); });
+  show(start, null);
+})();

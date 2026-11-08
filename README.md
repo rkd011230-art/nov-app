@@ -1,0 +1,103 @@
+# Nov — 강용선 앱 (Figma → 앱)
+
+Figma `xnZg8ukl3gdChjaRIRy0Vg` (58 강용선) 페이지 `내보내기용`의 360 섹션(`1883:6273`)과 393 섹션(`1963:6950`)을 **폰에 설치해 쓰는 웹 앱(PWA)** 으로 만든다. Starbucks UX 와 같은 구조: 화면 원본은 순수 HTML/CSS/JS, Next.js 가 감싸서 앱 설정(manifest·아이콘·안전 영역)을 붙인다. 360~440 폭에서 유동, **360 과 393 이 검수 기준점**.
+
+## 화면
+
+| 화면 | 주소 | CSS | Figma 360 | Figma 393 | 상태 |
+|---|---|---|---|---|---|
+| 홈 A | `#/` | `css/home.css` | `1945:6909` | `1964:7040` | 완료 2026-11-08 |
+| 107 상품 목록 | `#/list` | `css/list.css` | `1893:3697` | `1979:7678` | 완료 2026-11-09 |
+
+다음 순서: 105 상세(+분배금 펼침, `#/detail` 로 연결 예정 — 목록 카드 링크가 이미 가리킴), 99 뉴스, 106, 100·101, 102·103·104. 홈 B(`1945:7126`)는 위 시트가 접힌 상태라 따로 다룬다.
+
+## 실행
+
+```bash
+npm install
+npm run dev     # http://localhost:5180  (predev 가 assets·js·preview.html 을 public 으로 복사)
+npm run build
+npm run start   # 빌드본을 http://localhost:5180 에서
+```
+
+- 미리보기: `http://localhost:5180/preview.html` — 360·393·440 폰 세 개가 각각 앱으로 돈다(탭으로 홈/목록).
+- CSS 는 빌드에 묶이므로 고친 뒤 `npm run build` 다시. JS·이미지는 `node scripts/prepare-public.cjs` 로 복사만 다시 해도 된다(`next start` 는 시작 때의 public 목록을 쓰므로 새 파일은 서버 재시작).
+- Next 없이 보기: Nov 폴더에서 `python -m http.server 8731` → `http://127.0.0.1:8731/` (manifest 는 없음).
+
+## 구조
+
+```
+index.html          모든 화면 마크업 원본. <section class="screen" data-screen="home|list">
+css/base.css        토큰·글자·칩·버튼·하트 + 앱 틀(.screen) + 상태바 자리(.top-veil) + 설치 모드 규칙
+css/<화면>.css      화면 전용
+js/app.js           화면 전환(#/ 경로, 앞으로=오른쪽에서 밀려 들어옴, 뒤로=반대), 뒤로가기 기록
+js/common.js        하트 토글, 새로고침 회전, 정렬 칩 단일 선택, 검색어 지우기
+app/layout.tsx      Apple 웹앱·뷰포트 메타, CSS 묶기
+app/page.tsx        index.html 의 body 를 그대로 그리고 JS 두 개를 붙임
+app/manifest.ts     /manifest.webmanifest (fullscreen, 세로, 아이콘)
+assets/img/app-icon.svg   앱 아이콘 원본 (파랑 #2B8EFF + 탭바 AI 자리 Nov 심볼 `1945:7348`)
+public/icons/*.png  홈 화면 아이콘 4장 — `sh _ref/tools/make-pwa-icons.sh` 로 재생성
+scripts/prepare-public.cjs  assets·js·preview.html → public 복사 (public/assets·js 는 생성물)
+_ref/               검수용 (Figma 렌더, 웹 캡처, 도구) — 배포 대상 아님
+```
+
+## 앱으로 설치했을 때
+
+- 그려 넣은 `9:41` 상태바는 쓰지 않는다. 실제 폰 상태바를 쓰고, 디자인의 상태바 자리(홈 49 / 목록 54)는 그라데이션 띠(`.top-veil`)만 남긴다.
+- **안드로이드(fullscreen)**: 폰 상태바가 숨으므로 디자인의 상태바 자리를 그대로 둔다. 노치가 그 자리보다 크면 그만큼만 내린다.
+- **iPhone(standalone, 상태바 글자 검정 `default`)**: 폰 상태바가 화면 밖 위에 놓이므로 디자인의 상태바 자리를 접는다. 화면이 밝아서 흰 글자(`black-translucent`, 스타벅스 설정)는 쓰지 않았다.
+- 조정은 화면마다 `--top-shift` 하나로: 홈은 투자 개요 시트 높이와 안의 요소, 목록은 고정 헤더 높이와 안의 요소를 같이 옮긴다. 아래쪽은 `--safe-bottom` 만큼 여백을 더한다.
+- 실제 기기(iPhone·안드로이드) 설치 확인은 아직 안 했다. 휴대폰에서는 HTTPS 배포 주소가 있어야 설치할 수 있다.
+
+## 반응형 규칙 (360 → 393 에서 Figma 가 움직인 방식 그대로)
+
+- 좌우 여백 16 고정. 폭 꽉 찬 요소(버튼·카드·구분선)는 늘어난다.
+- 오른쪽에 붙는 요소(하트·가격·알림·메뉴·투자 성향 배지)는 `right` 로 잡는다.
+- 홈 도넛 묶음은 오른쪽 기준으로 통째 이동: `left: calc(360에서의 x + (100% - 360px))`.
+- 2열 카드는 `grid 1fr 1fr`, 간격 10(홈)·11(107). 가로 스크롤 카드(뉴스 188)·칩 줄은 폭 고정.
+- 두 시안이 서로 다른 값을 쓴 곳(107 검색창)은 `--k`(360 대비 늘어난 폭)로 보간: `calc(360값 + var(--k) * (393값-360값)/33)`.
+- 107 상품명은 자연 줄바꿈 + 오른쪽 41px 하트 자리. Figma 가 단어 안에서 끊은 곳만 `<wbr>`(미국|S&P500, 혼합|채권배당). 360·393 줄 수가 Figma 와 같다.
+- 하트는 버튼 32 안에 켜짐·꺼짐 그림을 둘 다 넣고 `aria-pressed` 로 CSS 가 바꾼다. 꺼짐은 107 시안의 회색 하트(#9d9d9d).
+- 글자: 14px 이상 자간 -2%, 13px 이하 -1%. 줄높이는 Figma 반올림 값을 px 로(`base.css` 의 `.t-*`).
+- ETF 이름은 자르지 않고 단어 단위 줄바꿈(`word-break: keep-all`).
+
+## 검수
+
+```sh
+# 1) 360·393 캡처 (헤드리스 Chrome 은 창 최소 폭이 500이라 _ref/frame.html iframe 으로 폭을 고정)
+sh _ref/tools/shot.sh "index.html#/" home 2042
+sh _ref/tools/shot.sh "index.html#/list" list 1341
+# 2) 구간별 차이 + [Figma | 웹 | 차이] 이미지
+python _ref/tools/cmp.py _ref/home-360.png _ref/web-home-360.png _ref/c360 0 360 340 760
+# 3) 요소별 몇 px 어긋났는지
+python _ref/tools/align.py _ref/list-360.png _ref/web-list-360.png _ref/tools/boxes-list-360.json
+# 4) 동작·넘침 점검 (결과가 <pre id="out"> 에 찍힘)
+chrome --headless=new --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom file:///.../_ref/test-list.html
+```
+
+Figma 렌더는 `get_screenshot`(maxDimension = 화면 높이)으로 받아 `_ref/<화면>-360.png` / `-393.png` 로 둔다.
+
+## 의도된 차이 (버그 아님)
+
+- **상태바 글자 없음**: 위 "앱으로 설치했을 때". 대조에서 상태바 자리(0~54)는 늘 다르게 나온다.
+- **글자 1px**: 16px 글자(뉴스 제목·투자하기)는 Chrome 이 기준선을 1px 위로 그린다. 오른쪽 정렬 숫자(7,560원)·가운데 정렬 버튼 글자는 글리프 폭 반올림으로 ±1px. 레이아웃 좌표는 0px 일치.
+- **393 2열 카드**: 웹은 175.5 두 칸 + 간격 10, Figma 는 175 + 간격 11. 왼쪽 열 하트가 0.5px 다름.
+- **분배금 글자 안쪽 15px**: Figma 그대로(판매수익은 16). 금액 위 간격도 주문가능현금 0 / 아래 두 칸 2 로 Figma 그대로.
+- **홈 A 스파크라인은 인기 2위 카드에만** 있다(Figma 그대로).
+- 아직 화면이 없는 링크(뉴스·내 투자·상품 상세 `#/detail`)는 눌러도 그대로 있다.
+
+### 107 에서 Figma 와 일부러 다르게 한 것 (Figma 안에서 카드마다 달라 하나의 규칙으로 맞춤)
+
+- **차트는 카드 안 바닥에 붙임.** 393 시안은 차트가 카드 아래로 20px 삐져나와 둥근 모서리 밖에 사각 띠가 보이고, 360 첫 카드만 차트가 20px 위에 있다.
+- **카드 높이 = 내용 높이**(제목 한 줄 203, 줄마다 +20). Figma 는 2줄 225(393)·3줄 245(360)로 2px 더 큰 카드가 섞여 있어 오른쪽 열 아래 카드가 2~4px 위로 온다.
+- **하트는 오른쪽 10 고정.** 360 시안의 회색 하트들은 x 120.25(3px 오른쪽), "EQUIS 기술주 레버리지" 하트는 126/139 였다. CoRE 인버스 하트 색 #b3b3b3 도 다른 카드와 같은 #9d9d9d 로.
+- 360 시안 두 번째 카드 오른쪽 위에 튀어나온 흰 조각은 옮기지 않음.
+- 정렬 칩은 글자 폭 반올림이 쌓여 네 번째 칩이 최대 2px 왼쪽.
+
+### 에셋 뽑을 때
+
+`download_assets` 의 통짜 export 는 섹션·화면·카드 배경을 합성해서 준다. 아이콘은 `get_design_context` 의 단독 에셋 URL 을 쓰고, 차트처럼 통짜가 필요하면 `python _ref/tools/strip_export_bg.py <svg>` 로 배경을 걷어낸다(clipPath 안 흰 사각형은 남김). 늘어나야 하는 SVG 는 `preserveAspectRatio="none"` + 선에 `vector-effect="non-scaling-stroke"`.
+
+## 배포
+
+아직 안 함. 스타벅스처럼 비공개 GitHub 저장소 + Vercel(로그인 없이 열리게)로 올리면 휴대폰에서 HTTPS 주소로 설치할 수 있다 — 사용자 확인 후 진행.

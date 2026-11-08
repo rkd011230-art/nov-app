@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>홈 동작 점검</title></head>
+<body>
+<pre id="out">running</pre>
+<iframe id="f" src="../index.html" width="360" height="800" style="border:0"></iframe>
+<script>
+  // 관심 토글·가로 스크롤·폭별 넘침을 점검해 #out 에 결과를 적는다
+  var f = document.getElementById('f');
+  f.addEventListener('load', function () {
+    var d = f.contentDocument, w = f.contentWindow, r = [];
+    var btn = d.querySelector('[data-fav]');
+    var shown = function () {
+      var on = w.getComputedStyle(btn.querySelector('.fav-on')).display !== 'none';
+      return (on ? 'fav-on' : 'fav-off') + ' label=' + btn.getAttribute('aria-label');
+    };
+    r.push('fav before: ' + btn.getAttribute('aria-pressed') + ' ' + shown());
+    btn.click();
+    r.push('fav after 1: ' + btn.getAttribute('aria-pressed') + ' ' + shown());
+    btn.click();
+    r.push('fav after 2: ' + btn.getAttribute('aria-pressed') + ' ' + shown());
+    var news = d.querySelector('.news');
+    r.push('news scrollWidth ' + news.scrollWidth + ' clientWidth ' + news.clientWidth);
+    [360, 375, 393, 414, 430].forEach(function (W) {
+      f.width = W;
+      var docW = d.documentElement.scrollWidth;
+      var app = d.querySelector('[data-screen=home] .app').getBoundingClientRect();
+      var over = [];
+      d.querySelectorAll('[data-screen=home] .app *').forEach(function (el) {
+        if (el.closest('.news')) return;
+        var b = el.getBoundingClientRect();
+        if (b.width && (b.right > app.right + 0.5 || b.left < app.left - 0.5)) over.push(el.className || el.tagName);
+      });
+      var t = d.querySelector('.pick-card h3');
+      r.push('W ' + W + ': docW ' + docW + ' appH ' + Math.round(app.height) + ' overflow ' + (over.length ? over.slice(0, 5).join('|') : 'none') + ' pick2 title lines ' + Math.round(d.querySelectorAll('.pick-card h3')[2].getBoundingClientRect().height / 20));
+    });
+    var imgs = Array.prototype.slice.call(d.images);
+    var broken = imgs.filter(function (i) { return !i.complete || i.naturalWidth === 0; }).map(function (i) { return i.getAttribute('src'); });
+    r.push('images ' + imgs.length + ' broken ' + (broken.length ? broken.join(',') : 'none'));
+    r.push('font ' + w.getComputedStyle(d.body).fontFamily.split(',')[0] + ' loaded=' + d.fonts.check('500 16px Pretendard'));
+    document.getElementById('out').textContent = r.join('\n');
+  });
+</script>
+</body>
+</html>
