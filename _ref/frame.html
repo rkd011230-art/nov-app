@@ -17,6 +17,10 @@
   f.height = q.get('h') || 2042;
   f.src = q.get('src') || '../index.html';
   document.body.appendChild(f);
+  // &click=선택자 — 화면이 뜬 뒤 그 요소를 한 번 누른다 (예: 분배금 펼침 상태 찍기)
+  if (q.get('click')) f.addEventListener('load', function () {
+    setTimeout(function () { var el = f.contentDocument.querySelector(q.get('click')); if (el) el.click(); }, 300);
+  });
 </script>
 </body>
 </html>

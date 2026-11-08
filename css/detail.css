@@ -117,16 +117,18 @@
 .dt-more {
   position: relative; height: 52px; margin-top: 29px;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: inset 0 1px 0 #737373;
+  box-shadow: inset 0 1px 0 #2f3238; /* Figma 렌더 색 */
 }
 .dt-more button {
   display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; margin-left: 8px;
   border-radius: 8px; color: #fff;
 }
-.dt-more--light { box-shadow: inset 0 1px 0 #dbe0e9; }
+.dt-more--light { box-shadow: inset 0 1px 0 #f5f6f9; } /* Figma #dbe0e9 · 30% */
 .dt-more--light button { color: var(--text-body); }
 .dt-more button img { rotate: 90deg; transition: rotate 0.2s; }
 .dt-more button[aria-expanded="true"] img { rotate: -90deg; }
+/* 펼침(Figma 1955:6922): "접기" x172, 위 화살표가 글자 바로 옆(6) */
+.dt-more button[aria-expanded="true"] { gap: 2.5px; margin-left: 26.5px; }
 
 /* ── 분석한 위험수준 ───────────────────────── */
 .dt-section-title { margin: 0 16px; color: var(--text-title); }
@@ -185,7 +187,7 @@
 .dt-pay-table li { display: flex; justify-content: space-between; align-items: center; height: 21px; font-size: 16px; line-height: 21px; }
 .dt-pay-table li + li { margin-top: 16px; }
 .dt-pay-table li.dt-year { position: relative; font-weight: 600; }
-.dt-pay-table li.dt-year::after { content: ""; position: absolute; left: 0; right: 0; top: 29px; height: 1px; background: #dbe0e9; }
+.dt-pay-table li.dt-year::after { content: ""; position: absolute; left: 0; right: 0; top: 28px; height: 1px; background: #f5f6f9; } /* Figma 선 y2859 = 픽셀 줄 2858, #dbe0e9 · 30% */
 .dt-pay-table li.dt-year + li { margin-top: 24px; }
 .dt-pay-table li + li.dt-year { margin-top: 24px; } /* 펼침: 1월 → 2025년 */
 .dt-pay-table li span:last-child { font-weight: 500; }
