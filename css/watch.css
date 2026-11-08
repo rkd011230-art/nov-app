@@ -1,0 +1,60 @@
+/* 106 관심 — Figma 360 `1883:7261` / 393 `2023:7962`(2026-11-09 다시 만듦)
+   왼쪽 16 고정, 목록 가격은 오른쪽, 위 지수 카드·필터 칩은 폭 고정, 추천 카드는 2열(홈과 같은 .picks).
+   필터 칩 줄은 스크롤하면 위에 붙는다(Figma sticky). 화면 높이 1285 */
+
+.wt { background: var(--bg); padding-bottom: calc(129px + var(--safe-bottom)); }
+
+/* ── 머리 (0~124) ─────────────────────────── */
+.wt-head {
+  position: relative; height: calc(124px + var(--top-shift));
+  background: linear-gradient(180deg, rgba(244, 249, 255, 0.95) 80%, rgba(244, 249, 255, 0.05) 100%);
+}
+.wt-head > * { position: absolute; translate: 0 var(--top-shift); }
+.wt-title { left: 16px; top: 75px; font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
+.wt-menu { right: 14px; top: 67px; }
+
+/* 태그 수익률 카드 (152×112, 간격 12) — 아래 칩 줄이 25px 밑으로 깔린다 */
+.wt-tags { position: relative; z-index: 3; display: flex; gap: 12px; padding: 0 16px; }
+.wt-tag {
+  position: relative; flex: none; width: 152px; height: 112px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(149.83deg, #3b3b3b 22.05%, #1e1e1e 100.83%);
+}
+.wt-tag > * { position: absolute; }
+.wt-tag > .t-14s { left: 16px; top: 16px; color: #c7cdd4; }
+.wt-tag-val { left: 16px; top: 36px; font-size: 18px; line-height: 23px; font-weight: 500; color: var(--text-ondark); }
+.wt-tag > img { left: 0; }
+
+/* 필터 칩 줄 (211~309, 칩은 52 아래). 스크롤하면 화면 위에 붙는다 */
+.wt-bar {
+  position: sticky; top: max(var(--top-shift), -44px); z-index: 2;
+  height: 98px; margin-top: -25px; padding-top: 52px; background: var(--bg);
+}
+.wt-topics {
+  display: flex; align-items: center; height: 32px; padding: 0 16px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.wt-topics::-webkit-scrollbar { display: none; }
+.wt-filter { flex: none; width: 32px; height: 32px; }
+.wt-topic {
+  flex: none; height: 32px; margin-left: var(--g, 8px); padding: 0 12px; border-radius: 999px;
+  background: var(--card); color: var(--text-badge); white-space: nowrap;
+}
+.wt-topic[aria-pressed="true"] { background: var(--text-badge); color: var(--text-ondark); }
+
+/* 관심 종목 목록 (줄 간격 59) */
+.wt-list { margin: 18px 16px 0; }
+.wt-row { position: relative; height: 40px; }
+.wt-row + .wt-row { margin-top: 19px; }
+.wt-row .product-link > img { position: absolute; left: 0; top: 0; }
+.wt-name { position: absolute; left: 52px; top: 0; color: #000; white-space: nowrap; }
+.wt-row .chip-row { position: absolute; left: 52px; top: 21px; }
+.wt-chg { position: absolute; right: 2px; top: 2px; white-space: nowrap; }
+.wt-price { position: absolute; right: 0; top: 19px; font-size: 18px; line-height: 23px; font-weight: 500; color: #000; white-space: nowrap; }
+
+.wt-section { margin: 50px 16px 0; color: var(--text-title); }
+
+/* 추천 카드: 홈 .picks 와 같은 틀, 글자 영역 오른쪽 45 */
+.wt-picks { margin-top: 12px; }
+.wt-picks .pick-card { overflow: hidden; padding-right: 45px; }
+.wt-pick-name { font-size: 14px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+.wt-spark { position: absolute; left: 0; width: 100%; height: 63px; pointer-events: none; }

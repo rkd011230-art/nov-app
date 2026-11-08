@@ -10,6 +10,12 @@
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/list.css">
   <link rel="stylesheet" href="css/detail.css">
+  <link rel="stylesheet" href="css/news.css">
+  <link rel="stylesheet" href="css/watch.css">
+  <link rel="stylesheet" href="css/briefing.css">
+  <link rel="stylesheet" href="css/ai.css">
+  <link rel="stylesheet" href="css/ai-chat.css">
+  <link rel="stylesheet" href="css/insider.css">
 </head>
 <body>
   <div class="nov">
@@ -50,7 +56,16 @@
           <p class="ov-pill ov-pill--12 t-13m">12%</p>
 
           <a class="btn btn--primary ov-invest t-16m" href="#/list">투자하기</a>
-          <span class="ov-handle" aria-hidden="true"></span>
+          <button class="ov-handle" type="button" aria-label="투자 개요 접기" data-fold-home></button>
+        </header>
+        <!-- 홈 B: 투자 개요를 접은 상태 · Figma 360 1945:7126 / 393 1964:7346 -->
+        <header class="overview-mini">
+          <button class="ovm-open" type="button" aria-label="투자 개요 펼치기" data-fold-home>
+            <span class="ov-profile ovm-profile"><img src="assets/img/profile.png" alt=""></span>
+            <span class="ovm-name t-13m">강용선님</span>
+            <span class="ovm-greet t-16s"><em>투자가능한 포인트</em>가 모였어요!</span>
+          </button>
+          <button class="icon-btn icon-btn--44 ovm-menu" type="button" aria-label="메뉴"><img src="assets/icons/menu.svg" width="24" height="24" alt=""></button>
         </header>
 
         <main>
@@ -96,17 +111,17 @@
 
           <!-- 3. 뉴스 하이라이트 -->
           <section class="news" aria-label="뉴스 하이라이트">
-            <a class="news-card news-card--1" href="#">
+            <a class="news-card news-card--1" href="#/briefing">
               <img src="assets/img/news-01.png" alt="">
               <p class="news-title t-16s">미국의 셧다운 여파,<br>나스닥 -3% 기록</p>
               <p class="news-num t-14s">01</p>
             </a>
-            <a class="news-card news-card--2" href="#">
+            <a class="news-card news-card--2" href="#/briefing">
               <p class="news-num t-14s">02</p>
               <img src="assets/img/news-02.png" width="105" height="105" alt="">
               <p class="news-title t-16s">김두선 정부의<br>첫 부동산 정책</p>
             </a>
-            <a class="news-card news-card--3" href="#">
+            <a class="news-card news-card--3" href="#/briefing">
               <img src="assets/img/news-03.png" alt="">
               <p class="news-num t-14s">03</p>
               <p class="news-title t-16s">저축식 투자의 시작!<br>천천히 알아가 볼까요?</p>
@@ -114,7 +129,7 @@
           </section>
 
           <!-- 4. 관심목록 -->
-          <h2 class="section-title t-18s">관심목록</h2>
+          <h2 class="section-title t-18s"><a href="#/watch">관심목록</a></h2>
           <ul class="watch-list">
             <li class="watch-card">
               <div class="watch-info">
@@ -577,6 +592,383 @@
         <p class="dt-disclaimer t-12m">과거 수익률이 앞으로의 수익을 보장하진 않아요.</p>
       </div>
     </section>
+
+    <!-- @screen news · 99 뉴스 · Figma 360 1877:3713 / 393 1979:8031 -->
+    <section class="screen is-hidden" data-screen="news" aria-label="뉴스" inert>
+      <div class="app nw">
+        <div class="top-veil" aria-hidden="true"></div>
+        <header class="nw-head">
+          <h1 class="nw-title">뉴스</h1>
+          <button class="icon-btn icon-btn--44 nw-menu" type="button" aria-label="메뉴"><img src="assets/icons/menu-24.svg" width="24" height="24" alt=""></button>
+        </header>
+        <button class="nw-search" type="button">
+          <img class="nw-search-icon" src="assets/news/search-icon.png" width="20" height="20" alt="">
+          <span class="nw-search-label t-14m">실시간 인기검색</span>
+          <span class="nw-search-rank t-16s">1</span>
+          <span class="nw-search-word t-16s">미국 CPI 급등 전망</span>
+          <img class="nw-search-go" src="assets/news/chevron-right.svg" width="24" height="24" alt="">
+        </button>
+        <div class="nw-markets" aria-label="시장 지수">
+          <div class="nw-mkt"><p class="nw-mkt-name t-14s">코스피</p><p class="nw-mkt-val is-white">6,191.92</p><p class="nw-mkt-chg t-13m" style="left:84px">+2.4%</p><img class="nw-mkt-line" style="top:33.51px" src="assets/news/spark-kospi.svg" width="152" height="79" alt=""></div>
+          <div class="nw-mkt"><p class="nw-mkt-name t-14s">코스닥</p><p class="nw-mkt-val">1,178.29</p><p class="nw-mkt-chg t-13m" style="left:83px">-1.6%</p><img class="nw-mkt-line" style="top:48px" src="assets/news/spark-kosdaq.svg" width="152" height="64" alt=""></div>
+          <div class="nw-mkt"><img class="nw-mkt-line" style="top:38px" src="assets/news/spark-sp500.svg" width="152" height="74" alt=""><p class="nw-mkt-name nw-mkt-name--solid t-14s">S&amp;P500</p><p class="nw-mkt-val">1,178.29</p><p class="nw-mkt-chg t-13m" style="left:83px">-1.6%</p></div>
+        </div>
+        <div class="nw-band" aria-hidden="true"><img src="assets/news/glow-line.svg" width="291.6" height="42.6" alt=""></div>
+        <h2 class="nw-section t-18s">내가 보유한 종목별 뉴스</h2>
+        <div class="nw-holds" data-single role="group" aria-label="보유 종목">
+          <div>
+            <button class="nw-hold nw-hold--all t-13m" type="button" aria-pressed="true">전체</button>
+            <button class="nw-hold t-13m" type="button" aria-pressed="false" style="--g:8px"><img src="assets/news/logo-e.svg" width="28" height="28" alt=""><span>미국S&amp;P500 배당귀족커버드콜(합성)</span></button>
+            <button class="nw-hold t-13m" type="button" aria-pressed="false" style="--g:3px"><span class="nw-metu nw-metu--28"><img src="assets/news/metu.png" alt=""></span><span>METU</span></button>
+            <button class="nw-hold t-13m" type="button" aria-pressed="false" style="--g:7px"><img src="assets/news/logo-c2.svg" width="28" height="28" alt=""><span>미국소비트렌드액티브</span></button>
+          </div>
+          <div>
+            <button class="nw-hold t-13m nw-hold--wide" type="button" aria-pressed="false"><img src="assets/news/logo-n.svg" width="28" height="28" alt=""><span>미국S&amp;P500배당귀족</span></button>
+            <button class="nw-hold t-13m" type="button" aria-pressed="false" style="--g:6px"><img src="assets/news/logo-c.svg" width="28" height="28" alt=""><span>반도체TOP10레버리지</span></button>
+            <button class="nw-hold t-13m" type="button" aria-pressed="false" style="--g:5px"><img src="assets/news/logo-n.svg" width="28" height="28" alt=""><span>종합채권(A-이상)액티브</span></button>
+          </div>
+        </div>
+        <div class="nw-topics" role="group" aria-label="주제">
+          <button class="nw-filter" type="button" aria-label="주제 펼치기"><img src="assets/news/filter.svg" width="32" height="32" alt=""></button>
+          <button class="nw-topic nw-topic--14 t-14m" type="button">관세</button>
+          <button class="nw-topic t-14m" type="button">금리</button>
+          <button class="nw-topic t-14m" type="button">호르무즈 해협</button>
+        </div>
+        <section class="nw-group" aria-label="METU 뉴스">
+          <div class="nw-ghead"><span class="nw-metu nw-metu--20"><img src="assets/news/metu.png" alt=""></span><h3 class="t-14s">METU</h3><p class="nw-gsub">메타의 AI 투자 전략 관련 소식 <span class="nw-cnt">+2</span></p></div>
+          <ul class="nw-items">
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-55.jpg" width="68" height="68" alt=""><p class="nw-item-title">메타, 월스트리스 애널리스트 의견에서<br>과연 AI에 실효성이 있을지 의문</p><p class="nw-item-meta"><span class="nw-hot">급상승</span><span>24분 전 | 월스트리트저널</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-56.jpg" width="68" height="68" alt=""><p class="nw-item-title">저커버그, AI 개발 속도 조절론에<br>전적동의... 하지만 조건이 있어야</p><p class="nw-item-meta"><span>53분 전 | AP통신</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-57.jpg" width="68" height="68" alt=""><p class="nw-item-title">메타, 레이-벤-오디오와<br>새로운 AI 글래스 출시</p><p class="nw-item-meta"><span>19시간 전 | 메타 뉴스 홈</span></p></a></li>
+          </ul>
+        </section>
+        <section class="nw-group" aria-label="미국S&amp;P500 배당귀족커버드콜(합성) 뉴스">
+          <div class="nw-ghead"><img src="assets/news/logo-e-20.svg" width="20" height="20" alt=""><h3 class="t-14s">미국S&amp;P500 배당귀족커버드콜(합성)</h3><p class="nw-gsub">분배금<span class="nw-narrow">·변동성</span> 관련 소식 +3</p></div>
+          <ul class="nw-items">
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-67.jpg" width="68" height="68" alt=""><p class="nw-item-title">커버드콜 ETF, 변동성 커지자<br>월분배금 매력 다시 부각</p><p class="nw-item-meta"><span class="nw-hot">급상승</span><span>1시간 전 | 한국경제</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-68.jpg" width="68" height="68" alt=""><p class="nw-item-title">배당귀족 편입 기업들, 올해도<br>배당 인상 행진 이어가</p><p class="nw-item-meta"><span>3시간 전 | 블룸버그</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-69.jpg" width="68" height="68" alt=""><p class="nw-item-title">옵션 프리미엄 확대에 커버드콜<br>분배율 연 10%대 유지</p><p class="nw-item-meta"><span>7시간 전 | 매일경제</span></p></a></li>
+          </ul>
+        </section>
+        <section class="nw-group" aria-label="미국소비트렌드액티브 뉴스">
+          <div class="nw-ghead"><img src="assets/news/logo-c2-20.svg" width="20" height="20" alt=""><h3 class="t-14s">미국소비트렌드액티브</h3><p class="nw-gsub">미국 연말 소비 시즌 관련 소식 +1</p></div>
+          <ul class="nw-items">
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-65.jpg" width="68" height="68" alt=""><p class="nw-item-title">블랙프라이데이 앞두고 美 온라인<br>매출 전망 상향 조정</p><p class="nw-item-meta"><span>2시간 전 | 로이터</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-66.jpg" width="68" height="68" alt=""><p class="nw-item-title">미국 10월 소매판매 예상 상회…<br>소비 둔화 우려 한숨 돌려</p><p class="nw-item-meta"><span>5시간 전 | CNBC</span></p></a></li>
+          </ul>
+        </section>
+        <section class="nw-group" aria-label="미국S&amp;P500배당귀족 뉴스">
+          <div class="nw-ghead"><img src="assets/news/logo-n-20.svg" width="20" height="20" alt=""><h3 class="t-14s">미국S&amp;P500배당귀족</h3><p class="nw-gsub">배당 성장주 실적 관련 소식 +2</p></div>
+          <ul class="nw-items">
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-63.jpg" width="68" height="68" alt=""><p class="nw-item-title">금리 인하 기대에 배당 성장주로<br>자금 유입 3주째 이어져</p><p class="nw-item-meta"><span>4시간 전 | 이데일리</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-64.jpg" width="68" height="68" alt=""><p class="nw-item-title">코카콜라·P&amp;G, 3분기 실적<br>시장 예상치 웃돌아</p><p class="nw-item-meta"><span>9시간 전 | 월스트리트저널</span></p></a></li>
+          </ul>
+        </section>
+        <section class="nw-group" aria-label="반도체TOP10레버리지 뉴스">
+          <div class="nw-ghead"><img src="assets/news/logo-c-20.svg" width="20" height="20" alt=""><h3 class="t-14s">반도체TOP10레버리지</h3><p class="nw-gsub">반도체 업황·HBM 관련 소식 +4</p></div>
+          <ul class="nw-items">
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-60.jpg" width="68" height="68" alt=""><p class="nw-item-title">HBM4 양산 일정 앞당겨져…<br>국내 반도체주 일제히 강세</p><p class="nw-item-meta"><span class="nw-hot">급상승</span><span>12분 전 | 연합뉴스</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-61.jpg" width="68" height="68" alt=""><p class="nw-item-title">메모리 가격 4분기 연속 상승 전망,<br>업황 회복 신호 뚜렷</p><p class="nw-item-meta"><span>1시간 전 | 서울경제</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-62.jpg" width="68" height="68" alt=""><p class="nw-item-title">레버리지 ETF 변동성 확대 주의,<br>장기 보유 땐 손실 커질 수도</p><p class="nw-item-meta"><span>6시간 전 | 머니투데이</span></p></a></li>
+          </ul>
+        </section>
+        <section class="nw-group" aria-label="종합채권(A-이상)액티브 뉴스">
+          <div class="nw-ghead"><img src="assets/news/logo-n-20.svg" width="20" height="20" alt=""><h3 class="t-14s">종합채권(A-이상)액티브</h3><p class="nw-gsub">금리·채권시장 관련 소식 +1</p></div>
+          <ul class="nw-items">
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-58.jpg" width="68" height="68" alt=""><p class="nw-item-title">한은 기준금리 동결 전망 우세…<br>국고채 금리 보합세</p><p class="nw-item-meta"><span>1시간 전 | 조선비즈</span></p></a></li>
+            <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-59.jpg" width="68" height="68" alt=""><p class="nw-item-title">회사채 수요예측 흥행 이어져,<br>A급 이상 우량채에 자금 몰려</p><p class="nw-item-meta"><span>8시간 전 | 파이낸셜뉴스</span></p></a></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+    <!-- @end news -->
+
+    <!-- @screen watch · 106 관심 · Figma 360 1883:7261 / 393 2023:7962 -->
+    <section class="screen is-hidden" data-screen="watch" aria-label="관심" inert>
+      <div class="app wt">
+        <div class="top-veil" aria-hidden="true"></div>
+        <header class="wt-head">
+          <h1 class="wt-title">관심</h1>
+          <button class="icon-btn icon-btn--44 wt-menu" type="button" aria-label="메뉴"><img src="assets/icons/menu-24.svg" width="24" height="24" alt=""></button>
+        </header>
+        <div class="wt-tags">
+          <div class="wt-tag"><p class="t-14s">#배당</p><p class="wt-tag-val">+2.4%</p><img style="top:42px" src="assets/watch/tag-div.svg" width="152" height="63" alt=""></div>
+          <div class="wt-tag"><p class="t-14s">#레버리지</p><p class="wt-tag-val">-4.8%</p><img style="top:46px" src="assets/watch/tag-lev.svg" width="152" height="63" alt=""></div>
+        </div>
+        <div class="wt-bar">
+          <div class="wt-topics" data-single role="group" aria-label="관심 묶음">
+            <button class="wt-filter" type="button" aria-label="정렬·필터"><img src="assets/watch/filter.svg" width="32" height="32" alt=""></button>
+            <button class="wt-topic t-14m" type="button" style="--g:8px" aria-pressed="true">#배당</button>
+            <button class="wt-topic t-14m" type="button" style="--g:8px" aria-pressed="false">#레버리지</button>
+            <button class="wt-topic t-14m" type="button" style="--g:9px" aria-pressed="false">금융</button>
+            <button class="wt-topic t-14m" type="button" style="--g:9px" aria-pressed="false">코스피 대기업</button>
+            <button class="wt-topic t-14m" type="button" style="--g:10px" aria-pressed="false">옵션</button>
+            <button class="wt-topic t-14m" type="button" style="--g:9px" aria-pressed="false">배당성향</button>
+          </div>
+        </div>
+        <ul class="wt-list">
+          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-1.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국S&amp;P500 배당귀족커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">S&amp;P500</span></div><p class="wt-chg t-12m is-up">+230 (2.4%)</p><p class="wt-price">20,100원</p></li>
+          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-2.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코스피고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">코스피200</span></div><p class="wt-chg t-12m is-up">+2,490 (4.2%)</p><p class="wt-price">197,100원</p></li>
+          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-3.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국나스닥100타겟데일리커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">나스닥</span></div><p class="wt-chg t-12m is-down">-50 (1.4%)</p><p class="wt-price">12,820원</p></li>
+          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-4.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코리아고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">소비재</span><span class="chip t-11s" style="margin-left:-1px">배당 상위 20</span></div><p class="wt-chg t-12m is-up">+230 (1.7%)</p><p class="wt-price">54,340원</p></li>
+          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-5.svg" width="40" height="40" alt=""><span class="wt-name t-14m">금융지주플러스고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">금융</span></div><p class="wt-chg t-12m is-up">+450 (5.2%)</p><p class="wt-price">90,340원</p></li>
+        </ul>
+        <h2 class="wt-section t-18s">용선님이 관심 있어 할 종목</h2>
+        <div class="picks wt-picks">
+          <div class="picks-col">
+            <article class="pick-card">
+              <div class="pick-body">
+                <span class="chip chip--rank t-11s">인기 1위</span>
+                <div class="pick-main">
+                  <div class="pick-info">
+                    <div class="pick-name-price">
+                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail">CoRE 200 레버리지</a></h3>
+                      <p class="pick-price t-20s">20,100원</p>
+                    </div>
+                    <p class="t-12m is-up">+230 (2.4%)</p>
+                  </div>
+                  <div class="chip-row"><span class="chip chip--17 t-11s">코스피</span><span class="chip chip--17 t-11s">레버리지</span></div>
+                </div>
+              </div>
+              <img class="wt-spark" style="top:146px" src="assets/watch/card-1.svg" width="159" height="63" alt="">
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
+            </article>
+            <article class="pick-card">
+              <div class="pick-body">
+                <span class="chip chip--rank t-11s">인기 3위</span>
+                <div class="pick-main">
+                  <div class="pick-info">
+                    <div class="pick-name-price">
+                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail">CoRE 미국S&amp;P500</a></h3>
+                      <p class="pick-price t-20s">28,005원</p>
+                    </div>
+                    <p class="t-12m is-up">+15 (0.04%)</p>
+                  </div>
+                  <div class="chip-row"><span class="chip chip--17 t-11s">S&amp;P500</span><span class="chip chip--17 t-11s">성장주</span></div>
+                </div>
+              </div>
+              <img class="wt-spark" style="top:144px" src="assets/watch/card-3.svg" width="159" height="63" alt="">
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
+            </article>
+          </div>
+          <div class="picks-col">
+            <article class="pick-card">
+              <div class="pick-body">
+                <span class="chip chip--rank t-11s">인기 2위</span>
+                <div class="pick-main">
+                  <div class="pick-info">
+                    <div class="pick-name-price">
+                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail">EQUIS 미국S&amp;P500<br>배당귀족커버드콜(합성)</a></h3>
+                      <p class="pick-price t-20s">5,430원</p>
+                    </div>
+                    <p class="t-12m is-up">+50 (1.4%)</p>
+                  </div>
+                  <div class="chip-row"><span class="chip chip--17 t-11s">S&amp;P500</span><span class="chip chip--17 t-11s">커버드콜</span></div>
+                </div>
+              </div>
+              <img class="wt-spark" style="top:162px" src="assets/watch/card-2.svg" width="159" height="63" alt="">
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
+            </article>
+            <article class="pick-card">
+              <div class="pick-body">
+                <span class="chip chip--rank t-11s">인기 4위</span>
+                <div class="pick-main">
+                  <div class="pick-info">
+                    <div class="pick-name-price">
+                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail">NOVA 미국S&amp;P500<br>배당귀족커버드콜(합성)</a></h3>
+                      <p class="pick-price t-20s">87원</p>
+                    </div>
+                    <p class="t-12m is-down">-5 (5.2%)</p>
+                  </div>
+                  <div class="chip-row"><span class="chip chip--17 t-11s">코스피</span><span class="chip chip--17 t-11s">인버스 레버리지</span></div>
+                </div>
+              </div>
+              <img class="wt-spark" style="top:162px" src="assets/watch/card-4.svg" width="159" height="63" alt="">
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- @end watch -->
+
+    <!-- @screen briefing · 104 일일브리핑 · Figma 360 1893:4050 / 393 1979:8295 -->
+    <section class="screen is-hidden" data-screen="briefing" aria-label="일일브리핑" inert>
+      <div class="app br">
+        <div class="top-veil" aria-hidden="true"></div>
+        <header class="br-gnb">
+          <a class="icon-btn icon-btn--44 br-back" href="#/" data-back aria-label="뒤로"><img src="assets/briefing/back.svg" width="24" height="24" alt=""></a>
+        </header>
+        <div class="br-head">
+          <h1 class="br-title">일일브리핑</h1>
+          <p class="br-date t-14m">2026년 4월 20일</p>
+        </div>
+        <div class="br-days" role="img" aria-label="최근 10일 중 두 번째 날">
+          <span class="br-track"></span><span class="br-track br-track--done"></span>
+          <span class="br-dot is-past"></span><span class="br-dot is-now"></span><span class="br-dot"></span><span class="br-dot"></span><span class="br-dot"></span><span class="br-dot"></span><span class="br-dot"></span><span class="br-dot"></span><span class="br-dot"></span><span class="br-dot"></span>
+        </div>
+        <div class="br-summary t-16m">
+          <p>오늘의 증시는 <em>좋은 소식 가득</em>이였어요.</p>
+          <p>드디어 호르무즈 해협이      <em>개방</em> 되었거든요.<img style="left:144px" src="assets/briefing/boat.svg" width="16" height="16" alt=""></p>
+          <p>그에 따른      <em>반도체 랠리</em>도 힘을 받았어요!<img style="left:62px" src="assets/briefing/memory.svg" width="16" height="16" alt=""></p>
+        </div>
+        <article class="br-stack">
+          <span class="br-under br-under--1" aria-hidden="true"></span>
+          <span class="br-under br-under--2" aria-hidden="true"></span>
+          <span class="br-under br-under--3" aria-hidden="true"></span>
+          <div class="br-card">
+            <p class="br-rank t-13m">1위</p>
+            <h2 class="br-news-title">미국-이란의 적극 화해,<br>호르무즈 해협 23일만에 개방</h2>
+            <span class="br-rule" aria-hidden="true"></span>
+            <div class="br-photo"><img src="assets/briefing/news-photo.jpg" width="479" height="291" alt="이란 국기와 미국 국기, 호르무즈 해협을 합성한 그림"></div>
+            <ul class="br-checks t-13m">
+              <li><img src="assets/briefing/check.svg" width="16" height="16" alt="">미국이랑 화해했어요</li>
+              <li><img src="assets/briefing/check.svg" width="16" height="16" alt="">우리나라의 유조선은 내일 출발예정이에요</li>
+            </ul>
+            <p class="br-body">가장 큰 방향은 이거예요.
+“영끌해서 여러 채 사는 사람”보다 “첫 집 갖고 안정적으로 살려는 사람” 편에 가깝게 정책이 짜여 있어요.
+그래서 다주택·단기 매매 쪽은 대출이 막히고 세금이 무거워지고, 무주택·생애 최초·실거주 1주택자 쪽으로 혜택이 몰리는 구조라고 보면 돼요.
+
+첫째는 대출을 보면, 겉으로는 “생애 최초 LTV 80% 완화” 같은 문구가 보이지만 실제로는 DSR 규제가 그대로라서, 소득이 탄탄하고 기존 빚이 적은 사람만 체감상 완화예요.
+그래서 요즘 판에서는 “은행이 얼마까지 빌려주냐”보다</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <!-- @end briefing -->
+
+    <!-- @screen ai · 100·101 AI · Figma 360 1893:4277(기본) 1893:4115(입력창 누름) / 393 1979:8519·1979:8357 -->
+    <section class="screen is-hidden" data-screen="ai" aria-label="AI" inert>
+      <div class="app ai">
+        <div class="top-veil" aria-hidden="true"></div>
+        <header class="ai-top">
+          <h1 class="ai-title">AI</h1>
+          <button class="icon-btn icon-btn--44 ai-menu" type="button" aria-label="메뉴"><img src="assets/icons/menu-24.svg" width="24" height="24" alt=""></button>
+          <a class="ai-ask" href="#/ai-chat">
+            <span class="ai-ask-text t-14m">혹시 투자 취향이 바뀌었나요? 저에게 말해주세요!</span>
+            <img class="ai-ask-send" src="assets/ai/send.svg" width="28" height="28" alt="">
+          </a>
+        </header>
+        <div class="ai-band" aria-label="상황별 예상 수익률">
+          <p class="ai-band-label t-14m" style="left:18px">알파벳의 깜짝 성장시</p>
+          <p class="ai-band-val is-up" style="left:18px">+2.5%</p>
+          <span class="ai-band-rule ai-band-rule--1" aria-hidden="true"></span>
+          <p class="ai-band-label ai-band-label--2 t-14m" style="left:162px">한국 금리 인상시</p>
+          <p class="ai-band-val ai-band-val--down" style="left:162px">-0.5%</p>
+          <span class="ai-band-rule ai-band-rule--2" aria-hidden="true"></span>
+          <p class="ai-band-label t-14m" style="left:283px;top:14px">미국-이란 휴전협상시</p>
+          <p class="ai-band-val is-up" style="left:283px">+4.5%</p>
+        </div>
+        <main class="ai-sheet">
+          <h2 class="ai-h2 t-18s" style="top:26px">내게 필요한 증시 캘린더</h2>
+          <div class="ai-days" role="group" aria-label="날짜">
+            <div class="ai-days-track">
+              <span style="left:-16px"><small>일</small>25</span><span style="--n:-3"><small>일</small>25</span><span style="--n:-2"><small>월</small>26</span><span style="--n:-1"><small>화</small>27</span><span style="--n:0"><small>수</small>28</span><span style="--n:1"><small>목</small>29</span><span style="--n:2"><small>금</small>30</span><span style="--n:3"><small>토</small>31</span><span style="left:411.5px"><small>토</small>31</span><span style="left:447.5px"><small>토</small>31</span>
+            </div>
+          </div>
+          <span class="ai-days-fade" aria-hidden="true"></span><span class="ai-days-fade ai-days-fade--r" aria-hidden="true"></span>
+          <button class="ai-days-prev" type="button" aria-label="이전 날짜"><img src="assets/ai/chev-left-14.svg" width="14" height="14" alt=""></button>
+          <button class="ai-days-next" type="button" aria-label="다음 날짜"><img src="assets/ai/chev-left-14.svg" width="14" height="14" alt=""></button>
+          <ul class="ai-events">
+            <li><span class="ai-google"><img src="assets/ai/google.png" alt=""></span><p class="t-16m">알파벳 실적발표</p><p class="ai-ev-date t-13m">2026년 4월 30일 (한국시간)</p></li>
+            <li><img src="assets/ai/logo-tiger.svg" width="40" height="40" alt=""><p class="t-16m">미국S&amp;P500 배당귀족커버드콜 분배금 지급</p><p class="ai-ev-date t-13m">2026년 5월 14일 (한국시간)</p></li>
+            <li><img src="assets/ai/logo-rise.svg" width="40" height="40" alt=""><p class="t-16m">200위클리커버드콜 분배금 지급</p><p class="ai-ev-date t-13m">2026년 5월 14일 (한국시간)</p></li>
+          </ul>
+          <a class="ai-more t-14s" href="#">캘린더 더보기<img src="assets/ai/chev-15.svg" width="15" height="15" alt=""></a>
+          <p class="ai-find t-13m">노브 AI 발견<img src="assets/news/search-icon.png" width="14" height="14" alt=""></p>
+          <a class="ai-h2 ai-h2--link t-18s" style="top:414px" href="#/insider">내부자 거래 인사이트<img src="assets/ai/chev-18.svg" width="18" height="18" alt=""></a>
+          <a class="ai-insider" href="#/insider">
+            <span class="ai-insider-in">
+              <img src="assets/ai/samsung.png" width="28" height="28" alt="">
+              <b class="ai-ins-name t-16m">삼성전자</b><i class="ai-ins-dot"></i><span class="ai-ins-role t-14m">이사회</span><b class="ai-ins-buy t-16s">총 2.3억원 구매</b>
+            </span>
+            <img class="ai-ins-help" src="assets/ai/help.svg" width="16" height="16" alt="">
+          </a>
+          <p class="ai-tip t-12m">거래소의 공시를 투자의 참고용으로 풀어낸 서비스에요.</p>
+          <a class="ai-h2 ai-h2--link t-18s" style="top:547px" href="#">오늘의 리밸런싱<img src="assets/ai/chev-18.svg" width="18" height="18" alt=""></a>
+          <span class="ai-chip t-13m" style="left:18.5px;top:584px;gap:10px"><img src="assets/ai/chip-power.png" width="28" height="28" alt="">AI전력핵심설비<em class="is-up">+2.8%</em></span>
+          <span class="ai-rule ai-rule--1" style="top:631px;height:20px"></span>
+          <p class="ai-note t-14m" style="top:632px">미국의 가스터빈의 수출계약으로 인해 <em>20%</em>로 늘렸어요</p>
+          <span class="ai-chip t-13m" style="left:16px;top:674px;gap:8px"><img src="assets/ai/logo-t.svg" width="28" height="28" alt="">은행<em class="is-up">+2.3%</em></span>
+          <span class="ai-rule ai-rule--2" style="top:720px;height:46px"></span>
+          <p class="ai-note t-14m" style="top:722px">금리인상으로 인해 금융관련 상품비율을 <em>5%</em> 늘렸어요.</p>
+          <p class="ai-note t-14m" style="top:746px">새나라 은행의 실적이 <em>50%</em> 올랐어요.</p>
+        </main>
+      </div>
+    </section>
+    <!-- @end ai -->
+
+    <!-- @screen ai-chat · 103 AI 대화 · Figma 360 1893:4439 / 393 1979:8681 (키보드는 폰 키보드를 쓴다) -->
+    <section class="screen is-hidden" data-screen="ai-chat" aria-label="AI 대화" inert>
+      <div class="app aic">
+        <div class="top-veil" aria-hidden="true"></div>
+        <div class="aic-sheet">
+          <header class="aic-gnb">
+            <a class="icon-btn icon-btn--44 aic-back" href="#/ai" data-back aria-label="뒤로"><img src="assets/ai/back.svg" width="24" height="24" alt=""></a>
+            <h1 class="aic-title">AI</h1>
+          </header>
+          <div class="aic-bubble">
+            <img src="assets/ai/bubble.svg" width="294" height="92" alt="">
+            <p class="t-14m">투자 취향이 바뀌었나요?<br>원하는 분야나 방향이 있다면 편하게 말해주세요!<br>질문도 좋아요 :)</p>
+          </div>
+          <div class="aic-suggest" aria-label="이런 걸 물어보세요">
+            <button class="aic-chip t-14m" type="button"><img src="assets/ai/spark.svg" width="18" height="18" alt="">오늘 왜 전자설비 비중이 높아졌는지 궁금해</button>
+            <button class="aic-chip t-14m" type="button"><img src="assets/ai/spark.svg" width="18" height="18" alt="">금리인상이 나하고 무슨 상관이 있을까?</button>
+            <button class="aic-chip t-14m" type="button"><img src="assets/ai/spark.svg" width="18" height="18" alt="">가스터빈이 뭔지 궁금해</button>
+          </div>
+          <form class="aic-ask" action="#" onsubmit="return false">
+            <input class="aic-input" type="text" enterkeyhint="send" aria-label="AI 에게 말하기" data-autofocus>
+            <button class="aic-send" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
+          </form>
+          <nav class="aic-tabs" aria-label="주 메뉴">
+            <div class="aic-tabbar">
+              <a href="#/"><img src="assets/ai/tab-home.svg" width="28" height="28" alt=""><span>홈</span></a>
+              <a href="#/news"><img src="assets/ai/tab-news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
+              <a href="#/watch"><img src="assets/ai/tab-watch.svg" width="24" height="24" alt=""><span>관심</span></a>
+              <a href="#/ai" aria-current="page"><img src="assets/ai/tab-ai.svg" width="28" height="28" alt=""><span>AI</span></a>
+            </div>
+            <button class="aic-search" type="button" aria-label="검색"><img src="assets/ai/tab-search.svg" width="32" height="32" alt=""></button>
+          </nav>
+        </div>
+      </div>
+    </section>
+    <!-- @end ai-chat -->
+
+    <!-- @screen insider · 102 내부자 거래 인사이트 · Figma 360 1893:4585 / 393 1979:8824 -->
+    <section class="screen is-hidden" data-screen="insider" aria-label="내부자 거래 인사이트" inert>
+      <div class="app ins">
+        <div class="top-veil" aria-hidden="true"></div>
+        <div class="ins-lamp" aria-hidden="true"><img src="assets/insider/lamp.svg" width="331" height="201" alt=""></div>
+        <header class="ins-gnb"><a class="icon-btn icon-btn--44 ins-back" href="#/ai" data-back aria-label="뒤로"><img src="assets/ai/back.svg" width="24" height="24" alt=""></a></header>
+        <h1 class="ins-title">내부자 거래 인사이트</h1>
+        <p class="ins-sub t-14m">회사의 내부자가 거래한 내용을 포착해 정리했어요.</p>
+        <ul class="ins-list">
+          <li class="ins-card is-open">
+            <img class="ins-logo" src="assets/insider/samsung.png" width="44" height="44" alt="">
+            <p class="ins-name"><b>삼성전자</b><span class="ins-tag ins-tag--hot">주목</span></p>
+            <p class="ins-role">이사회</p>
+            <p class="ins-val"><em class="is-up">+4.3%</em> 예상</p>
+            <button class="ins-toggle" type="button" aria-expanded="true" aria-label="접기" data-toggle-card><img src="assets/insider/chev-32.svg" width="32" height="32" alt=""></button>
+            <div class="ins-timeline">
+              <span class="ins-line"></span><span class="ins-line ins-line--done"></span><span class="ins-dot"></span>
+              <p class="ins-date" style="top:82px">2026년 5월 14일 (한국시간)<span class="ins-soon">예정</span></p>
+              <p class="ins-what" style="top:99px">22만 2천원에 2,300만원만큼 구매예정이에요.</p>
+              <p class="ins-date" style="top:140px">2026년 4월 14일 (한국시간)</p>
+              <p class="ins-what" style="top:157px">222,000원에 2,300만원만큼 구매했어요.</p>
+              <p class="ins-date" style="top:198px">2026년 5월 14일 (한국시간)</p>
+              <p class="ins-what" style="top:215px">222,000원에 2,300만원만큼 구매했어요.</p>
+            </div>
+          </li>
+          <li class="ins-card"><img class="ins-logo ins-logo--40" src="assets/insider/doosan.svg" width="40" height="44" alt=""><p class="ins-name"><b>두산에너빌리티</b><span class="ins-tag ins-tag--hot">주목</span></p><p class="ins-role">지분 소유 법인</p><p class="ins-val"><em class="is-down">-5.6%</em> 예상</p><button class="ins-toggle" type="button" aria-expanded="false" aria-label="펼치기"><img src="assets/insider/chev-29.svg" width="32" height="29" alt=""></button></li>
+          <li class="ins-card"><img class="ins-logo ins-logo--40" src="assets/insider/kb.svg" width="40" height="44" alt=""><p class="ins-name"><b>KB금융</b><span class="ins-tag ins-tag--watch">관심</span></p><p class="ins-role">임원</p><p class="ins-val"><em class="is-up">+2.6%</em> 예상</p><button class="ins-toggle" type="button" aria-expanded="false" aria-label="펼치기"><img src="assets/insider/chev-29.svg" width="32" height="29" alt=""></button></li>
+          <li class="ins-card"><img class="ins-logo ins-logo--40" src="assets/insider/lino.png" width="40" height="44" alt=""><p class="ins-name"><b>리노공업</b><span class="ins-tag ins-tag--watch">관심</span></p><p class="ins-role">임원</p><p class="ins-val"><em class="ins-up2">+1.4%</em> 예상</p><button class="ins-toggle" type="button" aria-expanded="false" aria-label="펼치기"><img src="assets/insider/chev-29.svg" width="32" height="29" alt=""></button></li>
+          <li class="ins-card"><img class="ins-logo ins-logo--40" src="assets/insider/shilla.png" width="40" height="44" alt=""><p class="ins-name"><b>호텔신라</b><span class="ins-tag ins-tag--watch">관심</span></p><p class="ins-role">대표</p><p class="ins-val"><em class="is-up">-1..3%</em> 예상</p><button class="ins-toggle" type="button" aria-expanded="false" aria-label="펼치기"><img src="assets/insider/chev-29.svg" width="32" height="29" alt=""></button></li>
+          <li class="ins-card"><img class="ins-logo ins-logo--40" src="assets/insider/hanwha.svg" width="40" height="44" alt=""><p class="ins-name"><b>한화리츠</b><span class="ins-tag ins-tag--watch">관심</span></p><p class="ins-role">지분 소유 법인</p><p class="ins-val"><em class="ins-down2">-1.4%</em> 예상</p><button class="ins-toggle" type="button" aria-expanded="false" aria-label="펼치기"><img src="assets/insider/chev-29.svg" width="32" height="29" alt=""></button></li>
+          <li class="ins-card"><img class="ins-logo ins-logo--40" src="assets/insider/kakao.svg" width="40" height="44" alt=""><p class="ins-name"><b>카카오</b><span class="ins-tag ins-tag--calm">중립</span></p><p class="ins-role">임원</p><p class="ins-val"><em class="ins-up2">+1.0%</em> 예상</p><button class="ins-toggle" type="button" aria-expanded="false" aria-label="펼치기"><img src="assets/insider/chev-29.svg" width="32" height="29" alt=""></button></li>
+        </ul>
+      </div>
+    </section>
+    <!-- @end insider -->
 
   </div>
 

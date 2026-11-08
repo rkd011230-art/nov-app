@@ -252,3 +252,23 @@
   width: calc(100% + 1px); height: 58px;
   pointer-events: none;
 }
+
+/* ── 홈 B: 투자 개요 접기 (손잡이를 누르면 접히고, 접힌 머리를 누르면 펼침) ── */
+.ov-handle { cursor: pointer; }
+.ov-handle::before { content: ""; position: absolute; left: -24px; right: -24px; top: -14px; bottom: -14px; }
+.overview-mini { display: none; }
+.home.is-folded .overview { display: none; }
+.home.is-folded .overview-mini {
+  display: block; position: relative; height: calc(118px + var(--top-shift));
+  background: var(--card); border-radius: 0 0 28px 28px; box-shadow: 0 4px 4px rgba(0, 0, 0, 0.05);
+}
+.overview-mini > * { position: absolute; translate: 0 var(--top-shift); }
+.ovm-open { left: 0; top: 0; right: 60px; height: 118px; text-align: left; }
+.ovm-open > * { position: absolute; }
+.ovm-profile { left: 24px; top: 54px; }
+.ovm-name { left: 72px; top: 56px; color: var(--text-body); white-space: nowrap; }
+.ovm-greet { left: 72px; top: 70px; color: var(--text-body); white-space: nowrap; }
+.ovm-greet em {
+  background: linear-gradient(90deg, #2b8eff 0%, #1a5599 146.76%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ovm-menu { right: 13px; top: 53px; }

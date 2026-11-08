@@ -1,0 +1,57 @@
+/* 103 AI 대화 — Figma 360 `1893:4439` / 393 `1979:8681`
+   Figma 에 그려진 iOS 키보드는 그리지 않는다(입력창에 포커스하면 폰 키보드가 올라옴).
+   키보드에 가려 있던 탭바(홈·뉴스·관심·AI)는 Figma 레이어에 켜져 있으므로 그린다 — 글자는 393 시안처럼 아이콘 밑 가운데. */
+
+.aic { --k1: min(var(--k), 33px); background: #000; }
+.aic-sheet {
+  position: relative; min-height: max(calc(859px + var(--top-shift)), 100vh);
+  border-radius: 0 0 20px 20px; background: var(--brand-surface);
+}
+.aic-sheet > :not(.aic-gnb) { position: absolute; translate: 0 var(--top-shift); }
+
+.aic-gnb {
+  position: sticky; top: 0; z-index: 4; height: calc(112px + var(--top-shift));
+  background: linear-gradient(180deg, rgba(244, 249, 255, 0.95) 80%, rgba(244, 249, 255, 0.05) 100%);
+}
+.aic-gnb > * { position: absolute; translate: 0 var(--top-shift); }
+.aic-back { left: 0; top: 49px; }
+.aic-title { left: calc(186.46px - var(--k1) * 0.0442); top: 59px; font-size: 20px; line-height: 26px; font-weight: 600; color: var(--text-title); }
+
+/* AI 말풍선 */
+.aic-bubble { left: 16px; top: 110px; width: 293px; height: 91px; }
+.aic-bubble > img { position: absolute; left: -0.5px; top: -0.5px; }
+.aic-bubble > p { position: absolute; left: 15px; top: 24px; color: #000; white-space: nowrap; }
+
+/* 추천 질문 칩 (간격 10) */
+.aic-suggest { left: 16px; top: 213px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.aic-chip {
+  display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 15px 0 10px;
+  border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #8cbaff; color: #000; white-space: nowrap;
+}
+
+/* 입력창 */
+.aic-ask { left: 16px; right: 16px; top: 485px; height: 48px; border-radius: 24px; background: #fff; box-shadow: inset 0 0 0 1px #8cbaff; }
+.aic-input {
+  position: absolute; left: 18px; right: 52px; top: 0; height: 48px; padding: 0; border: 0; outline: none; background: none;
+  font: inherit; font-size: 16px; font-weight: 500; letter-spacing: var(--ls); color: #000; caret-color: #7a7a7a;
+}
+.aic-send { position: absolute; right: calc(7.81px + var(--k1) * 0.0664); top: 10px; width: 28px; height: 28px; }
+
+/* 탭바: 알약(홈·뉴스·관심·AI) + 검색 원, 가운데 정렬 */
+.aic-sheet > .aic-tabs {
+  left: 50%; top: 760px; translate: -50% var(--top-shift);
+  display: flex; gap: calc(15.43px + var(--k1) * 0.1385);
+}
+.aic-tabbar {
+  display: flex; width: calc(220.79px + var(--k1) * 0.6731); height: 60px; padding: 0 15.5px; border-radius: 62px;
+  background: var(--bg); box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+}
+.aic-tabbar a { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; }
+.aic-tabbar img { margin-top: 10px; }
+.aic-tabbar img[width="24"] { margin-top: 12px; margin-bottom: 4px; }
+.aic-tabbar span { position: absolute; top: 39px; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; }
+.aic-tabbar [aria-current="page"] span { color: var(--brand); }
+.aic-search {
+  display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 100px;
+  background: rgba(217, 217, 217, 0.2); box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+}

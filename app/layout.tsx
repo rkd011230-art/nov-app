@@ -3,6 +3,12 @@ import "../css/base.css";
 import "../css/home.css";
 import "../css/list.css";
 import "../css/detail.css";
+import "../css/news.css";
+import "../css/watch.css";
+import "../css/briefing.css";
+import "../css/ai.css";
+import "../css/ai-chat.css";
+import "../css/insider.css";
 
 export const metadata: Metadata = {
   title: "Nov",

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>전체 화면 점검</title></head>
+<body>
+<pre id="out">running</pre>
+<iframe id="f" src="../index.html#/" width="360" height="900" style="border:0"></iframe>
+<script>
+  // 모든 화면 × 폭(360·393·440): 화면 밖으로 넘친 요소, 깨진 그림, 화면 높이
+  var f = document.getElementById('f');
+  var SCROLLERS = '.nw-markets, .nw-holds, .wt-topics, .ai-days, .dt-cards, .dt-holdings, .dt-risk-cards, .ai-band, .news, .list-filters';
+  f.addEventListener('load', function () {
+    setTimeout(function () {
+      var d = f.contentDocument, r = [];
+      var screens = Array.prototype.map.call(d.querySelectorAll('.screen[data-screen]'), function (s) { return s.getAttribute('data-screen'); });
+      [360, 393, 440].forEach(function (W) {
+        f.width = W;
+        screens.forEach(function (name) {
+          var S = d.querySelector('[data-screen="' + name + '"]');
+          S.classList.remove('is-hidden');
+          var app = S.querySelector('.app').getBoundingClientRect();
+          var over = [];
+          S.querySelectorAll('.app *').forEach(function (el) {
+            if (el.closest(SCROLLERS) || el.closest('[aria-hidden="true"]')) return;
+            var cs = f.contentWindow.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') return;
+            var b = el.getBoundingClientRect();
+            if (b.width && (b.right > app.right + 1 || b.left < app.left - 1)) over.push((el.className || el.tagName).toString().split(' ')[0]);
+          });
+          r.push(W + ' ' + name + ': h ' + Math.round(app.height) + ' | overflow ' + (over.length ? over.slice(0, 6).join(',') + (over.length > 6 ? ' +' + (over.length - 6) : '') : 'none'));
+          S.classList.add('is-hidden');
+        });
+      });
+      var broken = Array.prototype.filter.call(d.images, function (i) { return !i.complete || i.naturalWidth === 0; }).map(function (i) { return i.getAttribute('src'); });
+      r.push('images ' + d.images.length + ' broken ' + (broken.length ? broken.join(',') : 'none'));
+      document.getElementById('out').textContent = r.join('\n');
+    }, 3000);
+  });
+</script>
+</body>
+</html>

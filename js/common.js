@@ -47,6 +47,32 @@
       return;
     }
 
+    // 홈 투자 개요 접기 ↔ 펼치기 (홈 A ↔ 홈 B)
+    var fold = e.target.closest('[data-fold-home]');
+    if (fold) {
+      var home = fold.closest('.home');
+      if (home) {
+        var folded = home.classList.toggle('is-folded');
+        var sc = home.closest('.screen'); if (sc) sc.scrollTop = 0;
+        var other = home.querySelector(folded ? '.ovm-open' : '.ov-handle');
+        if (other) { try { other.focus({ preventScroll: true }); } catch (err) {} }
+      }
+      return;
+    }
+
+    // 카드 펼치기 ↔ 접기 (예: 내부자 거래 카드). 펼친 내용은 CSS 가 .is-open 으로 보인다
+    var cardBtn = e.target.closest('[data-toggle-card]');
+    if (cardBtn) {
+      var card = cardBtn.closest('.ins-card, [data-card]');
+      if (card) {
+        var opened = !card.classList.contains('is-open');
+        card.classList.toggle('is-open', opened);
+        cardBtn.setAttribute('aria-expanded', String(opened));
+        cardBtn.setAttribute('aria-label', opened ? '접기' : '펼치기');
+      }
+      return;
+    }
+
     // 검색어 지우기
     var clear = e.target.closest('[data-clear]');
     if (clear) {

@@ -48,6 +48,9 @@
     var prev = current;
     current = next;
     activate(next);
+    // iPhone 은 누르는 그 순간에 포커스해야 키보드가 올라오므로 전환 애니메이션 전에 미리 준다
+    var autofocus = dir && next.querySelector('[data-autofocus]');
+    if (autofocus) { try { autofocus.focus({ preventScroll: true }); } catch (e) {} }
     document.title = name === 'home' ? 'Nov' : 'Nov · ' + (next.getAttribute('aria-label') || name);
 
     if (!prev || !dir || reduceMotion || !next.animate) {
@@ -88,7 +91,8 @@
   }
 
   function focusScreen(el) {
-    var target = el.querySelector('h1, h2') || el;
+    // 입력 화면(AI 대화)은 입력창에 포커스 → 폰 키보드가 올라온다
+    var target = el.querySelector('[data-autofocus]') || el.querySelector('h1, h2') || el;
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
   }

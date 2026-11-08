@@ -21,7 +21,7 @@
     padding: 16px 24px;
   }
   h1 { margin: 0 12px 0 0; font-size: 18px; font-weight: 600; }
-  .tabs { display: flex; gap: 8px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
   .tabs button {
     height: 32px; padding: 0 14px; border: 0; border-radius: 999px;
     background: #fff; color: #4e5967; font: 500 14px/1 Pretendard, sans-serif; letter-spacing: inherit;
@@ -45,6 +45,13 @@
   <div class="tabs" role="group" aria-label="화면">
     <button type="button" data-src="./#/" aria-pressed="true">홈</button>
     <button type="button" data-src="./#/list" aria-pressed="false">상품 목록 (107)</button>
+    <button type="button" data-src="./#/detail" aria-pressed="false">상세 (105)</button>
+    <button type="button" data-src="./#/news" aria-pressed="false">뉴스 (99)</button>
+    <button type="button" data-src="./#/watch" aria-pressed="false">관심 (106)</button>
+    <button type="button" data-src="./#/briefing" aria-pressed="false">일일브리핑 (104)</button>
+    <button type="button" data-src="./#/ai" aria-pressed="false">AI (100·101)</button>
+    <button type="button" data-src="./#/ai-chat" aria-pressed="false">AI 대화 (103)</button>
+    <button type="button" data-src="./#/insider" aria-pressed="false">내부자 거래 (102)</button>
   </div>
   <span class="note">세 폰은 각각 앱이에요. 안에서 스크롤·화면 이동(투자하기 → 목록 → 뒤로)·하트·칩을 눌러 볼 수 있어요.</span>
 </header>
@@ -73,7 +80,7 @@
     });
   });
   var start = location.hash.slice(1);
-  if (start === './#/' || start === './#/list') show(start);
+  if (Array.prototype.some.call(tabs, function (t) { return t.dataset.src === start; })) show(start);
 </script>
 </body>
 </html>

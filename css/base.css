@@ -66,9 +66,9 @@ em { font-style: normal; }
 /* 화면 전환 뒤 스크린리더용으로 제목에 주는 포커스는 테두리를 그리지 않는다 */
 .screen [tabindex="-1"]:focus { outline: none; }
 .screen.is-hidden { visibility: hidden; pointer-events: none; }
+/* 디자인의 상태바 자리 높이: 홈 49, 나머지 화면 54 */
+.screen { --sb-h: 54px; }
 .screen[data-screen="home"] { --sb-h: 49px; }
-.screen[data-screen="list"],
-.screen[data-screen="detail"] { --sb-h: 54px; }
 
 /* 폰 폭 컨테이너: 360~440 유동 (360·393 이 검수 기준점, 440 은 가장 큰 iPhone) */
 .app {
