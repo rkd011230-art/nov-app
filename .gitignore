@@ -7,3 +7,6 @@ public/assets/
 public/js/
 public/preview.html
 _ref/raw-*.png
+
+.vercel
+.env*
