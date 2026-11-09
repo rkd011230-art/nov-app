@@ -1,9 +1,7 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="chevron_right">
-<mask id="mask0_0_246" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
-<rect id="Bounding box" width="32" height="32" fill="#D9D9D9"/>
-</mask>
-<g mask="url(#mask0_0_246)">
+<clipPath id="mask0_0_246"><path d="M0 0H32V32H0Z"/></clipPath>
+<g clip-path="url(#mask0_0_246)">
 <path id="chevron_right_2" d="M17.7005 16.0031L12.2886 10.5916C12.1049 10.4076 12.0107 10.1763 12.0063 9.89771C12.0021 9.61936 12.0962 9.38386 12.2886 9.19121C12.4813 8.99878 12.7147 8.90257 12.9888 8.90257C13.263 8.90257 13.4964 8.99878 13.689 9.19121L19.6602 15.1624C19.7844 15.2868 19.8721 15.418 19.9233 15.556C19.9744 15.694 20 15.843 20 16.0031C20 16.1632 19.9744 16.3122 19.9233 16.4502C19.8721 16.5881 19.7844 16.7193 19.6602 16.8438L13.689 22.815C13.505 22.9988 13.2737 23.0929 12.9951 23.0973C12.7168 23.1015 12.4813 23.0074 12.2886 22.815C12.0962 22.6223 12 22.3889 12 22.1148C12 21.8406 12.0962 21.6072 12.2886 21.4146L17.7005 16.0031Z" fill="#1C1B1F"/>
 </g>
 </g>

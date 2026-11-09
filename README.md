@@ -95,6 +95,20 @@ chrome --headless=new --allow-file-access-from-files --virtual-time-budget=15000
 
 Figma 렌더는 `get_screenshot`(maxDimension = 화면 높이)으로 받아 `_ref/<화면>-360.png` / `-393.png` 로 둔다.
 
+### Figma SVG 를 받은 뒤 꼭 돌릴 것 — iPhone Safari 픽셀 깨짐 (2026-11-09)
+
+Safari(WebKit)는 `<img>` 로 띄운 SVG 를 화면 배율 1 로 따로 그린다. 그래서 **SVG `filter` 를 거친 내용은 통째로 1배 해상도**가 되어 3배 화면에서 깨진다(도넛·게이지·위험 카드 고리·로고). **`mask` 는 가림 경계만 1배**다(로고 원 가장자리, 아이콘). 이 문제는 WebKit 325456@main(2026-11-02)에서 고쳐졌지만 출시된 Safari 에는 아직 들어 있지 않다. Chrome 은 문제없으니 1배 Chrome 캡처로는 안 보인다.
+
+```sh
+python _ref/tools/split_shadow.py assets/<폴더>/*.svg   # 그림자 filter → '그림자 층(흐림만 1배) + 필터 없는 본체'
+python _ref/tools/mask_to_clip.py assets/<폴더>/*.svg   # 단색 도형 하나짜리 mask → 같은 모양 clipPath(도형 1개)
+```
+
+- clipPath 는 **안에 도형이 하나일 때만** 벡터로 자른다. 둘 이상이면 Safari 가 다시 1배 마스크로 그린다. `mask_to_clip` 은 도형을 path 하나로 합친다.
+- 레이어 흐림(`feBlend SourceGraphic` → `feGaussianBlur`)은 그대로 둔다. 다만 σ 가 1 아래인 흐림은 1배가 그대로 보이므로 필터를 뺀다(예: lamp 원판 σ0.35).
+- `shape-rendering="crispEdges"` 가 곡선에 붙어 오면 계단처럼 보이므로 지운다(stats-transfer 화살표).
+- 확인은 Playwright WebKit 으로 `deviceScaleFactor: 3` 으로 찍어 Chrome 3배와 비교한다(프로젝트 밖 임시 폴더에 `npm i playwright` → `npx playwright install webkit`).
+
 ## 의도된 차이 (버그 아님)
 
 - **상태바 글자 없음**: 위 "앱으로 설치했을 때". 대조에서 상태바 자리(0~54)는 늘 다르게 나온다.
@@ -115,7 +129,7 @@ Figma 렌더는 `get_screenshot`(maxDimension = 화면 높이)으로 받아 `_re
 - **104 일일브리핑**: Figma 는 카드·본문이 화면(852) 밖으로 잘림 → 웹은 본문이 다 들어가게 카드가 늘어남(최소 580). 진행 점 10개는 고르게(Figma 는 ±1.4px 들쭉날쭉). 사진은 Figma CROP 영역을 잘라 칸에 맞춰 늘림.
 - **100·101 AI**: 101 이 기본, 100(테두리 2px 진한 그라데이션)은 입력창 누름 상태. 360·393 이 몇 px 씩 다른 곳은 `--k1`(0~33, 393 넘으면 393 값) 보간. 날짜 줄은 가운데(수)를 기준으로 폭에 비례(간격 49.1→53.9). **"캘린더 더보기" 글자는 393 처럼 화살표와 같은 높이**(360 시안은 글자만 10px 아래). 말풍선의 Figma GLASS 효과는 반투명 흰 바탕 + 흐림으로 근사.
 - **103 AI 대화**: Figma 의 iOS 키보드는 그리지 않음(진짜 키보드 사용). 탭바는 이 화면만 고정이 아니라 위 760 (Figma 그대로).
-- **102 내부자 거래**: 삼성전자 카드만 펼침 내용이 있어 그 카드만 접기·펼치기. 호텔신라 "-1..3%"(빨강)는 Figma 글자 그대로.
+- **102 내부자 거래**: 삼성전자 카드만 펼침 내용이 있어 그 카드만 접기·펼치기. 호텔신라 "-1..3%"(빨강)는 Figma 글자 그대로. **위 램프**(`lamp.svg`)는 처음 받을 때 clipPath 사각형이 지워져 화면에 안 나왔다 → 2026-11-09 에 되살림(331×201). 360 Figma 와는 같다. 393 Figma 는 램프를 다시 그려 줄이 원판 가운데로 가고 원판이 약 16px 넓어서, 웹(360 그림을 가운데에 둠)과 줄 위치가 약 17px 다르다.
 - **홈 B**: 홈 A 시트 아래 손잡이를 누르면 접힌 머리(B)로, 접힌 머리를 누르면 다시 펼침. 아래 내용은 홈 A 그대로 → Figma B 는 "내 투자" 카드 아래쪽이 A 보다 6px 아래라 그만큼 다름.
 - 흰 글자 + 어두운 바탕은 헤드리스 Chrome 캡처에서 Figma 보다 굵어 보인다(렌더링 차이, 좌표는 같음).
 

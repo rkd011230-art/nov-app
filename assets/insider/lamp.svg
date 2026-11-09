@@ -10,7 +10,7 @@
 <g id="Ellipse 247" opacity="0.3" filter="url(#filter1_f_1251_5316)">
 <path d="M151 57C110.056 57 76.5978 64.3055 74.3454 73.5098C74.2142 74.0463 74.6723 74.5 75.2246 74.5H226.776C227.328 74.5 227.786 74.0463 227.655 73.5098C225.403 64.3055 191.944 57 151 57Z" fill="url(#paint1_linear_1251_5316)"/>
 </g>
-<g id="Ellipse 279" filter="url(#filter2_f_1251_5316)">
+<g id="Ellipse 279">
 <path d="M227.776 73.9996C227.776 75.6565 193.402 79.5 151 79.5C108.598 79.5 74.2246 75.6565 74.2246 73.9996C74.2246 72.3427 108.598 72 151 72C193.402 72 227.776 72.3427 227.776 73.9996Z" fill="#F1F7FD"/>
 </g>
 </g>
@@ -28,11 +28,6 @@
 <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
 <feGaussianBlur stdDeviation="0.95" result="effect1_foregroundBlur_1251_5316"/>
 </filter>
-<filter id="filter2_f_1251_5316" x="73.5246" y="71.3" width="154.951" height="8.9" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="0.35" result="effect1_foregroundBlur_1251_5316"/>
-</filter>
 <linearGradient id="paint0_linear_1251_5316" x1="165.5" y1="-174" x2="165.5" y2="57" gradientUnits="userSpaceOnUse">
 <stop offset="0.3" stop-color="#DBECFF"/>
 <stop offset="1" stop-color="#DAEBFF"/>
@@ -42,6 +37,7 @@
 <stop offset="1" stop-color="#7BB8FF"/>
 </linearGradient>
 <clipPath id="clip0_1251_5316">
+<rect width="331" height="201" fill="white"/>
 </clipPath>
 </defs>
 </svg>

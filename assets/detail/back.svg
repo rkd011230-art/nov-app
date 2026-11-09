@@ -1,9 +1,7 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="arrow_back_ios_new">
-<mask id="mask0_0_14" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-<rect id="Bounding box" width="24" height="24" fill="#D9D9D9"/>
-</mask>
-<g mask="url(#mask0_0_14)">
+<clipPath id="mask0_0_14"><path d="M0 0H24V24H0Z"/></clipPath>
+<g clip-path="url(#mask0_0_14)">
 <path id="arrow_back_ios_new_2" d="M15.6686 18.9846C15.3769 19.2708 14.9097 19.2708 14.618 18.9846L8.04555 12.5353C7.74594 12.2413 7.74594 11.7587 8.04555 11.4647L14.618 5.01544C14.9097 4.72921 15.3769 4.72921 15.6686 5.01544L15.9544 5.29593C16.2541 5.58992 16.2541 6.07258 15.9544 6.36658L10.2134 12L15.9544 17.6334C16.2541 17.9274 16.2541 18.4101 15.9544 18.7041L15.6686 18.9846Z" fill="black"/>
 </g>
 </g>
