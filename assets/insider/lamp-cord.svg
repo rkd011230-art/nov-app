@@ -1,0 +1,10 @@
+<svg width="3" height="57" viewBox="166 0 3 57" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- 102 램프 줄 (Figma 393 `1979:8870` Line 123). 빛은 lamp-glow.png, 원판은 lamp-disc.svg -->
+<line x1="167.5" y1="-174" x2="167.5" y2="57" stroke="url(#lamp_cord)" stroke-width="3"/>
+<defs>
+<linearGradient id="lamp_cord" x1="165.5" y1="-174" x2="165.5" y2="57" gradientUnits="userSpaceOnUse">
+<stop offset="0.3" stop-color="#DBECFF"/>
+<stop offset="1" stop-color="#DAEBFF"/>
+</linearGradient>
+</defs>
+</svg>

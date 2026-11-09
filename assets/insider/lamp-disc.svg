@@ -1,0 +1,19 @@
+<svg width="173" height="26" viewBox="110 55 173 26" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- 102 램프 원판 (Figma 393 `1979:8868` Ellipse 247·279, 393 좌표). 가로로 늘려 씀: 360 폭 153.55 · 393 폭 169.
+     Ellipse 279 의 σ0.35 흐림은 iPhone Safari 에서 1배로 깨져 뺐다 -->
+<g id="Ellipse 247" opacity="0.3" filter="url(#lamp_disc_blur)">
+<path d="M196.5 57C151.433 57 114.607 64.3066 112.132 73.5118C111.989 74.0452 112.448 74.5 113 74.5H280C280.552 74.5 281.011 74.0452 280.868 73.5118C278.393 64.3066 241.567 57 196.5 57Z" fill="url(#lamp_disc_fill)"/>
+</g>
+<path id="Ellipse 279" d="M281 73.9996C281 75.6565 243.168 79.5 196.5 79.5C149.832 79.5 112 75.6565 112 73.9996C112 72.3427 149.832 72 196.5 72C243.168 72 281 72.3427 281 73.9996Z" fill="#F1F7FD"/>
+<defs>
+<filter id="lamp_disc_blur" x="110.205" y="55.1" width="172.589" height="21.3" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="0.95"/>
+</filter>
+<linearGradient id="lamp_disc_fill" x1="196.5" y1="60" x2="196.5" y2="74.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D7E9FF"/>
+<stop offset="1" stop-color="#7BB8FF"/>
+</linearGradient>
+</defs>
+</svg>
