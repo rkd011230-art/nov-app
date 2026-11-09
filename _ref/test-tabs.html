@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>탭바 점검</title></head>
+<body>
+<pre id="out">running</pre>
+<iframe id="f" src="../index.html#/" width="360" height="852" style="border:0"></iframe>
+<script>
+  // 탭바 이동 점검: 밀기 없이 바꾸기, 기록 [홈, 탭] 정리, 뒤로 = 홈, 지금 탭 다시 누르면 맨 위로, 탭바 위치(아래 32)
+  // 헤드리스 Chrome 은 애니메이션 시간이 흐르지 않으므로 --force-prefers-reduced-motion 으로 돌린다
+  var f = document.getElementById('f'), r = [];
+  function W() { return f.contentWindow; }
+  function D() { return f.contentDocument; }
+  function cur() { var s = D().querySelector('.screen[data-screen]:not(.is-hidden)'); return s && s.getAttribute('data-screen'); }
+  function state() { return cur() + ' ' + W().location.hash + ' i=' + (W().history.state && W().history.state.i) + ' len=' + W().history.length; }
+  function tab(label) {
+    var links = D().querySelectorAll('.screen:not(.is-hidden) .tabs-pill a');
+    for (var i = 0; i < links.length; i++) if (links[i].textContent.trim() === label) { links[i].click(); return; }
+    r.push('  ! 탭 없음: ' + label);
+  }
+  function check(name, expect) { var s = state(); r.push((s.indexOf(expect) === 0 ? '✓ ' : '✗ ') + name + ' → ' + s + (s.indexOf(expect) === 0 ? '' : '   (기대: ' + expect + ')')); }
+  var steps = [
+    function () { check('시작', 'home #/ i=0');
+      var bar = D().querySelector('[data-screen="home"] .tabs--fixed').getBoundingClientRect();
+      r.push('  홈 탭바: left ' + bar.left.toFixed(2) + ' top ' + bar.top.toFixed(2) + ' bottom 여백 ' + (W().innerHeight - bar.bottom).toFixed(2) + ' 폭 ' + bar.width.toFixed(2));
+      tab('뉴스'); },
+    function () { check('홈 → 뉴스 탭', 'news #/news i=1'); tab('관심'); },
+    function () { check('뉴스 → 관심 탭 (기록 안 늘어남)', 'watch #/watch i=1'); W().history.back(); },
+    function () { check('뒤로', 'home #/ i=0'); D().querySelector('[data-screen="home"] .section-title a[href="#/watch"]').click(); },
+    function () { check('홈 "관심목록" 제목 → 관심 (밀기)', 'watch #/watch i=1'); tab('홈'); },
+    function () { check('관심 → 홈 탭 (되감기)', 'home #/ i=0'); tab('AI'); },
+    function () { check('홈 → AI 탭', 'ai #/ai i=1'); D().querySelector('[data-screen="ai"] a[href="#/ai-chat"]').click(); },
+    function () { check('AI → AI 대화 (밀기)', 'ai-chat #/ai-chat i=2'); tab('뉴스'); },
+    function () { check('AI 대화 → 뉴스 탭 (되감기 후 [홈, 뉴스])', 'news #/news i=1');
+      var s = D().querySelector('[data-screen="news"]'); s.scrollTop = 900; tab('뉴스'); },
+    function () { var s = D().querySelector('[data-screen="news"]'); r.push((s.scrollTop === 0 ? '✓ ' : '✗ ') + '지금 탭 다시 누르기 → 맨 위로 (scrollTop ' + s.scrollTop + ')'); check('  기록 그대로', 'news #/news i=1'); W().history.back(); },
+    function () { check('뒤로', 'home #/ i=0');
+      var vis = Array.prototype.filter.call(D().querySelectorAll('.tabs'), function (n) { return W().getComputedStyle(n).visibility !== 'hidden'; }).length;
+      r.push((vis === 1 ? '✓ ' : '✗ ') + '보이는 탭바 개수 ' + vis);
+      document.getElementById('out').textContent = r.join('\n'); }
+  ];
+  f.addEventListener('load', function () {
+    var i = 0;
+    (function next() { if (i >= steps.length) return; try { steps[i++](); } catch (e) { r.push('✗ 오류 ' + e.message); document.getElementById('out').textContent = r.join('\n'); return; } setTimeout(next, 700); })();
+  }, { once: true });
+</script>
+</body>
+</html>

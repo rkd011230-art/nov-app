@@ -9,6 +9,7 @@ import "../css/briefing.css";
 import "../css/ai.css";
 import "../css/ai-chat.css";
 import "../css/insider.css";
+import "../css/tabbar.css";
 
 export const metadata: Metadata = {
   title: "Nov",

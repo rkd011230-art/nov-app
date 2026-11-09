@@ -1,6 +1,6 @@
 /* 103 AI 대화 — Figma 360 `1893:4439` / 393 `1979:8681`
    Figma 에 그려진 iOS 키보드는 그리지 않는다(입력창에 포커스하면 폰 키보드가 올라옴).
-   키보드에 가려 있던 탭바(홈·뉴스·관심·AI)는 Figma 레이어에 켜져 있으므로 그린다 — 글자는 393 시안처럼 아이콘 밑 가운데. */
+   키보드에 가려 있던 탭바(홈·뉴스·관심·AI)는 Figma 레이어에 켜져 있으므로 그린다. */
 
 .aic { --k1: min(var(--k), 33px); background: #000; }
 .aic-sheet {
@@ -37,21 +37,5 @@
 }
 .aic-send { position: absolute; right: calc(7.81px + var(--k1) * 0.0664); top: 10px; width: 28px; height: 28px; }
 
-/* 탭바: 알약(홈·뉴스·관심·AI) + 검색 원, 가운데 정렬 */
-.aic-sheet > .aic-tabs {
-  left: 50%; top: 760px; translate: -50% var(--top-shift);
-  display: flex; gap: calc(15.43px + var(--k1) * 0.1385);
-}
-.aic-tabbar {
-  display: flex; width: calc(220.79px + var(--k1) * 0.6731); height: 60px; padding: 0 15.5px; border-radius: 62px;
-  background: var(--bg); box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
-}
-.aic-tabbar a { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; }
-.aic-tabbar img { margin-top: 10px; }
-.aic-tabbar img[width="24"] { margin-top: 12px; margin-bottom: 4px; }
-.aic-tabbar span { position: absolute; top: 39px; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; }
-.aic-tabbar [aria-current="page"] span { color: var(--brand); }
-.aic-search {
-  display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 100px;
-  background: rgba(217, 217, 217, 0.2); box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
-}
+/* 탭바(모양은 css/tabbar.css): 이 화면은 스크롤 고정이 아니라 위 760 에 놓인다 */
+.aic-sheet > .aic-tabs { left: 50%; top: 760px; translate: -50% var(--top-shift); }

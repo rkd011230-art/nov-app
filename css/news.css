@@ -1,8 +1,8 @@
 /* 99 뉴스 — Figma 360 `1877:3713` / 393 `1979:8031`
    393 시안은 종목 헤더가 한 줄(이름 · 점 · 설명), 360 시안은 두 줄 → 393px 부터 한 줄로 바꾼다.
-   나머지는 왼쪽 16 고정, 검색창만 늘어남, 지수 카드·칩 줄은 가로 스크롤. 화면 높이 360 2353 / 393 2245 */
+   나머지는 왼쪽 16 고정, 검색창만 늘어남, 지수 카드·칩 줄은 가로 스크롤. 화면 높이 360 2413 / 393 2305 (탭바 때문에 60 늘림) */
 
-.nw { background: var(--bg); padding-bottom: calc(44px + var(--safe-bottom)); }
+.nw { background: var(--bg); padding-bottom: calc(104px + var(--safe-bottom)); } /* 2026-11-09 탭바 자리 +60 (Figma 도 늘림) */
 
 /* ── 머리 (0~124) ─────────────────────────── */
 .nw-head { position: relative; height: calc(124px + var(--top-shift)); }

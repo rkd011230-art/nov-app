@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/ai.css">
   <link rel="stylesheet" href="css/ai-chat.css">
   <link rel="stylesheet" href="css/insider.css">
+  <link rel="stylesheet" href="css/tabbar.css">
 </head>
 <body>
   <div class="nov">
@@ -269,6 +270,15 @@
             </div>
           </div>
         </main>
+        <nav class="tabs tabs--fixed" aria-label="주 메뉴">
+          <div class="tabs-pill">
+            <a href="#/" data-tab aria-current="page"><img src="assets/tab/home-on.svg" width="28" height="28" alt=""><span>홈</span></a>
+            <a href="#/news" data-tab><img src="assets/tab/news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
+            <a href="#/watch" data-tab><img src="assets/tab/watch.svg" width="24" height="24" alt=""><span>관심</span></a>
+            <a href="#/ai" data-tab><img src="assets/tab/ai.svg" width="28" height="28" alt=""><span>AI</span></a>
+          </div>
+          <button class="tabs-search" type="button" aria-label="검색"><img src="assets/tab/search.svg" width="32" height="32" alt=""></button>
+        </nav>
       </div>
     </section>
 
@@ -679,6 +689,15 @@
             <li><a class="nw-item" href="#/briefing"><img src="assets/news/thumb-59.jpg" width="68" height="68" alt=""><p class="nw-item-title">회사채 수요예측 흥행 이어져,<br>A급 이상 우량채에 자금 몰려</p><p class="nw-item-meta"><span>8시간 전 | 파이낸셜뉴스</span></p></a></li>
           </ul>
         </section>
+        <nav class="tabs tabs--fixed" aria-label="주 메뉴">
+          <div class="tabs-pill">
+            <a href="#/" data-tab><img src="assets/tab/home.svg" width="28" height="28" alt=""><span>홈</span></a>
+            <a href="#/news" data-tab aria-current="page"><img src="assets/tab/news-on.svg" width="28" height="28" alt=""><span>뉴스</span></a>
+            <a href="#/watch" data-tab><img src="assets/tab/watch.svg" width="24" height="24" alt=""><span>관심</span></a>
+            <a href="#/ai" data-tab><img src="assets/tab/ai.svg" width="28" height="28" alt=""><span>AI</span></a>
+          </div>
+          <button class="tabs-search" type="button" aria-label="검색"><img src="assets/tab/search.svg" width="32" height="32" alt=""></button>
+        </nav>
       </div>
     </section>
     <!-- @end news -->
@@ -788,6 +807,15 @@
             </article>
           </div>
         </div>
+        <nav class="tabs tabs--fixed" aria-label="주 메뉴">
+          <div class="tabs-pill">
+            <a href="#/" data-tab><img src="assets/tab/home.svg" width="28" height="28" alt=""><span>홈</span></a>
+            <a href="#/news" data-tab><img src="assets/tab/news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
+            <a href="#/watch" data-tab aria-current="page"><img src="assets/tab/watch-on.svg" width="24" height="24" alt=""><span>관심</span></a>
+            <a href="#/ai" data-tab><img src="assets/tab/ai.svg" width="28" height="28" alt=""><span>AI</span></a>
+          </div>
+          <button class="tabs-search" type="button" aria-label="검색"><img src="assets/tab/search.svg" width="32" height="32" alt=""></button>
+        </nav>
       </div>
     </section>
     <!-- @end watch -->
@@ -894,6 +922,15 @@
           <p class="ai-note t-14m" style="top:722px">금리인상으로 인해 금융관련 상품비율을 <em>5%</em> 늘렸어요.</p>
           <p class="ai-note t-14m" style="top:746px">새나라 은행의 실적이 <em>50%</em> 올랐어요.</p>
         </main>
+        <nav class="tabs tabs--fixed" aria-label="주 메뉴">
+          <div class="tabs-pill">
+            <a href="#/" data-tab><img src="assets/tab/home.svg" width="28" height="28" alt=""><span>홈</span></a>
+            <a href="#/news" data-tab><img src="assets/tab/news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
+            <a href="#/watch" data-tab><img src="assets/tab/watch.svg" width="24" height="24" alt=""><span>관심</span></a>
+            <a href="#/ai" data-tab aria-current="page"><img src="assets/tab/ai-on.svg" width="28" height="28" alt=""><span>AI</span></a>
+          </div>
+          <button class="tabs-search" type="button" aria-label="검색"><img src="assets/tab/search.svg" width="32" height="32" alt=""></button>
+        </nav>
       </div>
     </section>
     <!-- @end ai -->
@@ -920,14 +957,14 @@
             <input class="aic-input" type="text" enterkeyhint="send" aria-label="AI 에게 말하기" data-autofocus>
             <button class="aic-send" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
           </form>
-          <nav class="aic-tabs" aria-label="주 메뉴">
-            <div class="aic-tabbar">
-              <a href="#/"><img src="assets/ai/tab-home.svg" width="28" height="28" alt=""><span>홈</span></a>
-              <a href="#/news"><img src="assets/ai/tab-news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
-              <a href="#/watch"><img src="assets/ai/tab-watch.svg" width="24" height="24" alt=""><span>관심</span></a>
-              <a href="#/ai" aria-current="page"><img src="assets/ai/tab-ai.svg" width="28" height="28" alt=""><span>AI</span></a>
+          <nav class="tabs aic-tabs" aria-label="주 메뉴">
+            <div class="tabs-pill">
+              <a href="#/" data-tab><img src="assets/tab/home.svg" width="28" height="28" alt=""><span>홈</span></a>
+              <a href="#/news" data-tab><img src="assets/tab/news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
+              <a href="#/watch" data-tab><img src="assets/tab/watch.svg" width="24" height="24" alt=""><span>관심</span></a>
+              <a href="#/ai" data-tab aria-current="page"><img src="assets/tab/ai-on.svg" width="28" height="28" alt=""><span>AI</span></a>
             </div>
-            <button class="aic-search" type="button" aria-label="검색"><img src="assets/ai/tab-search.svg" width="32" height="32" alt=""></button>
+            <button class="tabs-search" type="button" aria-label="검색"><img src="assets/tab/search.svg" width="32" height="32" alt=""></button>
           </nav>
         </div>
       </div>

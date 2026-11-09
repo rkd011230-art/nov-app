@@ -1,6 +1,7 @@
 // Nov · 화면 전환 (한 페이지 앱)
-// 주소: #/ 홈, #/list 상품 목록, #/detail 상품 상세. 없는 화면으로 가는 링크는 아직 아무 일도 하지 않는다.
+// 주소: #/ 홈, #/list 상품 목록, #/detail 상품 상세 … (index.html 의 data-screen). 없는 화면으로 가는 링크는 아무 일도 하지 않는다.
 // 앞으로 가기는 새 화면이 오른쪽에서 밀려 들어오고, 뒤로(버튼·브라우저·안드로이드 뒤로)는 반대로 나간다.
+// 탭바(data-tab: 홈·뉴스·관심·AI)는 밀지 않고 바로 바꾸고, 기록을 [홈, 탭] 으로 정리한다 → 뒤로 = 탭에서 홈, 홈에서 앱 나가기.
 (function () {
   'use strict';
 
@@ -109,11 +110,40 @@
       return;
     }
     var name = nameFromHash(a.getAttribute('href'));
+    if (a.hasAttribute('data-tab')) {
+      goTab(name);
+      return;
+    }
     if (!screens[name] || screens[name] === current) return;
     index += 1;
     history.pushState({ i: index }, '', hashFor(name));
     show(name, 'push');
   });
+
+  // 탭 이동: 지금 탭을 또 누르면 맨 위로. 앱 안 기록이 쌓여 있으면 맨 처음으로 되감은 뒤(popstate 에서) 정리한다
+  var pendingTab = null;
+  function goTab(name) {
+    if (!screens[name]) return;
+    if (screens[name] === current) {
+      current.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      return;
+    }
+    if (index > 0) {
+      pendingTab = name;
+      history.go(-index);
+      return;
+    }
+    settleTab(name);
+  }
+  function settleTab(name) {
+    history.replaceState({ i: 0 }, '', hashFor('home'));
+    index = 0;
+    if (name !== 'home') {
+      index = 1;
+      history.pushState({ i: 1 }, '', hashFor(name));
+    }
+    show(name, null);
+  }
 
   function goBack() {
     if (index > 0) {
@@ -126,6 +156,12 @@
   }
 
   window.addEventListener('popstate', function (e) {
+    if (pendingTab) {
+      var tab = pendingTab;
+      pendingTab = null;
+      settleTab(tab);
+      return;
+    }
     var name = nameFromHash(location.hash);
     if (!screens[name]) name = 'home';
     var i = e.state && typeof e.state.i === 'number' ? e.state.i : 0;
