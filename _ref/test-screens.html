@@ -9,6 +9,8 @@
   var f = document.getElementById('f');
   var SCROLLERS = '.nw-markets, .nw-holds, .wt-topics, .ai-days, .dt-cards, .dt-holdings, .dt-risk-cards, .ai-band, .news, .list-filters';
   f.addEventListener('load', function () {
+    // 새 화면의 그림은 보일 때 받는다(loading=lazy) → 여기서는 모두 불러와 빠진 파일이 없는지 본다
+    Array.prototype.forEach.call(f.contentDocument.images, function (i) { i.loading = 'eager'; });
     setTimeout(function () {
       var d = f.contentDocument, r = [];
       var screens = Array.prototype.map.call(d.querySelectorAll('.screen[data-screen]'), function (s) { return s.getAttribute('data-screen'); });

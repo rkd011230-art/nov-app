@@ -38,7 +38,7 @@
         r.push('W ' + Math.round(app.width) + ': overflow ' + (over.length ? over.slice(0, 4).join('|') : 'none') + ' | lines ' + lines + ' | h ' + heights);
       });
       var imgs = Array.prototype.slice.call(d.images);
-      var broken = imgs.filter(function (i) { return !i.complete || i.naturalWidth === 0; }).map(function (i) { return i.getAttribute('src'); });
+      var broken = imgs.filter(function (i) { return i.loading !== 'lazy' && (!i.complete || i.naturalWidth === 0); }).map(function (i) { return i.getAttribute('src'); });
       r.push('images ' + imgs.length + ' broken ' + (broken.length ? broken.join(',') : 'none'));
       // 헤더 고정: 스크롤 후 헤더 위치
       L.scrollTop = 600;

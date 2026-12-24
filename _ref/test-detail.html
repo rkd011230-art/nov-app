@@ -124,7 +124,7 @@
         if (b.width && (b.right > app.right + 2.5 || b.left < app.left - 2.5)) over.push(el.className || el.tagName);
       });
       r.push('overflow: ' + (over.length ? over.join(' | ') : 'none'));
-      var broken = Array.prototype.filter.call(d.images, function (i) { return !i.complete || i.naturalWidth === 0; }).map(function (i) { return i.getAttribute('src'); });
+      var broken = Array.prototype.filter.call(d.images, function (i) { return i.loading !== 'lazy' && (!i.complete || i.naturalWidth === 0); }).map(function (i) { return i.getAttribute('src'); });
       r.push('images broken: ' + (broken.length ? broken.join(',') : 'none'));
       document.getElementById('out').textContent = r.join('\n');
     }, 2000);
