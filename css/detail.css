@@ -1,8 +1,8 @@
 /* 105 상품 상세 — Figma 360 `1937:6909` / 393 `2009:7678`
    393 은 360 을 규칙(왼쪽 고정·오른쪽 고정·가운데·늘림·가로 스크롤)대로 늘려 다시 만든 것.
-   페이지 바탕은 흰색, 투자 비중 정보 띠만 어둡다. 화면 높이 3542. */
+   페이지 바탕은 흰색, 투자 비중 정보 띠만 어둡다. 화면 높이 3614. */
 
-.detail { background: var(--card); padding-bottom: calc(48px + var(--safe-bottom)); }
+.detail { background: var(--card); }
 .detail > section, .detail > header { position: relative; }
 
 /* ── 상단 (0~102): 뒤로·관심 ─────────────────── */
@@ -220,3 +220,18 @@
 .dt-hold .bar i { display: block; height: 100%; border-radius: 4px; background: #cae3ff; }
 .dt-hold li.is-best .bar i { background: #2380f8; }
 .dt-disclaimer { margin: 16px 16px 0; color: #7c7c7c; }
+
+/* ── 구매하기: 늘 화면 아래에 붙어 있다 (Figma 고정 프레임 `3117:18217` / `3117:18226`) ──
+   버튼은 주문하기 화면의 버튼과 같은 자리(아래 32)라 넘어가도 제자리에 있다.
+   fixed 가 아니라 sticky 라서 버튼 위에서 손가락을 밀어도 화면이 넘어간다 */
+.dt-buy {
+  position: sticky; bottom: 0; z-index: 5; display: flex;
+  margin-top: 40px; padding: 0 16px calc(32px + var(--safe-bottom)); background: var(--card);
+}
+.dt-buy::before { /* 밑으로 지나가는 내용은 버튼 위 24 에서 흐려진다 (이음매가 안 보이게 1px 겹침) */
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 25px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 24px); pointer-events: none;
+}
+.dt-buy .btn { position: relative; flex: 1; }
+/* 탭 키로 옮겨 갈 때 버튼 밑에 가려지지 않게 */
+.screen[data-screen="detail"] { scroll-padding-bottom: 104px; }

@@ -13,6 +13,16 @@ export const SCENES = {
     await T.back(); await T.at('home'); await T.tap('거래하기'); await T.has('5주', '37,800원'); // 새로 들어오면 처음 값
     await T.tap('[data-open="dlg-order-buy"]'); await T.at('order-buy + dlg-order-buy'); await T.back(); await T.at('home');
   },
+  async 상세_구매(T) {
+    const low = `(()=>{const b=document.querySelector('.dt-buy .btn').getBoundingClientRect();return Math.round(innerHeight-b.bottom)})()`; // 버튼 밑에 남은 자리
+    const to = (y) => T.c.ev(`document.querySelector('[data-screen="detail"]').scrollTop=${y}`);
+    await T.open(); await T.c.ev(`Nov.go('detail')`); await T.settle(); await T.eq(low, 32, '맨 위에서도 아래 32'); await to(1500); await T.eq(low, 32, '가운데에서도 아래 32'); await to(99999); await T.eq(low, 32, '끝에서도 아래 32');
+    await T.eq(`(()=>{const a=document.querySelector('.dt-disclaimer').getBoundingClientRect(),b=document.querySelector('.dt-buy .btn').getBoundingClientRect();return Math.round(b.top-a.bottom)})()`, 40, '끝까지 내리면 마지막 글이 버튼 위 40');
+    await T.tap('상세정보'); await T.eq(low, 32, '상세정보 탭에서도 아래 32');
+    await T.tap('구매하기'); await T.at('order-buy'); await T.stack('home', 'detail', 'order-buy'); await T.has('CoRE 미국S&P500배당귀족커버드콜', '7,560원', '37,800원');
+    const seen = await T.c.ev(`document.querySelector('[data-screen="detail"]').scrollTop`); await T.back(); await T.at('detail'); await T.eq(`[document.querySelector('[data-screen="detail"]').scrollTop === ${seen}, ${seen} > 0, document.getElementById('dt-tab2').getAttribute('aria-selected')].join()`, 'true,true,true', '돌아오면 보던 자리·보던 탭'); await T.tap('구매하기');
+    await T.tap('[data-open="dlg-order-buy"]'); await T.tap('37,800원 주문하기'); await T.at('order-buy-done'); await T.stack('home', 'detail', 'order-buy-done'); await T.back(); await T.at('detail'); await T.back(); await T.at('home');
+  },
   async 주문_판매(T) {
     await T.open('order-buy'); await T.tap('.order-side .seg a[href="#/order-sell"]'); await T.at('order-sell'); await T.stack('order-sell'); await T.has('1주', '가진 1주를 모두 팔아요', '7,560원', '130,910원');
     await T.eq(`document.querySelector('[data-stepper="s-qty"] [data-step="1"]').disabled`, true, '판매 수량 끝'); await T.tap('한 주 빼기'); await T.has('1주');

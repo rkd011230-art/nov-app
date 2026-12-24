@@ -459,7 +459,6 @@ button.card { text-align: left; }
 
 /* 상품 상세의 '상세정보' 탭 */
 .detail > .part > section { position: relative; }
-.dt-pane { padding-bottom: 17px; }
 .dt-pane section { padding-top: 48px; }
 .dt-pane section:first-child { padding-top: 24px; }
 .dt-facts { margin: 16px 16px 0; color: var(--text-body); font-size: 16px; line-height: 21px; }

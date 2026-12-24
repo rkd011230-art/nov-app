@@ -1,6 +1,6 @@
 #!/bin/sh
 # usage: shot.sh <page.html[#/route]> <name> [height]   예: shot.sh "index.html#/list" list 1341  → _ref/web-<name>-360.png, -393.png
-#        4번째 인자 = 찍기 전에 누를 선택자. 예: shot.sh "index.html#/detail" detail-open 3928 "[data-toggle-rows]"
+#        4번째 인자 = 찍기 전에 누를 선택자. 예: shot.sh "index.html#/detail" detail-open 4000 "[data-toggle-rows]"
 cd "/e/myapp/Nov" || exit 1
 CH="/c/Program Files/Google/Chrome/Application/chrome.exe"
 PAGE="$1"; NAME="$2"; H="${3:-2042}"; CLICK="$4"   # CLICK: 찍기 전에 누를 CSS 선택자 (예: "[data-toggle-rows]")

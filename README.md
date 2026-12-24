@@ -99,8 +99,8 @@ _ref/               검수용 (Figma 렌더, 웹 캡처, 도구) — 배포 대�
 # 1) 360·393 캡처 (헤드리스 Chrome 은 창 최소 폭이 500이라 _ref/frame.html iframe 으로 폭을 고정)
 sh _ref/tools/shot.sh "index.html#/" home 2042
 sh _ref/tools/shot.sh "index.html#/list" list 1341
-sh _ref/tools/shot.sh "index.html#/detail" detail 3542
-sh _ref/tools/shot.sh "index.html#/detail" detail-open 3928 "[data-toggle-rows]"
+sh _ref/tools/shot.sh "index.html#/detail" detail 3614
+sh _ref/tools/shot.sh "index.html#/detail" detail-open 4000 "[data-toggle-rows]"
 sh _ref/tools/shot.sh "index.html#/" homeb 1869 ".ov-handle"   # 홈 B
 python _ref/tools/shift.py _ref/news-360.png _ref/web-news-360.png   # 구간별 몇 px 어긋났는지 자동 (박스 json 불필요)
 sh _ref/tools/shot.sh "index.html#/news" tab-news 852   # 탭바(화면 아래 고정)는 높이 852 로 찍어 Figma 렌더 740~840 줄과 비교
@@ -118,7 +118,7 @@ chrome --headless=new --allow-file-access-from-files --virtual-time-budget=15000
 흐름과 링크는 빌드본을 띄워 두고(`npm run start`) 진짜로 눌러 가며 본다. 넷으로 나눠 동시에 돌리면 1분 안팎이다.
 
 ```sh
-node _ref/tools/flow.mjs                  # 장면 21개(주문·설문·송금·잠김…)를 처음부터 끝까지. --w=393, 장면 이름, --part=0/4
+node _ref/tools/flow.mjs                  # 장면 22개(주문·설문·송금·잠김…)를 처음부터 끝까지. --w=393, 장면 이름, --part=0/4
 node _ref/tools/crawl.mjs                 # 화면 111개의 보이는 링크를 모두 눌러 봄: 맞는 화면·기록·뒤로 온 자리
 ```
 
@@ -169,7 +169,7 @@ python _ref/tools/mask_to_clip.py assets/<폴더>/*.svg   # 단색 도형 하나
 
 ### 110~245 에서 정한 것 (2026-12-24)
 
-- **원래 화면에서 가는 길**: 홈의 종 → 알림, 메뉴 → 전체 메뉴, 포인트 → 포인트 분석, '내 투자' → 내 투자 현황, 투자 성향 배지 → 내 투자 성향, 거래하기 → 주문, 송금 → 송금. 탭바와 뉴스의 검색 → 검색. 뉴스의 코스피 카드 → 코스피, '커버드콜 ETF…' 기사 → 기사. AI 의 예상 수익률 띠 → 내 투자 예상, '캘린더 더보기' → 증시 캘린더, '오늘의 리밸런싱' → 리밸런싱 내역, AI 대화의 칩·입력 → AI 답변. 107·106 의 필터 단추 → 필터 시트.
+- **원래 화면에서 가는 길**: 홈의 종 → 알림, 메뉴 → 전체 메뉴, 포인트 → 포인트 분석, '내 투자' → 내 투자 현황, 투자 성향 배지 → 내 투자 성향, 거래하기 → 주문, 송금 → 송금. 상세의 '구매하기' → 주문(2026-12-25). 탭바와 뉴스의 검색 → 검색. 뉴스의 코스피 카드 → 코스피, '커버드콜 ETF…' 기사 → 기사. AI 의 예상 수익률 띠 → 내 투자 예상, '캘린더 더보기' → 증시 캘린더, '오늘의 리밸런싱' → 리밸런싱 내역, AI 대화의 칩·입력 → AI 답변. 107·106 의 필터 단추 → 필터 시트.
 - **뒤로 가기**: 완료 화면에 닿으면 그 흐름의 첫 화면까지 기록을 되감는다 → 완료에서 뒤로 가면 주문서로 돌아가지 않는다. 화면을 새로고침해도 쌓인 기록은 이어진다.
 - **시연용이다**: 서버가 없고 값은 `js/flows.js` 안에만 있다 → 새로고침하면 처음 값으로 돌아간다. 주문·송금·포인트·설문·연결·알림의 숫자와 글은 서로 이어져 바뀐다.
   - 간편 비밀번호와 인증번호는 아무 숫자나 통하고, **같은 숫자 여섯 개만 틀린 것**으로 친다. 다섯 번 틀리면 잠긴다(확인과 바꾸기 화면이 횟수를 함께 센다).
@@ -185,6 +185,7 @@ python _ref/tools/mask_to_clip.py assets/<폴더>/*.svg   # 단색 도형 하나
 
 ### 105 상세
 
+- **'구매하기' 버튼 (2026-12-25 사용자 요청)**: 두 탭 모두 화면 아래에 늘 붙어 있고(Figma 고정 프레임 `3117:18217` / `3117:18226`, 상세정보 탭 `3117:18223` / `3117:18232`) 누르면 주문하기로 간다. 버튼은 주문하기의 버튼과 같은 크기·같은 자리(아래 32), 그 위 24 는 흰색으로 흐려진다. 화면 길이는 이 버튼만큼 3614(펼침 4000, 상세정보 1729)로 늘었다. 주문을 마치고 뒤로 가면 상세로 돌아온다.
 - 좌표 점검: `chrome --headless=new --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom file:///.../_ref/test-detail.html` → Figma 360 좌표와 0.6px 넘게 다른 요소에 ✗ 표시, 분배금 펼침 줄 위치·토글·넘침·깨진 그림도 찍힘. 남는 ✗ 는 아래 항목과 가운데 정렬 블록(x 비교 무의미)뿐.
 - **Figma 선은 y 바로 위 픽셀 줄에 그려진다**: 누적 수익률 격자선 top 은 Figma y - 1(그래서 ✗ y-1). 점선은 2 칠·2 빔, x=-1 에서 시작.
 - **레이어 흐림은 Figma 화면 렌더가 SVG export 의 절반 세기**: 투자 비중 띠의 빛(`band-glow.svg`)은 export 의 `stdDeviation 50` 을 25 로 바꾸고, 흐림이 퍼지게 그림 둘레 100 을 포함(clipPath 제거). 그림자(drop/inner shadow)는 export 값 그대로 맞다.
