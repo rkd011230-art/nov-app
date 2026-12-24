@@ -28,6 +28,10 @@
     cursor: pointer;
   }
   .tabs button[aria-pressed="true"] { background: #4e5967; color: #f1f7fd; }
+  .more {
+    height: 32px; max-width: 320px; padding: 0 12px; border: 0; border-radius: 999px;
+    background: #fff; color: #4e5967; font: 500 14px/1 Pretendard, sans-serif; letter-spacing: inherit; cursor: pointer;
+  }
   .note { font-size: 13px; color: #6b7480; }
   .stage { display: flex; gap: 32px; padding: 8px 24px 40px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
@@ -53,6 +57,7 @@
     <button type="button" data-src="./#/ai-chat" aria-pressed="false">AI 대화 (103)</button>
     <button type="button" data-src="./#/insider" aria-pressed="false">내부자 거래 (102)</button>
   </div>
+  <select class="more" aria-label="모든 화면에서 고르기"><option value="">모든 화면에서 고르기</option></select>
   <span class="note">세 폰은 각각 앱이에요. 안에서 스크롤·화면 이동(투자하기 → 목록 → 뒤로)·하트·칩을 눌러 볼 수 있어요.</span>
 </header>
 <main class="stage">
@@ -62,13 +67,28 @@
 </main>
 <script>
   var tabs = document.querySelectorAll('.tabs button');
+  var more = document.querySelector('.more');
   var frames = document.querySelectorAll('iframe');
+  var start = location.hash.slice(1);
+  var now = './#/';
   function show(src) {
+    now = src;
     tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.src === src)); });
+    more.value = src;
+    if (more.selectedIndex < 0) more.value = '';
     frames.forEach(function (f) { f.src = src; });
     try { history.replaceState(null, '', '#' + src); } catch (e) {}
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.src); }); });
+  more.addEventListener('change', function () { if (more.value) show(more.value); });
+  // 화면 목록은 앱 안의 data-screen 에서 읽는다 → 화면이 늘어도 여기는 고칠 것이 없다
+  function fillMore(doc) {
+    doc.querySelectorAll('.screen[data-screen]').forEach(function (s) {
+      var name = s.getAttribute('data-screen');
+      more.add(new Option(s.getAttribute('aria-label') + '  ·  ' + name, name === 'home' ? './#/' : './#/' + name));
+    });
+    more.value = now;
+  }
   // 폰은 스크롤바가 겹쳐 그려지므로, 미리보기 안에서도 스크롤바 폭을 빼지 않게 숨긴다
   frames.forEach(function (f) {
     f.addEventListener('load', function () {
@@ -76,11 +96,11 @@
         var s = f.contentDocument.createElement('style');
         s.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
         f.contentDocument.head.appendChild(s);
+        if (more.length === 1) fillMore(f.contentDocument);
       } catch (e) {}
     });
   });
-  var start = location.hash.slice(1);
-  if (Array.prototype.some.call(tabs, function (t) { return t.dataset.src === start; })) show(start);
+  if (/^\.\/#\/[\w-]*$/.test(start)) show(start);
 </script>
 </body>
 </html>

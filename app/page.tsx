@@ -14,6 +14,7 @@ export default function Home() {
       <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: body }} />
       <Script src="/js/common.js" strategy="afterInteractive" />
       <Script src="/js/app.js" strategy="afterInteractive" />
+      <Script src="/js/flows.js" strategy="afterInteractive" />
     </>
   );
 }

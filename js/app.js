@@ -2,6 +2,16 @@
 // 주소: #/ 홈, #/list 상품 목록, #/detail 상품 상세 … (index.html 의 data-screen). 없는 화면으로 가는 링크는 아무 일도 하지 않는다.
 // 앞으로 가기는 새 화면이 오른쪽에서 밀려 들어오고, 뒤로(버튼·브라우저·안드로이드 뒤로)는 반대로 나간다.
 // 탭바(data-tab: 홈·뉴스·관심·AI)는 밀지 않고 바로 바꾸고, 기록을 [홈, 탭] 으로 정리한다 → 뒤로 = 탭에서 홈, 홈에서 앱 나가기.
+//
+// 링크에 붙이는 말
+//   data-back    뒤로. 앱 안 기록이 없으면 href 화면으로
+//   data-tab     탭 이동(밀지 않음)
+//   data-replace 지금 화면 자리에 바꿔 끼움 → 뒤로 가도 지금 화면은 안 나온다
+//   data-swap    바꿔 끼우되 움직임 없이 (구매하기 ↔ 판매하기)
+//   data-unwind  지나온 화면이면 거기까지 되돌아가고, 아니면 바꿔 끼움
+// 완료 화면은 Nov.finish('order-buy-done', 'order-buy') 처럼 부른다: 흐름의 첫 화면까지 되감고 그 자리에 완료 화면을 놓는다.
+//   'survey-*' 처럼 적으면 그 이름으로 시작하는 화면이 이어진 구간 전체를 되감는다.
+// 창: data-open="창 id" 로 열고 data-close 로 닫는다. 바깥을 누르거나 시트를 끌어내려도 닫힌다.
 (function () {
   'use strict';
 
@@ -16,6 +26,7 @@
 
   var current = null;
   var index = 0;        // 앱 안에서 쌓인 기록 깊이 (history.state.i)
+  var stack = [];       // 기록 칸마다 어떤 화면인지 (history.state.s)
   var busy = null;      // 진행 중인 전환 정리 함수
 
   function nameFromHash(hash) {
@@ -25,6 +36,10 @@
 
   function hashFor(name) {
     return name === 'home' ? '#/' : '#/' + name;
+  }
+
+  function nameOf(el) {
+    return el ? el.getAttribute('data-screen') : '';
   }
 
   function activate(el) {
@@ -40,15 +55,26 @@
     el.style.zIndex = '';
   }
 
+  // 새 화면(.screen--sub)은 숨을 때 display:none 이라 스크롤 자리를 잃는다 → 적어 두었다가, 뒤로 올 때만 되돌린다
+  function placeScroll(el, dir) {
+    if (!el.classList.contains('screen--sub')) return;
+    el.scrollTop = dir === 'pop' ? el._top || 0 : 0;
+  }
+
   // dir: 'push'(앞으로) | 'pop'(뒤로) | null(애니메이션 없이)
   function show(name, dir) {
     var next = screens[name];
     if (!next || next === current) return;
     if (busy) busy();
+    closeAll();
 
     var prev = current;
     current = next;
+    if (prev) prev._top = prev.scrollTop;
     activate(next);
+    placeScroll(next, dir);
+    // 화면이 보이기 직전에 알린다 → js/flows.js 가 숫자·고른 것을 맞춰 놓는다
+    next.dispatchEvent(new CustomEvent('screen:show', { bubbles: true, detail: { name: name, dir: dir, from: nameOf(prev) } }));
     // iPhone 은 누르는 그 순간에 포커스해야 키보드가 올라오므로 전환 애니메이션 전에 미리 준다
     var autofocus = dir && next.querySelector('[data-autofocus]');
     if (autofocus) { try { autofocus.focus({ preventScroll: true }); } catch (e) {} }
@@ -98,82 +124,240 @@
     try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
   }
 
+  /* ── 기록 ── */
+  function save(how) {
+    history[how]({ i: index, s: stack }, '', hashFor(stack[index]));
+  }
+
+  function push(name) {
+    if (!screens[name] || screens[name] === current || pending) return;
+    index += 1;
+    stack = stack.slice(0, index).concat(name);
+    save('pushState');
+    show(name, 'push');
+  }
+
+  // 지금 자리에 바꿔 끼움
+  function replace(name, dir) {
+    if (!screens[name] || pending) return;
+    stack = stack.slice(0, index).concat(name);
+    save('replaceState');
+    show(name, dir === undefined ? 'push' : dir);
+  }
+
+  // 기록 n칸을 되감은 뒤(popstate 에서) 이어서 할 일
+  var pending = null;
+  function rewind(n, then) {
+    if (pending) return;
+    if (n <= 0) { then(); return; }
+    pending = then;
+    history.go(-n);
+  }
+
+  function unwind(name) {
+    if (!screens[name]) return;
+    var j = stack.lastIndexOf(name, index - 1);
+    if (index > 0 && j >= 0) rewind(index - j, function () { show(name, 'pop'); });
+    else replace(name, 'pop');
+  }
+
+  // 흐름을 마침: from(첫 화면)까지 되감고 그 자리에 name 을 놓는다
+  function finish(name, from) {
+    if (!screens[name]) return;
+    var j = index;
+    if (from && from.slice(-1) === '*') {
+      var head = from.slice(0, -1);
+      while (j > 0 && stack[j - 1].indexOf(head) === 0) j -= 1;
+    } else if (from) {
+      j = stack.lastIndexOf(from, index);
+      if (j < 0) j = index;
+    }
+    // 바로 앞이 이미 그 화면이면 거기로 돌아간다 (문의 내역 → 새로 문의하기 → 문의 내역)
+    if (j > 0 && stack[j - 1] === name) { rewind(index - j + 1, function () { show(name, 'pop'); }); return; }
+    rewind(index - j, function () { replace(name, 'push'); });
+  }
+
+  function goBack(name) {
+    if (pending) return;
+    if (index > 0) { history.back(); return; }
+    // 앱 안 기록이 없으면(목록 주소로 바로 들어온 경우) 홈(또는 링크가 적어 둔 화면)으로 바꿔 끼운다
+    replace(screens[name] ? name : 'home', 'pop');
+  }
+
   // 앱 안 링크(#/...) 가로채기
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
     e.preventDefault();
+    if (a.getAttribute('aria-disabled') === 'true') return;
 
-    if (a.hasAttribute('data-back')) {
-      goBack();
-      return;
-    }
     var name = nameFromHash(a.getAttribute('href'));
-    if (a.hasAttribute('data-tab')) {
-      goTab(name);
-      return;
-    }
-    if (!screens[name] || screens[name] === current) return;
-    index += 1;
-    history.pushState({ i: index }, '', hashFor(name));
-    show(name, 'push');
+    if (a.hasAttribute('data-back')) { goBack(name); return; }
+    if (a.hasAttribute('data-tab')) { goTab(name); return; }
+    if (a.hasAttribute('data-replace')) { replace(name); return; }
+    if (a.hasAttribute('data-swap')) { replace(name, null); return; }
+    if (a.hasAttribute('data-unwind')) { unwind(name); return; }
+    push(name);
   });
 
   // 탭 이동: 지금 탭을 또 누르면 맨 위로. 앱 안 기록이 쌓여 있으면 맨 처음으로 되감은 뒤(popstate 에서) 정리한다
-  var pendingTab = null;
   function goTab(name) {
-    if (!screens[name]) return;
+    if (!screens[name] || pending) return;
     if (screens[name] === current) {
+      closeAll();
       current.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
       return;
     }
-    if (index > 0) {
-      pendingTab = name;
-      history.go(-index);
-      return;
-    }
-    settleTab(name);
+    rewind(index, function () { settleTab(name); });
   }
   function settleTab(name) {
-    history.replaceState({ i: 0 }, '', hashFor('home'));
     index = 0;
+    stack = ['home'];
+    save('replaceState');
     if (name !== 'home') {
       index = 1;
-      history.pushState({ i: 1 }, '', hashFor(name));
+      stack = ['home', name];
+      save('pushState');
     }
     show(name, null);
   }
 
-  function goBack() {
-    if (index > 0) {
-      history.back();
-    } else {
-      // 앱 안 기록이 없으면(목록 주소로 바로 들어온 경우) 홈으로 바꿔 끼운다
-      history.replaceState({ i: 0 }, '', hashFor('home'));
-      show('home', 'pop');
-    }
-  }
-
   window.addEventListener('popstate', function (e) {
-    if (pendingTab) {
-      var tab = pendingTab;
-      pendingTab = null;
-      settleTab(tab);
-      return;
-    }
     var name = nameFromHash(location.hash);
     if (!screens[name]) name = 'home';
-    var i = e.state && typeof e.state.i === 'number' ? e.state.i : 0;
-    var dir = i < index ? 'pop' : 'push';
-    index = i;
+    var st = e.state;
+    if (pending) {
+      var then = pending;
+      pending = null;
+      index = st && typeof st.i === 'number' ? st.i : 0;
+      stack = st && st.s ? st.s : [name];
+      then();
+      return;
+    }
+    if (!st || typeof st.i !== 'number') {
+      // 주소창에서 #/… 를 직접 고친 경우: 새 칸으로 친다
+      index += 1;
+      stack = stack.slice(0, index).concat(name);
+      save('replaceState');
+      show(name, 'push');
+      return;
+    }
+    var dir = st.i < index ? 'pop' : 'push';
+    index = st.i;
+    stack = st.s || [name];
     show(name, dir);
   });
 
-  // 첫 화면
+  /* ── 창: 가운데 확인 창(.dlg) · 아래 시트(.sheet) ── */
+  function openDialog(id) {
+    var d = typeof id === 'string' ? document.getElementById(id) : id;
+    if (!d || d.open) return;
+    d.classList.remove('is-closing');
+    d.style.transform = '';
+    d.dispatchEvent(new CustomEvent('dialog:open', { bubbles: true, detail: { id: d.id } }));
+    d.showModal();
+    d.scrollTop = 0;
+    var h = Array.prototype.filter.call(d.querySelectorAll('h2'), function (t) { return t.getClientRects().length; })[0] || d;
+    if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+    try { h.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeDialog(d, now) {
+    if (!d || !d.open) return;
+    if (now || reduceMotion) { d.classList.remove('is-closing'); d.close(); return; }
+    if (d.classList.contains('is-closing')) return;
+    d.classList.add('is-closing');
+    setTimeout(function () { d.classList.remove('is-closing'); d.style.removeProperty('--drag'); d.style.transform = ''; if (d.open) d.close(); }, d.classList.contains('sheet') ? 200 : 140);
+  }
+
+  function closeAll() {
+    document.querySelectorAll('dialog[open]').forEach(function (d) { closeDialog(d, true); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-open]');
+    if (o) { if (!busy) openDialog(o.getAttribute('data-open')); return; }
+    var c = e.target.closest('[data-close]');
+    if (c) { closeDialog(c.closest('dialog')); return; }
+    // 바깥(어두운 곳)을 누르면 닫는다
+    if (e.target.tagName === 'DIALOG') {
+      var r = e.target.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog(e.target);
+    }
+  });
+
+  // 시트는 손잡이를 잡고 끌어내려 닫는다
+  document.addEventListener('pointerdown', function (e) {
+    var grip = e.target.closest && e.target.closest('.sheet .grip');
+    if (!grip || e.button) return;
+    var sheet = grip.closest('.sheet');
+    var from = e.clientY, last = from, at = e.timeStamp, speed = 0;
+    grip.setPointerCapture(e.pointerId);
+    function move(ev) {
+      var dy = Math.max(0, ev.clientY - from);
+      speed = (ev.clientY - last) / Math.max(1, ev.timeStamp - at);
+      last = ev.clientY; at = ev.timeStamp;
+      sheet.style.transform = 'translateY(' + dy + 'px)';
+    }
+    function up(ev) {
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', up);
+      grip.removeEventListener('pointercancel', up);
+      var dy = Math.max(0, ev.clientY - from);
+      if (ev.type === 'pointerup' && (dy > 96 || (dy > 24 && speed > 0.5))) {
+        sheet.style.setProperty('--drag', dy + 'px');
+        closeDialog(sheet);
+        return;
+      }
+      sheet.style.transform = '';
+      if (dy && sheet.animate && !reduceMotion) sheet.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 180, easing: EASE });
+    }
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up);
+    grip.addEventListener('pointercancel', up);
+  });
+
+  /* ── 다른 파일이 쓰는 것 ── */
+  window.Nov = {
+    go: push,
+    back: goBack,
+    tab: goTab,
+    replace: replace,
+    unwind: unwind,
+    finish: finish,
+    open: openDialog,
+    close: closeDialog,
+    closeAll: closeAll,
+    current: function () { return nameOf(current); },
+    stack: function () { return stack.slice(0, index + 1); },
+    moving: function () { return !!(busy || pending); }
+  };
+
+  // 첫 화면. 새로고침이면 쌓여 있던 기록을 이어 쓴다
   var start = nameFromHash(location.hash);
   if (!screens[start]) start = 'home';
-  history.replaceState({ i: 0 }, '', hashFor(start));
+  var old = history.state;
+  if (old && old.s && old.s[old.i] === start) { index = old.i; stack = old.s; } else { index = 0; stack = [start]; }
+  save('replaceState');
   Object.keys(screens).forEach(function (k) { if (k !== start) deactivate(screens[k]); });
   show(start, null);
+
+  // 새 화면의 그림은 보일 때 받게(loading=lazy) 해 두었다 → 한가할 때 미리 받아 두면 넘길 때 비지 않는다
+  function preload() {
+    var seen = {};
+    var list = [];
+    document.querySelectorAll('.screen--sub img[loading], dialog img[loading]').forEach(function (im) {
+      var src = im.getAttribute('src');
+      if (!seen[src]) { seen[src] = 1; list.push(src); }
+    });
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
+    (function next() {
+      var part = list.splice(0, 4);
+      if (!part.length) return;
+      part.forEach(function (src) { new Image().src = src; });
+      idle(next);
+    })();
+  }
+  if (document.readyState === 'complete') preload(); else window.addEventListener('load', preload);
 })();

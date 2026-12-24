@@ -1,0 +1,1440 @@
+// Nov · 새 화면의 버튼이 하는 일: 설문 · 주문 · 포인트 투자 · 송금 · 인증 · 계좌 연결 · 문의 · 내 정보 · 파일
+// 서버가 없는 시연용이라 값은 모두 이 파일 안에만 있다 → 새로고침하면 처음 값으로 돌아간다
+//
+//   data-act="이름" data-v="값"   누르면 ACT[이름](값, 누른 것)
+//   data-bind="키"               bind('키', 글) 이 같은 키를 쓰는 곳을 모두 바꾼다
+//   data-need="키"               need('키', 될 때) 가 버튼을 켜고 끈다
+//   ENTER[화면 이름](dir, from)    그 화면이 보이기 직전에 할 일
+// 고르기·숫자판 같은 부품은 js/common.js 가 알려 주고(pick · step · key), 화면 이동은 js/app.js(window.Nov)가 맡는다
+(function () {
+  'use strict';
+
+  var ACT = {};
+  var ENTER = {};
+
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function one(sel, root) { return (root || document).querySelector(sel); }
+  function screen(name) { return one('.screen[data-screen="' + name + '"]'); }
+  function num(n) { return n.toLocaleString('ko-KR'); }
+  function won(n) { return num(n) + '원'; }
+  function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+  function checked(el) { return el.getAttribute('aria-checked') === 'true'; }
+
+  // 줄바꿈(\n)은 <br> 로
+  function write(el, text) {
+    var lines = String(text).split('\n');
+    if (lines.length === 1 && !el.children.length) { if (el.textContent !== lines[0]) el.textContent = lines[0]; return; }
+    el.textContent = '';
+    lines.forEach(function (line, i) {
+      if (i) el.appendChild(document.createElement('br'));
+      el.appendChild(document.createTextNode(line));
+    });
+  }
+  // 화면에 적힌 글을 한 줄로 읽는다 (<br> 은 빈칸)
+  function read(el) {
+    return Array.prototype.map.call(el.childNodes, function (n) {
+      return n.nodeName === 'BR' ? ' ' : n.childNodes.length ? read(n) : n.textContent;
+    }).join('').replace(/\s+/g, ' ').trim();
+  }
+  function bind(key, text) { all('[data-bind="' + key + '"]').forEach(function (el) { write(el, text); }); }
+  function bar(key, width) { all('[data-bar="' + key + '"]').forEach(function (el) { el.style.width = width; }); }
+  function need(key, ok) {
+    all('[data-need="' + key + '"]').forEach(function (b) {
+      if (b.tagName === 'A') b.setAttribute('aria-disabled', String(!ok)); else b.disabled = !ok;
+    });
+  }
+  // 켜면 a 모양, 끄면 b 모양
+  function look(el, on, a, b) {
+    a.split(' ').forEach(function (c) { el.classList.toggle(c, on); });
+    b.split(' ').forEach(function (c) { el.classList.toggle(c, !on); });
+  }
+  function bottom() {
+    var s = one('.screen:not(.is-hidden)');
+    s.scrollTo({ top: s.scrollHeight, behavior: 'smooth' });
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b || b.disabled || window.Nov.moving()) return;
+    var run = ACT[b.getAttribute('data-act')];
+    if (run) run(b.getAttribute('data-v'), b);
+  });
+  function enter(name, dir, from) { if (ENTER[name]) ENTER[name](dir, from); }
+  document.addEventListener('screen:show', function (e) { enter(e.detail.name, e.detail.dir, e.detail.from); });
+
+  /* ── 노브 인증서: 없으면 주문·송금·투자·연결을 할 수 없다 ── */
+  var CERT = { has: true, from: '2026. 3. 2', to: '2029. 3. 1' };
+
+  function drawCert() {
+    all('[data-cert]').forEach(function (part) { part.hidden = (part.getAttribute('data-cert') === 'has') !== CERT.has; });
+    bind('ct-from', CERT.from);
+    bind('ct-to', CERT.to);
+    bind('cr-desc', CERT.has ? '새로 받으면 지금 인증서는 없어져요.' : '본인 확인을 하고 새로 받아요.');
+    bind('cr-now', CERT.has ? '오늘 없어져요' : '없어요');
+  }
+  function certified(run) { if (CERT.has) run(); else window.Nov.go('cert'); }
+  function newCert() { CERT = { has: true, from: '2026. 4. 20', to: '2029. 4. 19' }; drawCert(); }
+
+  ACT['cert-off'] = function () {
+    CERT.has = false;
+    drawCert();
+    window.Nov.closeAll();
+    screen('cert').scrollTop = 0;
+  };
+  // 계좌 연결은 인증서로 확인하는 화면(#/verify)부터 막는다
+  document.addEventListener('click', function (e) {
+    if (CERT.has || !e.target.closest || !e.target.closest('a[href="#/verify"]')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    window.Nov.go('cert');
+  }, true);
+
+  /* ── 투자 성향 설문 ── */
+  var LAST = 20;
+  var Q = {
+    answered: {},  // 답한 문항. 처음에는 1~10번까지 답해 둔 상태
+    kept: null,    // 인증서로 확인한 답 (확인서·통계에 쓰임)
+    left: 2,       // 오늘 다시 할 수 있는 횟수 (하루 3번)
+    fix: null      // '고치기' 로 들어온 묶음 [처음, 끝]
+  };
+  for (var i = 1; i <= 10; i++) Q.answered[i] = true;
+
+  var TERM = [
+    { t: '1년 안에', end: '', s: '1년 안', left: 0, width: 21 },
+    { t: '1년에서 3년', end: ' 사이', s: '1~3년', left: 21, width: 29 },
+    { t: '3년에서 5년', end: ' 사이', s: '3~5년', left: 50, width: 29 },
+    { t: '5년 넘게', end: '', s: '5년 넘게', left: 79, width: 21 }
+  ];
+  var WAVE = [1000, 3000, 5000, 10000];
+  var WAVE_H = [10, 20, 30, 44];
+
+  function options(n) { return all('[role="radio"], [role="checkbox"]', screen('survey-' + n)); }
+  function manwon(m) { return m ? m + '만 원' : '0원'; }
+  function income() { return Number(one('[data-q1]').value); }
+  function living() { return Number(one('[data-split] input').value); }
+  function termNow() { return all('button', one('[data-q8]')).findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; }); }
+
+  // 문항마다 고른 것: v = 통계에 쓰는 값(번호·금액), t = 확인 화면에 적는 글
+  var ANSWER = {
+    1: function () { var m = income(); return { v: m, t: m === 300 ? '300만 원 넘게' : manwon(m) }; },
+    3: function () { var m = income() - living(); return { v: m, t: m ? '한 달 ' + manwon(m) : '지금은 없어요' }; },
+    8: function () { var k = termNow(); return { v: k, t: TERM[k].t + TERM[k].end }; },
+    13: function () { return radio(13, function (o) { return all('.range-num em', o).map(read).join('~'); }); },
+    14: function () { var k = Number(one('[data-q14]').value); return { v: k, t: '±' + won(WAVE[k]) }; },
+    16: function () {
+      var names = [], first = -1;
+      options(16).forEach(function (o, k) { if (checked(o)) { names.push(read(o)); if (first < 0) first = k; } });
+      return { v: { first: first, name: names[0], n: names.length }, t: names.slice(0, 3).join('·') + (names.length > 3 ? ' 외 ' + (names.length - 3) + '개' : '') };
+    },
+    18: function () {
+      var know = all('.seg', screen('survey-18')).filter(function (s) { return s.lastElementChild.getAttribute('aria-pressed') === 'true'; }).length;
+      return { v: know, t: know ? '4개 중 ' + know + '개를 알아요' : '아직 잘 몰라요' };
+    },
+    20: function () { return radio(20, function (o) { return read(o).replace(/^네, /, ''); }); }
+  };
+  function radio(n, text) {
+    var list = options(n);
+    var k = list.findIndex(checked);
+    return { v: k, t: text(list[k]) };
+  }
+  function answers() {
+    var out = {};
+    for (var n = 1; n <= LAST; n++) {
+      out[n] = ANSWER[n] ? ANSWER[n]() : radio(n, function (o) { return read(one('.opt-t, .t-16s', o)).replace('~ ', '~'); });
+    }
+    return out;
+  }
+  function fillAnswers(attr, list) {
+    all('[' + attr + ']').forEach(function (el) { write(el, list[el.getAttribute(attr)].t); });
+  }
+
+  // 1번: 한 달에 들어오는 돈 → 3번의 막대도 같은 비율로 맞춘다
+  function drawIncome() {
+    var input = one('[data-q1]');
+    var a = ANSWER[1]();
+    bind('q1', a.t);
+    input.setAttribute('aria-valuetext', a.t);
+    input.parentNode.style.setProperty('--v', (a.v / 3).toFixed(1) + '%');
+    var life = one('[data-split] input');
+    var share = Number(life.max) ? life.value / life.max : 0.57;
+    life.max = a.v;
+    life.value = Math.round(a.v * share);
+    drawSplit();
+  }
+  // 3번: 생활에 쓰는 돈 ↔ 투자에 쓸 돈
+  function drawSplit() {
+    var input = one('[data-split] input');
+    var sum = income(), life = living(), rest = sum - life;
+    var p = sum ? life / sum * 100 : 50;
+    one('[data-split]').style.setProperty('--p', p.toFixed(1) + '%');
+    bind('q3-of', '한 달 ' + manwon(sum) + ' 가운데');
+    bind('q3', manwon(rest));
+    bind('q3-life', p < 28 ? '' : '생활 ' + manwon(life)); // 좁으면 글자를 숨긴다
+    bind('q3-inv', p > 72 ? '' : '투자 ' + manwon(rest));
+    input.setAttribute('aria-valuetext', '투자에 ' + manwon(rest));
+  }
+  // 8번: 언제쯤 쓸 돈인지
+  function drawTerm() {
+    var k = termNow();
+    bind('q8', TERM[k].t);
+    bind('q8-end', TERM[k].end);
+    var on = one('.years-on');
+    on.style.left = TERM[k].left + '%';
+    on.style.width = TERM[k].width + '%';
+    all('.years-dot', one('[data-years]')).forEach(function (d, j) { d.classList.toggle('is-on', j === k || j === k + 1); });
+    all('span', one('[data-years-t]')).forEach(function (s, j) { look(s, j === k || j === k + 1, 't-12s c-title', 't-12m c-sub'); });
+  }
+  // 14번: 하루 출렁임
+  function drawWave() {
+    var input = one('[data-q14]');
+    var k = Number(input.value);
+    bind('q14', '±' + won(WAVE[k]));
+    bind('q14-up', '+' + won(WAVE[k]));
+    bind('q14-dn', '-' + won(WAVE[k]));
+    input.setAttribute('aria-valuetext', '±' + won(WAVE[k]));
+    input.parentNode.style.setProperty('--v', (k * 100 / 3).toFixed(1) + '%');
+    one('[data-wave]').style.setProperty('--h', WAVE_H[k]);
+    all('span', one('[data-wave-t]')).forEach(function (s, j) { look(s, j === k, 't-12s c-title', 't-12m c-sub'); });
+  }
+  // 16번: 하나는 골라야 넘어간다
+  function drawFields() {
+    var n = options(16).filter(checked).length;
+    bind('q16', n ? n + '개 골랐어요' : '하나 이상 골라 주세요');
+    one('[data-act="q-next"]', screen('survey-16')).disabled = !n;
+  }
+
+  ACT['q1-add'] = function (v) {
+    one('[data-q1]').value = Math.min(300, income() + Number(v));
+    drawIncome();
+  };
+  ACT['q-next'] = function (v, el) {
+    var n = Number(el.closest('[data-q]').getAttribute('data-q'));
+    Q.answered[n] = true;
+    if (Q.fix && n >= Q.fix[1]) window.Nov.unwind('survey-review');
+    else window.Nov.go(n === LAST ? 'survey-review' : 'survey-' + (n + 1));
+  };
+  ACT['q-prev'] = function (v, el) {
+    var n = Number(el.closest('[data-q]').getAttribute('data-q'));
+    var past = window.Nov.stack();
+    var before = past[past.length - 2];
+    if (before === 'survey-' + (n - 1) || (Q.fix && n === Q.fix[0] && before === 'survey-review')) window.Nov.back();
+    else window.Nov.replace('survey-' + (n - 1), 'pop');
+  };
+  ACT['q-later'] = function () { Q.fix = null; window.Nov.unwind('propensity'); };
+  ACT['q-resume'] = function () {
+    var n = 1;
+    while (n <= LAST && Q.answered[n]) n += 1;
+    Q.fix = null;
+    window.Nov.go(n > LAST ? 'survey-review' : 'survey-' + n);
+  };
+  ACT['q-fix'] = function (v) {
+    Q.fix = v.split('-').map(Number);
+    window.Nov.go('survey-' + Q.fix[0]);
+  };
+  ACT['q-confirm'] = function () {
+    certified(function () {
+      if (Q.kept) Q.left = Math.max(0, Q.left - 1);
+      keepAnswers();
+      window.Nov.finish('survey-done', 'survey-*');
+    });
+  };
+  ACT['redo-ask'] = function () { window.Nov.open(Q.left ? 'dlg-redo' : 'dlg-redo-end'); };
+  ACT.redo = function () { Q.fix = null; window.Nov.go('survey-1'); };
+
+  function keepAnswers() {
+    Q.kept = answers();
+    for (var n = 1; n <= LAST; n++) Q.answered[n] = true;
+    fillAnswers('data-doc', Q.kept);
+    drawLikes(Q.kept);
+    drawRedo();
+  }
+  function drawRedo() {
+    bind('redo-left', Q.left + '번');
+    if (!Q.left) {
+      bind('redo-t', '오늘은 3번을 모두 했어요');
+      bind('redo-d', '내일 다시 할 수 있어요.');
+    }
+    all('[data-redo-bars]').forEach(function (box) {
+      all('i', box).forEach(function (b, k) { look(b, k < Q.left, 'bg-brand', 'bg-lv'); });
+    });
+  }
+  // 설문을 마친 화면의 '이렇게 반영할게요'
+  function drawLikes(a) {
+    var later = a[15].v === 1;
+    var wild = a[14].v === 3;
+    bind('like-pay', later ? '다시 담는 상품을 먼저' : '매달 받는 상품을 먼저');
+    bind('like-pay-d', later ? '번 돈을 다시 넣는 상품을 더 추천해요' : '분배금을 주는 상품을 더 추천해요');
+    bind('like-field', a[16].t + ' 분야');
+    bind('like-wave', wild ? '출렁여도 괜찮게' : '출렁임은 견딜 만큼만');
+    bind('like-wave-d', wild ? '크게 움직이는 상품도 함께 추천해요' : '크게 오르내리는 상품은 덜 추천해요');
+  }
+
+  // 부분별 통계: 고른 답 → 카드 글(v·d)과 막대(h, %) 또는 같은 답 수(n, 10명 가운데)
+  function rank(tops) { return function (k) { return { v: '상위 ' + tops[k] + '%', d: '또래 100명 중 ' + tops[k] + '번째', h: 100 - tops[k] }; }; }
+  function level(names, marks) { return function (k) { return { v: names[k], h: marks[k] }; }; }
+  function same(names, counts) { return function (k) { return { v: names[k], d: '10명 중 ' + counts[k] + '명이 같은 답', n: counts[k] }; }; }
+  var STAT = {
+    1: function (m) { return { v: '월 ' + m + '만원' + (m === 300 ? '+' : ''), h: Math.min(100, m / 2.097) }; },
+    3: function (m) { return { v: '월 ' + m + '만원', h: Math.min(100, m / 0.8) }; },
+    4: rank([62, 38, 20, 8]),
+    5: rank([71, 45, 27, 14]),
+    7: same(['목돈 만들기', '내 집 마련', '여행·취미', '노후 준비', '공부·배움', '그냥 불리기'], [4, 2, 1, 1, 1, 1]),
+    8: level(TERM.map(function (t) { return t.s; }), [18, 45, 70, 90]),
+    10: same(['거의 없음', '가끔 있음', '자주 있음'], [3, 5, 2]),
+    11: level(['한 달 미만', '6개월쯤', '1년쯤', '오를 때까지'], [12, 40, 62, 90]),
+    13: level(['손실 없이', '5천 원까지', '1만 원까지', '2만 원까지'], [6, 40, 72, 94]),
+    14: level(WAVE.map(function (w) { return '±' + won(w); }), [20, 45, 68, 92]),
+    15: same(['매달 조금씩', '나중에 크게'], [6, 4]),
+    16: function (a) {
+      var n = [7, 6, 2, 5, 2, 3, 2, 2, 4][a.first];
+      return { v: a.name + (a.n > 1 ? ' 외 ' + (a.n - 1) + '개' : ''), d: '10명 중 ' + n + '명도 ' + a.name, n: n };
+    },
+    17: same(['처음 들었어요', '이름만 알아요', '알고 있어요', '사 본 적 있어요'], [1, 3, 5, 1]),
+    18: function (k) { return { v: '4개 중 ' + k + '개', h: [10, 34, 58, 78, 94][k] }; },
+    19: same(['이번이 처음', '1년 미만', '1~3년', '3년 넘게'], [2, 6, 1, 1]),
+    20: same(['알고 있어요', '처음 알았어요'], [8, 2])
+  };
+  function drawProfile() {
+    var done = !!Q.kept;
+    var now = Q.kept || answers();
+    var count = Object.keys(Q.answered).length;
+    all('[data-when]', screen('propensity')).forEach(function (el) {
+      var when = el.getAttribute('data-when');
+      if (when === 'before') el.hidden = done;
+      else if (when === 'after') el.hidden = !done;
+      else el.hidden = (when === 'answered') !== !!Q.answered[el.getAttribute('data-stat')];
+    });
+    bind('q-count', count + '개');
+    bar('q-count', count * 5 + '%');
+    all('[data-stat]:not([data-when="none"])', screen('propensity')).forEach(function (card) {
+      var n = card.getAttribute('data-stat');
+      var s = STAT[n](now[n].v);
+      write(one('[data-s="v"]', card), s.v);
+      if (s.d) write(one('[data-s="d"]', card), s.d);
+      if ('h' in s) one('[data-s="h"]', card).style.setProperty('--v', s.h.toFixed(0) + '%');
+      if (s.n) all('i', one('[data-s="n"]', card)).forEach(function (dot, k) { dot.classList.toggle('is-on', k < s.n); });
+    });
+  }
+  ENTER.propensity = drawProfile;
+  ENTER['survey-review'] = function () { Q.fix = null; fillAnswers('data-ans', answers()); };
+
+  /* ── 구매 · 판매 주문 (b 구매, s 판매) ── */
+  var CASH = 123350;
+  var PRICE = 7560;
+  var ORDER;
+
+  function resetOrder() {
+    ORDER = { b: { price: PRICE, qty: 5, market: false }, s: { price: PRICE, qty: 1, market: false } };
+    drawOrder('b');
+    drawOrder('s');
+  }
+  function drawOrder(k) {
+    var o = ORDER[k];
+    var box = one('[data-order="' + k + '"]');
+    var max = k === 'b' ? Math.floor(CASH / o.price) : 1; // 가진 돈으로 살 수 있는 만큼 · 가진 1주
+    o.qty = clamp(o.qty, 1, max);
+    var total = o.price * o.qty;
+    var gap = o.price - PRICE;
+    bind(k + '-price', won(o.price));
+    bind(k + '-tag', gap ? '현재가 ' + (gap > 0 ? '+' : '-') + won(Math.abs(gap)) : '현재가');
+    bind(k + '-qty', o.qty + '주');
+    bind(k + '-unit', k === 's' ? '가진 1주를 모두 팔아요' : '1주에 ' + won(o.price));
+    bind(k + '-total', won(total));
+    bind(k + '-left', won(k === 'b' ? CASH - total : CASH + total));
+    bind(k + '-pay', o.market ? '시장가(지금 ' + won(o.price) + ')' : won(o.price));
+    all('[data-price]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-price')) === o.price)); });
+    all('[data-pay] button', box).forEach(function (b, j) { b.setAttribute('aria-pressed', String(o.market === (j === 1))); });
+    function step(key, by) { return one('[data-stepper="' + k + '-' + key + '"] [data-step="' + by + '"]', box); }
+    step('price', -1).disabled = o.market || o.price <= 7500;
+    step('price', 1).disabled = o.market || o.price >= 7610;
+    step('qty', 1).disabled = o.qty >= max;
+  }
+  // 구매 ↔ 판매 탭을 오갈 때는 그대로 두고, 새로 들어올 때만 처음 값으로
+  ENTER['order-buy'] = ENTER['order-sell'] = function (dir) { if (dir === 'push' || !ORDER) resetOrder(); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-price]');
+    if (!b) return;
+    var k = b.closest('[data-order]').getAttribute('data-order');
+    ORDER[k].price = Number(b.getAttribute('data-price'));
+    ORDER[k].market = false;
+    drawOrder(k);
+  });
+  function setMarket(k, on) {
+    ORDER[k].market = on;
+    if (on) ORDER[k].price = PRICE;
+    drawOrder(k);
+  }
+  function stepOrder(k, what, by) {
+    if (what === 'price') ORDER[k].price = clamp(ORDER[k].price + by * 10, 7500, 7610);
+    else ORDER[k].qty += by;
+    drawOrder(k);
+  }
+  ACT.order = function (k) {
+    certified(function () {
+      window.Nov.finish(k === 'b' ? 'order-buy-done' : 'order-sell-done', k === 'b' ? 'order-buy' : 'order-sell');
+    });
+  };
+
+  // 주문 내역에서 산 주문 하나 보기
+  var BOUGHT = {
+    core: { day: '3월 3일(화)', time: '오전 9:05', name: 'CoRE 미국S&P500\n배당귀족커버드콜(합성)', paid: 7280, now: 7560, bar: 183 },
+    nova: { day: '3월 16일(월)', time: '오전 9:21', name: 'NOVA 미국S&P500\n배당귀족', paid: 3480, now: 3540, bar: 187 }
+  };
+  ACT['view-buy'] = function (v) {
+    var o = BOUGHT[v];
+    bind('o-desc', o.day + '에 산 주문이에요.');
+    bind('o-day', o.day);
+    bind('o-name', o.name);
+    bind('o-unit', '1주 · 한 주 ' + won(o.paid));
+    bind('o-paid', won(o.paid));
+    bind('o-gain', '지금까지 +' + won(o.now - o.paid));
+    bind('o-was', won(o.paid));
+    bar('o-was', 'calc(' + o.bar + 'px + var(--k) * 0.9697)');
+    bind('o-now', won(o.now));
+    bind('o-when', o.day + ' ' + o.time);
+    bind('o-one', won(o.paid));
+    window.Nov.go('order-buy-view');
+  };
+
+  /* ── 금액 넣기: 포인트 투자(p) · 송금(s) ── */
+  // 금액 화면에서는 draft 만 바뀌고, '바꾸기' 를 눌러야 now 가 된다. 그냥 뒤로 가면 원래 금액 그대로
+  var POINTS = 21340;
+  var MONEY = {
+    p: { max: POINTS, now: POINTS, draft: 0, typing: false, fresh: true },
+    s: { max: CASH, now: 50000, draft: 0, typing: false, fresh: true }
+  };
+  var TO = {
+    kb: { name: '국민은행', acct: 'KB국민ONE통장 - 저축예금', no: '3842-****-3343' },
+    shinhan: { name: '신한은행', acct: '쏠편한 입출금통장', no: '1102-****-8821' }
+  };
+  var sendTo = 'kb';
+
+  function drawMoney(k) {
+    var m = MONEY[k];
+    var n = m.typing ? m.draft : m.now;
+    if (k === 'p') drawPoints(n); else drawSend(n);
+    all('[data-amounts="' + k + '"] [data-v]').forEach(function (b) {
+      var v = b.getAttribute('data-v');
+      b.setAttribute('aria-pressed', String((v === 'all' ? m.max : Number(v)) === n));
+    });
+    all('[data-amount-ok="' + k + '"]').forEach(function (b) { b.setAttribute('aria-disabled', String(!n)); });
+  }
+  // 적극투자형 기준: 고배당 52% · 반도체·AI 36% · 나머지 소비·채권 (10원 단위)
+  function drawPoints(n) {
+    var a = Math.round(n * 0.052) * 10;
+    var b = Math.round(n * 0.036) * 10;
+    bind('p-amt', won(n));
+    bind('p-num', num(n));
+    bind('p-of', n === POINTS ? '모인 포인트 전부' : '남는 포인트 ' + won(POINTS - n));
+    bind('p-a', won(a));
+    bind('p-b', won(b));
+    bind('p-c', won(n - a - b));
+    bind('p-after', won(21340 + n));
+    bind('p-left', won(POINTS - n));
+  }
+  // 보내고 남는 돈의 1,000원 아래는 잔돈으로 모은다
+  function drawSend(n) {
+    var rest = CASH - n;
+    var change = rest % 1000;
+    var to = TO[sendTo];
+    bind('s-amt', won(n));
+    bind('s-num', num(n));
+    bar('s-amt', (n / CASH * 100).toFixed(1) + '%');
+    bind('s-chg', won(change));
+    bind('s-of', !rest ? '보내고 남는 돈이 없어요' : change ? '보내고 남는 돈 ' + won(rest) + ' 가운데 ' + won(change) : '남는 돈 ' + won(rest) + '에는 잔돈이 없어요');
+    bind('s-rest', won(rest - change));
+    bind('s-plus', change ? '+' + won(change) : '0원');
+    bind('s-done', change ? '잔돈 ' + won(change) + '은 투자 포인트로 모였어요.' : '내 계좌로 바로 보냈어요.');
+    bind('s-desc', to.name + ' ' + to.no + ' 계좌로 보내요.');
+    bind('s-bank', to.name);
+    bind('s-acct', to.acct);
+    bind('s-no', to.no);
+  }
+  function setMoney(k, n) {
+    MONEY[k][MONEY[k].typing ? 'draft' : 'now'] = Math.min(n, MONEY[k].max);
+    drawMoney(k);
+  }
+  function typeMoney(k, key) {
+    var m = MONEY[k];
+    var s = String(m.draft);
+    s = key === 'del' ? s.slice(0, -1) : (m.fresh ? '' : s) + key; // 처음 누른 숫자부터 새로 쓴다
+    m.fresh = false;
+    setMoney(k, Number(s));
+  }
+  function showMoney(k, first) {
+    return function (dir) {
+      MONEY[k].typing = false;
+      if (dir === 'push') MONEY[k].now = first;
+      drawMoney(k);
+    };
+  }
+  function typeOn(k) {
+    return function () {
+      MONEY[k].typing = true;
+      MONEY[k].fresh = true;
+      MONEY[k].draft = MONEY[k].now;
+      drawMoney(k);
+    };
+  }
+  ENTER['point-invest'] = showMoney('p', POINTS);
+  ENTER['point-amount'] = typeOn('p');
+  ENTER.send = showMoney('s', 50000);
+  ENTER['send-amount'] = typeOn('s');
+  document.addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-amounts] [data-v]');
+    if (chip) {
+      var k = chip.closest('[data-amounts]').getAttribute('data-amounts');
+      var v = chip.getAttribute('data-v');
+      MONEY[k].fresh = true;
+      setMoney(k, v === 'all' ? MONEY[k].max : Number(v));
+      return;
+    }
+    var ok = e.target.closest('[data-amount-ok]');
+    if (ok && ok.getAttribute('aria-disabled') !== 'true') {
+      var m = MONEY[ok.getAttribute('data-amount-ok')];
+      m.typing = false;
+      m.now = m.draft;
+      drawMoney(ok.getAttribute('data-amount-ok'));
+    }
+  });
+  ACT['pay-points'] = function () { certified(function () { window.Nov.finish('point-done', 'point-invest'); }); };
+  ACT.send = function () { certified(function () { window.Nov.finish('send-done', 'send'); }); };
+
+  /* ── 마이데이터: 연결된 곳 ── */
+  var BANKS = {
+    kb: { name: '국민은행', kind: 'bank', acct: 'KB국민ONE통장 - 저축예금', no: '3842-****-3343', type: '입출금 계좌', logo: 'bank/kb-48.svg', size: 48, sum: 6200, add: 200, bars: [33, 43, 38, 52, 28, 47, 43, 9] },
+    nh: { name: 'NH투자증권', kind: 'stock', acct: 'CMA 발행어음', no: '342-**-3343', type: 'CMA 계좌', logo: 'bank/nh.svg', size: 48, sum: 3100, add: 0, bars: [30, 41, 26, 44, 37, 52, 33, 4] },
+    shinhan: { name: '신한은행', kind: 'bank', acct: '쏠편한 입출금통장', no: '1102-****-8821', type: '입출금 계좌', logo: 'bank/shinhan.svg', size: 52, sum: 7680, add: 160, bars: [39, 28, 47, 35, 52, 41, 46, 8] },
+    koreainvest: { name: '한국투자증권', kind: 'stock', acct: '위탁계좌 (노브)', no: '2938-**-4938', type: '위탁 계좌', logo: 'bank/koreainvest.svg', size: 45, sum: 1800, add: 0, bars: [22, 34, 52, 27, 40, 31, 45, 4] }
+  };
+  var LINKS = ['kb', 'nh', 'shinhan', 'koreainvest'];
+  var bankNow = 'kb';
+
+  // 거르기(전체·은행·증권사)를 지금 고른 칩으로 다시 건다
+  function refilter(id) {
+    var group = one('[data-filter="' + id + '"]');
+    group.dispatchEvent(new CustomEvent('pick', { bubbles: true, detail: { el: group, on: true } }));
+  }
+  function drawLinks() {
+    var n = LINKS.length;
+    all('[data-links] [data-link]').forEach(function (li) { li.hidden = LINKS.indexOf(li.getAttribute('data-link')) < 0; });
+    one('[data-links]').hidden = !n;
+    one('[data-links-none]').hidden = n > 0;
+    one('[data-open="dlg-unlink-all"]').hidden = !n;
+    all('#asset-list [data-link]').forEach(function (card) { card.toggleAttribute('data-gone', LINKS.indexOf(card.getAttribute('data-link')) < 0); });
+    refilter('asset-list');
+    bind('links-n', n);
+    bind('links-n2', n);
+    bind('links-s', n ? '잘 불러오는 중' : '');
+    bind('links-menu', n ? '자산 ' + n + '개 연결' : '연결된 자산 없음');
+    // 연결을 끊은 계좌로는 송금할 수 없다
+    var to = all('[data-send-to] [data-v]');
+    to.forEach(function (o) { o.hidden = LINKS.indexOf(o.getAttribute('data-v')) < 0; });
+    var left = to.filter(function (o) { return !o.hidden; });
+    if (left.length && !left.some(checked)) {
+      to.forEach(function (o) { o.setAttribute('aria-checked', String(o === left[0])); });
+      sendTo = left[0].getAttribute('data-v');
+      drawMoney('s');
+    }
+    one('[data-send-none]').hidden = left.length > 0;
+    need('account', left.length > 0);
+  }
+  // 새로 연결한 곳은 국민은행 줄·카드를 본떠 하나 더 만든다
+  function addBank(name, kind) {
+    var id = Object.keys(BANKS).filter(function (k) { return BANKS[k].name === name; })[0];
+    if (!id) {
+      id = 'new-' + Object.keys(BANKS).length;
+      var tail = 1000 + name.split('').reduce(function (n, c) { return n + c.charCodeAt(0); }, 0) % 9000;
+      BANKS[id] = { name: name, kind: kind, acct: kind === 'bank' ? '입출금통장' : '종합 계좌', no: '3333-****-' + tail, type: kind === 'bank' ? '입출금 계좌' : '위탁 계좌', logo: 'art/bank.webp', size: 48 };
+      var row = one('[data-links] [data-link="kb"]').cloneNode(true);
+      row.classList.add('ln-t');
+      row.style.setProperty('--l', '62px');
+      row.setAttribute('data-link', id);
+      one('[data-act]', row).setAttribute('data-v', id);
+      one('.t-16s', row).textContent = name;
+      one('.t-13m', row).textContent = BANKS[id].acct;
+      one('img', row).src = 'assets/art/bank.webp';
+      one('[data-links]').appendChild(row);
+      var card = one('#asset-list [data-link="kb"]').cloneNode(true);
+      card.setAttribute('data-link', id);
+      card.setAttribute('data-kind', kind);
+      one('img', card).src = 'assets/art/bank.webp';
+      one('.t-14s', card).textContent = name;
+      all('p', card).forEach(function (p, k) { p.textContent = k ? BANKS[id].no : BANKS[id].acct; });
+      one('#asset-list').appendChild(card);
+    }
+    var b = BANKS[id];
+    b.on = '2026. 4. 20';
+    b.ask = '2027. 4. 20';
+    b.sum = b.sum || 0;
+    b.bars = b.bars || [4, 4, 4, 4, 4, 4, 4, 9];
+    LINKS.push(id);
+  }
+  function unlink(id) {
+    LINKS = LINKS.filter(function (k) { return k !== id; });
+    // 끊은 곳은 '계좌 연결하기' 목록에 다시 나온다
+    var list = one('#bank-list');
+    var row = all('li', list).filter(function (li) { return read(one('.row-x > span', li)) === BANKS[id].name; })[0];
+    if (!row) {
+      row = list.lastElementChild.cloneNode(true);
+      row.setAttribute('data-kind', BANKS[id].kind);
+      one('.row-x > span', row).textContent = BANKS[id].name;
+      list.appendChild(row);
+    }
+    row.removeAttribute('data-gone');
+    one('[role="checkbox"]', row).setAttribute('aria-checked', 'false');
+  }
+
+  ACT.bank = function (id) {
+    var b = BANKS[bankNow = id];
+    bind('bk-name', b.name);
+    bind('bk-acct', b.acct);
+    bind('bk-no', b.no);
+    bind('bk-kind', b.type);
+    bind('bk-on', b.on || '2026. 3. 2');
+    bind('bk-ask', b.ask || '2027. 3. 2');
+    bind('bk-last', '오늘');
+    bind('bk-sum', won(b.sum));
+    bind('bk-chg', b.add ? '오늘 +' + b.add : '오늘은 없어요');
+    all('[data-bind="bk-chg"]').forEach(function (el) { look(el, !!b.add, 'is-up', 'c-sub'); });
+    bind('bk-from', b.on ? '연결하기 전' : '3월 첫 주');
+    var logo = one('[data-bk-logo]');
+    logo.src = 'assets/' + b.logo;
+    logo.width = logo.height = b.size;
+    all('i', one('[data-bk-bars]')).forEach(function (el, k) {
+      el.style.height = b.bars[k] + 'px';
+      el.style.marginTop = 52 - b.bars[k] + 'px';
+    });
+    window.Nov.go('bank');
+  };
+  ACT['bank-load'] = function (v, el) {
+    el.disabled = true;
+    bind('bk-last', '불러오는 중');
+    setTimeout(function () { el.disabled = false; bind('bk-last', '방금'); }, 1000);
+  };
+  ACT.unlink = function () { unlink(bankNow); drawLinks(); window.Nov.unwind('mydata'); };
+  ACT['unlink-all'] = function () { LINKS.slice().forEach(unlink); drawLinks(); window.Nov.closeAll(); };
+
+  /* ── 여러 개 고르기: 연결할 곳 · 받을 정보 · 멈출 정보 · 지울 정보 ── */
+  function picked(key) {
+    return all('[data-picks="' + key + '"] [role="checkbox"]').filter(function (b) { return checked(b) && !b.closest('li').hasAttribute('data-gone'); });
+  }
+  function names(key) { return picked(key).map(function (b) { return read(one('.t-16s, .t-16m', b)); }); }
+  // 둘까지는 이름을 다 적고, 넘으면 '외 N곳'
+  function brief(list, unit) { return list.length > 2 ? list[0] + ' 외 ' + (list.length - 1) + unit : list.join(' · '); }
+  function drawPicks(key) {
+    var list = names(key);
+    need(key, list.length > 0);
+    if (key !== 'link') return;
+    bind('lk-names', list.length ? brief(list, '곳') : '아직 없어요');
+    bind('lk-n', list.length);
+  }
+  ENTER['link-account'] = function () { refilter('bank-list'); drawPicks('link'); };
+
+  function linkPicked() {
+    var rows = picked('link').map(function (b) { return b.closest('li'); });
+    var list = names('link');
+    rows.forEach(function (li) {
+      addBank(read(one('.row-x > span', li)), li.getAttribute('data-kind'));
+      li.setAttribute('data-gone', '');
+      one('[role="checkbox"]', li).setAttribute('aria-checked', 'false');
+    });
+    bind('lk-lines', list.length > 3 ? list.slice(0, 2).join('\n') + ' 외 ' + (list.length - 2) + '곳' : list.join('\n'));
+    drawLinks();
+    window.Nov.finish('link-done', 'link-account');
+  }
+
+  /* ── 간편 비밀번호: 확인(v) · 바꾸기(n) ── */
+  // 시연용이라 아무 숫자나 통하고, 같은 숫자 여섯 개만 틀린 것으로 친다
+  var PIN = { v: '', n: '', wrong: 0, step: 1, first: '', mode: 'change', wait: false };
+  var PIN_TEXT = ['', '지금 쓰는 비밀번호를 먼저 눌러 주세요.', '새로 쓸 비밀번호 6자리를 눌러 주세요.', '새 비밀번호를 한 번 더 눌러 주세요.'];
+
+  function drawPins(who) {
+    var box = one('[data-pins="' + who + '"]');
+    all('i', box).forEach(function (dot, k) { dot.classList.toggle('is-on', k < PIN[who].length); });
+    box.setAttribute('aria-label', '6자리 가운데 ' + PIN[who].length + '자리');
+  }
+  function clearPins(who) { PIN[who] = ''; drawPins(who); }
+  function typePin(who, key) {
+    if (PIN.wait) return;
+    if ((who === 'v' || PIN.step === 1) && PIN.wrong >= 5) { window.Nov.open('dlg-locked'); return; }
+    PIN[who] = key === 'del' ? PIN[who].slice(0, -1) : PIN[who] + key;
+    drawPins(who);
+    if (PIN[who].length < 6) return;
+    PIN.wait = true; // 여섯째 점이 보인 뒤에 넘어간다
+    setTimeout(function () {
+      PIN.wait = false;
+      if (window.Nov.current() === (who === 'v' ? 'verify' : 'pin')) { if (who === 'v') checkPin(PIN.v); else nextPin(PIN.n); }
+    }, 240);
+  }
+  function same6(code) { return /^(\d)\1{5}$/.test(code); }
+  function showWrong(on) { all('[data-pin-err]').forEach(function (p) { p.hidden = !on; }); }
+  // 지금 쓰는 비밀번호가 틀렸을 때: 두 화면이 횟수를 함께 세고, 5번이면 잠근다
+  function missPin(who) {
+    clearPins(who);
+    PIN.wrong += 1;
+    bind('v-left', 5 - PIN.wrong);
+    showWrong(PIN.wrong < 5);
+    if (PIN.wrong >= 5) window.Nov.open('dlg-locked');
+  }
+  function checkPin(code) {
+    if (same6(code)) { missPin('v'); return; }
+    PIN.wrong = 0;
+    showWrong(false);
+    linkPicked();
+  }
+  function setPinStep(n, bad) {
+    PIN.step = n;
+    clearPins('n');
+    showWrong(false);
+    bind('pn-desc', PIN_TEXT[n]);
+    bind('pn-step', '3단계 중 ' + n + '단계');
+    all('[data-pin-step]').forEach(function (part) {
+      part.hidden = part.getAttribute('data-pin-step') !== String(n);
+      if (part.getAttribute('data-pin-step') !== '1') look(one('p', part), !!bad && !part.hidden, 'is-up', 'c-sub');
+    });
+    write(one('[data-pin-step="3"] p'), n === 3 && bad ? '두 번이 달라요. 다시 눌러 주세요' : '두 번이 같아야 바뀌어요');
+  }
+  function nextPin(code) {
+    if (PIN.step === 1) {
+      if (same6(code)) { missPin('n'); return; }
+      PIN.wrong = 0;
+      setPinStep(2);
+      return;
+    }
+    if (PIN.step === 2) {
+      var easy = same6(code) || code === ME.birth.replace(/\D/g, '').slice(2); // 생일도 쉬운 번호다
+      PIN.first = code;
+      setPinStep(easy ? 2 : 3, easy);
+      return;
+    }
+    if (code !== PIN.first) { setPinStep(3, true); return; }
+    PIN.wrong = 0;
+    if (PIN.mode === 'renew') { newCert(); window.Nov.finish('cert-done', 'cert-renew'); } else window.Nov.finish('pin-done', 'pin*');
+  }
+  ENTER.verify = function () { clearPins('v'); showWrong(false); };
+  ENTER.pin = function (dir) {
+    if (dir === 'pop') { clearPins('n'); showWrong(false); return; }
+    if (!PIN.next) { PIN.mode = 'change'; setPinStep(1); return; }
+    // 인증서 다시 받기 · 비밀번호를 잊었을 때: 본인 확인을 마쳤으니 2단계부터
+    PIN.mode = PIN.next;
+    PIN.next = null;
+    setPinStep(2);
+  };
+  ACT['pin-new'] = function (v) { PIN.next = v; window.Nov.go('pin'); };
+  ACT.face = function () {
+    if (PIN.wait) return;
+    PIN.wait = true;
+    PIN.v = '······';
+    drawPins('v');
+    setTimeout(function () { PIN.wait = false; if (window.Nov.current() === 'verify') { PIN.wrong = 0; linkPicked(); } }, 500);
+  };
+
+  /* ── 알림 · 방해 금지 ── */
+  function countNew() {
+    var n = all('[data-new]').filter(function (dot) { return !dot.closest('li').hidden; }).length;
+    bind('new-n', n ? '새 알림 ' + n + '개' : '모두 읽었어요');
+  }
+  document.addEventListener('click', function (e) {
+    var row = e.target.closest('[data-screen="notice"] li a');
+    var dot = row && one('[data-new]', row);
+    if (dot) { dot.remove(); countNew(); }
+  });
+
+  var QUIET = { on: true, from: 44, to: 16 }; // 30분을 1로 센 시각: 밤 10시 ~ 아침 8시
+  function clock(t) {
+    var h = Math.floor(t / 2);
+    var part = !h ? '밤' : h < 6 ? '새벽' : h < 10 ? '아침' : h < 12 ? '오전' : h === 12 ? '낮' : h < 18 ? '오후' : h < 21 ? '저녁' : '밤';
+    return part + ' ' + (h % 12 || 12) + (t % 2 ? ':30' : '시');
+  }
+  function drawQuiet() {
+    var a = QUIET.from, b = QUIET.to;
+    bind('qt-from', clock(a));
+    bind('qt-to', clock(b));
+    bind('qt-span', QUIET.on ? clock(a) + ' ~ ' + clock(b) : '꺼짐');
+    function piece(k, from, to) {
+      var el = one('[data-day-bar="' + k + '"]');
+      el.style.left = from / 0.48 + '%';
+      el.style.width = (to - from) / 0.48 + '%';
+    }
+    // 자정을 넘기면 두 토막
+    piece(1, a > b ? 0 : a, b);
+    piece(2, a, a > b ? 48 : a);
+  }
+  function stepQuiet(key, by) {
+    var other = key === 'from' ? 'to' : 'from';
+    QUIET[key] = (QUIET[key] + by + 48) % 48;
+    if (QUIET[key] === QUIET[other]) QUIET[key] = (QUIET[key] + by + 48) % 48;
+    drawQuiet();
+  }
+  // 전체 알림을 끄면 주문 체결만 남고, 다시 켜면 끄기 전 그대로 돌아온다
+  var alarmsWere = null;
+  function setAlarms(on) {
+    var list = all('[data-alarm="one"]');
+    if (!on) alarmsWere = list.map(checked);
+    list.forEach(function (b, k) { b.setAttribute('aria-checked', String(on && (!alarmsWere || alarmsWere[k]))); });
+    bind('alarm-on', on ? '켜짐' : '꺼짐');
+  }
+  function setAlarm(on) {
+    var whole = one('[data-alarm="all"]');
+    if (!on || checked(whole)) return;
+    whole.setAttribute('aria-checked', 'true'); // 하나라도 켜면 전체도 켜진 것
+    bind('alarm-on', '켜짐');
+  }
+
+  /* ── 고객센터: 답 보기 · 채팅 · 이메일 ── */
+  ACT.help = function (topic) {
+    all('[data-topic]').forEach(function (part) { part.hidden = part.getAttribute('data-topic') !== topic; });
+    if (window.Nov.current() !== 'help-answer') { window.Nov.go('help-answer'); return; }
+    screen('help-answer').scrollTop = 0;
+    var h = one('[data-topic="' + topic + '"] .t-24s');
+    h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-help] button');
+    if (!b) return;
+    var box = b.closest('[data-help]');
+    all('button', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    write(one('[data-help-t]', box), read(b) === '네' ? '도움이 됐다니 다행이에요' : '더 쉽게 고쳐 볼게요');
+  });
+
+  var REPLIES = [
+    [/분배금|배당/, '분배금은 매달 14일쯤 들어와요. 다음은\n5월 14일(목)에 들어올 예정이에요.'],
+    [/포인트|잔돈/, '잔돈과 포인트는 하루 한 번 모여요.\n카드 포인트는 1P를 1원으로 계산해요.'],
+    [/주문|구매|판매|취소/, '체결되기 전 주문은 취소할 수 있어요.\n주문 내역에서 바로 볼 수 있어요.'],
+    [/수수료/, '노브는 사고팔 때 수수료를 받지 않아요.'],
+    [/고마|감사/, '저도 감사해요. 더 궁금한 게 있으면\n언제든 말씀해 주세요.']
+  ];
+  function say(text, mine) {
+    var box = document.createElement('div');
+    box.className = 'msg mt-12' + (mine ? ' msg--me' : '');
+    var p = document.createElement('p');
+    p.className = 't-14m' + (mine ? ' c-white' : '');
+    write(p, text);
+    box.appendChild(p);
+    var time = one('[data-chat-time]');
+    time.parentNode.insertBefore(box, time);
+    time.textContent = '방금';
+    bottom();
+  }
+  function chat(text) {
+    say(text, true);
+    var hit = REPLIES.filter(function (r) { return r[0].test(text); })[0];
+    setTimeout(function () { say(hit ? hit[1] : '남겨 주신 내용을 확인하고 있어요.\n조금만 기다려 주세요.'); }, 1000);
+  }
+
+  function countMail() {
+    var form = one('[data-mail-form]');
+    bind('ml-len', num(form.body.value.length) + ' / 1,000');
+  }
+  function sendMail(form) {
+    var empty = [form.title, form.body].filter(function (f) { return !f.value.trim(); })[0];
+    if (empty) { empty.focus(); return; }
+    // 문의 내역 맨 위에 새 줄
+    var list = one('[data-mails]');
+    var li = list.firstElementChild.cloneNode(true);
+    var kind = read(one('[data-mail-kind] [aria-pressed="true"]'));
+    li.className = 'ln-t';
+    li.firstElementChild.classList.add('pb-15');
+    all('.t-13m', li).forEach(function (s, k) { s.textContent = k ? '4월 20일 · ' + kind : '답변 기다리는 중'; });
+    one('.t-16s', li).textContent = form.title.value.trim();
+    list.insertBefore(li, list.firstElementChild);
+    bind('ml-state', '답변 기다리는 중 ' + all('li', list).filter(function (x) { return /기다리는/.test(x.textContent); }).length + '건');
+    window.Nov.finish('help-list', 'help-mail');
+    form.title.value = '';
+    form.body.value = '';
+    form.body.parentNode.setAttribute('data-v', '');
+    one('[data-mail-file]').value = '';
+    bind('ml-photo', '3장까지');
+    countMail();
+  }
+  ACT['mail-photo'] = function () { one('[data-mail-file]').click(); };
+
+  /* ── AI 에게 물어보기 ── */
+  // 답은 index.html 의 <template data-q="질문" data-next="이어서|물을 것"> 에 있다. 직접 적은 말은 낱말로 찾는다
+  var WORDS = [
+    [/가스터빈/, '가스터빈이 뭔지 궁금해'], [/금리/, '금리인상이 나하고 무슨 상관이 있을까?'], [/분배금.*(달마다|매달|달라|다를|줄)/, '분배금은 왜 달마다 다를까요?'],
+    [/분배금|배당금/, '분배금이 뭐예요?'], [/레버리지.*(오래|불리|장기)/, '레버리지는 왜 오래 들면 불리할까요?'], [/레버리지|2배/, '레버리지가 뭐예요?'],
+    [/합성/, '합성 ETF가 뭐예요?'], [/리밸런싱|비중 ?조정/, '리밸런싱이 뭐예요?'], [/나눠|나누|분산/, '왜 나눠 담아요?'],
+    [/전자설비|전력|비중/, '오늘 왜 전자설비 비중이 높아졌는지 궁금해'], [/etf/i, 'ETF가 뭐예요?']
+  ];
+  function answerOf(text) {
+    var list = all('template[data-q]');
+    function find(q) { return list.filter(function (t) { return t.getAttribute('data-q') === q; })[0]; }
+    var hit = WORDS.filter(function (w) { return w[0].test(text); })[0];
+    return find(text) || (hit && find(hit[1])) || find('');
+  }
+  function ask(text) {
+    var talk = one('[data-talk]');
+    var more = one('[data-talk-more]');
+    var here = window.Nov.current() === 'ai-answer';
+    // 다른 화면에서 물으면 새 대화로 시작한다 (첫 인사말만 남김)
+    if (!here) all('li', talk).slice(1).forEach(function (li) { li.remove(); });
+    var me = document.createElement('li');
+    me.className = 'talk-me';
+    me.innerHTML = '<p class="t-14m c-white talk-q"></p>';
+    me.firstChild.textContent = text;
+    talk.appendChild(me);
+    var li = document.createElement('li');
+    li.className = 'talk-ai talk-wait';
+    li.innerHTML = '<p class="dots" aria-label="답을 쓰는 중"><i></i><i></i><i></i></p>';
+    talk.appendChild(li);
+    more.hidden = true;
+    if (here) bottom(); else window.Nov.go('ai-answer');
+    setTimeout(function () {
+      var t = answerOf(text);
+      li.classList.remove('talk-wait');
+      li.textContent = '';
+      Array.prototype.forEach.call(t.content.querySelector('div').children, function (el) { li.appendChild(el.cloneNode(true)); });
+      more.textContent = '';
+      t.getAttribute('data-next').split('|').forEach(function (q) {
+        var b = document.createElement('button');
+        b.className = 'aic-chip t-14m';
+        b.type = 'button';
+        b.setAttribute('data-act', 'ask');
+        b.setAttribute('data-v', q);
+        b.innerHTML = '<img src="assets/ai/spark.svg" width="18" height="18" alt="">';
+        b.appendChild(document.createTextNode(q));
+        more.appendChild(b);
+      });
+      more.hidden = false;
+      if (window.Nov.current() === 'ai-answer') bottom();
+    }, 900);
+  }
+  ACT.ask = ask;
+
+  /* ── 검색 ── */
+  function search(term) {
+    one('#q').value = term;
+    var box = one('[data-recent]');
+    var list = one('.chips', box);
+    all('li', list).forEach(function (li) { if (one('a', li).getAttribute('data-term') === term) li.remove(); });
+    var li = document.createElement('li');
+    li.innerHTML = '<span class="pill pill--x"><a href="#/list"></a><button class="tap" type="button" data-act="unterm"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button></span>';
+    var a = one('a', li);
+    a.textContent = term;
+    a.setAttribute('data-term', term);
+    one('button', li).setAttribute('aria-label', term + ' 지우기');
+    list.insertBefore(li, list.firstChild);
+    all('li', list).slice(6).forEach(function (old) { old.remove(); });
+    box.hidden = false;
+  }
+  ACT.unterm = function (v, el) {
+    el.closest('li').remove();
+    one('[data-recent]').hidden = !one('[data-recent] li');
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-term]');
+    if (a) { search(a.getAttribute('data-term')); return; }
+    if (e.target.closest('[data-clear-recent]')) {
+      all('[data-recent] li').forEach(function (li) { li.remove(); });
+      one('[data-recent]').hidden = true;
+    }
+  });
+
+  /* ── 상품 필터 ── */
+  var X = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg>';
+  function filterChip(opt) { // 고른 항목 ↔ 아래 칩
+    var name = read(opt);
+    var chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'pill pill--x';
+    chip.setAttribute('aria-pressed', 'true');
+    chip.setAttribute('aria-label', name + ' 지우기');
+    chip.innerHTML = X;
+    chip.insertBefore(document.createTextNode(name), chip.firstChild);
+    chip._opt = opt;
+    return chip;
+  }
+  function drawFilter() {
+    var box = one('[data-flt-chips]');
+    all('.flt-cats [role="tab"]').forEach(function (tab) {
+      one('i', tab).hidden = !one('[aria-checked="true"]', document.getElementById(tab.getAttribute('aria-controls')));
+    });
+    bind('flt-n', Math.round(60 * Math.pow(0.737, box.children.length)) + '개');
+  }
+  function pickFilter(opt) {
+    var box = one('[data-flt-chips]');
+    all('[data-chip]', box).forEach(function (c) { // 처음부터 놓여 있던 칩도 제 항목과 잇는다
+      c._opt = all('.flt-opt').filter(function (o) { return read(o) === c.getAttribute('data-chip'); })[0];
+      c.removeAttribute('data-chip');
+    });
+    if (!opt) return;
+    if (checked(opt)) box.appendChild(filterChip(opt));
+    else Array.prototype.slice.call(box.children).forEach(function (c) { if (c._opt === opt) c.remove(); });
+    drawFilter();
+  }
+  document.addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-flt-chips] button');
+    if (chip) {
+      pickFilter();
+      chip._opt.setAttribute('aria-checked', 'false');
+      chip.remove();
+      drawFilter();
+    } else if (e.target.closest('[data-reset]')) {
+      all('.flt-opt').forEach(function (o) { o.setAttribute('aria-checked', 'false'); });
+      one('[data-flt-chips]').textContent = '';
+      drawFilter();
+    }
+  });
+
+  /* ── 증시 캘린더: 일정이 잡힌 4·5월만 ── */
+  var MONTHS = {
+    4: { blank: 3, days: 30, marks: { 23: 'report', 30: 'report' } },
+    5: { blank: 5, days: 31, marks: { 12: 'index', 14: 'pay', 21: 'report', 28: 'index' } }
+  };
+  var month = 4;
+  function drawMonth() {
+    var m = MONTHS[month];
+    var html = '';
+    for (var k = 0; k < m.blank; k++) html += '<span></span>';
+    for (var d = 1; d <= m.days; d++) {
+      var today = month === 4 && d === 20;
+      html += '<span class="cal-day' + (month === 4 && d < 20 ? ' is-past' : today ? ' is-today' : '') + '"' + (today ? ' aria-current="date"' : '') + '><b>' + d + '</b>' + (m.marks[d] ? '<i class="dot dot--' + m.marks[d] + '"></i>' : '') + '</span>';
+    }
+    one('[data-cal-grid]').innerHTML = html;
+    one('[data-cal-title]').textContent = '2026년 ' + month + '월';
+    one('[data-cal-move="-1"]').disabled = !MONTHS[month - 1];
+    one('[data-cal-move="1"]').disabled = !MONTHS[month + 1];
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cal-move]');
+    if (!b) return;
+    var by = Number(b.getAttribute('data-cal-move'));
+    month = by ? month + by : 4;
+    drawMonth();
+  });
+
+  /* ── 테마 상품 시트: 카드를 옆으로 넘긴다 ── */
+  function turn(deck, k) {
+    var cards = all('.product', deck);
+    k = clamp(k, 0, cards.length - 1);
+    cards.forEach(function (c, j) { c.classList.toggle('is-on', j === k); c.classList.toggle('is-before', j < k); });
+    var pane = deck.closest('[data-theme-pane]');
+    all('p[data-i]', pane).forEach(function (p) { p.hidden = Number(p.getAttribute('data-i')) !== k; });
+    all('.dots i', pane).forEach(function (d, j) { d.classList.toggle('is-on', j === k); });
+  }
+  function at(deck) { return all('.product', deck).findIndex(function (c) { return c.classList.contains('is-on'); }); }
+  function openTheme(v) {
+    all('[data-theme-pane]').forEach(function (p) {
+      p.hidden = p.getAttribute('data-theme-pane') !== v;
+      turn(one('[data-deck]', p), 0);
+    });
+    window.Nov.open('dlg-theme');
+  }
+  ACT.theme = openTheme;
+  var swipe = null;
+  document.addEventListener('pointerdown', function (e) {
+    var deck = e.target.closest && e.target.closest('[data-deck]');
+    swipe = deck ? { deck: deck, x: e.clientX, moved: false } : null;
+  });
+  document.addEventListener('pointerup', function (e) {
+    if (!swipe) return;
+    var dx = e.clientX - swipe.x;
+    if (Math.abs(dx) < 32) return;
+    swipe.moved = true;
+    turn(swipe.deck, at(swipe.deck) + (dx < 0 ? 1 : -1));
+  });
+  // 마우스로 밀 때 링크가 통째로 끌려 나오지 않게
+  document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('[data-deck]')) e.preventDefault(); });
+  // 옆 카드를 누르면 그 카드를 앞으로 (앞에 온 카드만 상세로 넘어간다)
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest('[data-deck] .product');
+    if (!card) return;
+    var deck = card.closest('[data-deck]');
+    var moved = swipe && swipe.moved;
+    if (!moved && card.classList.contains('is-on')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!moved) turn(deck, Number(card.getAttribute('data-i')));
+    swipe = null;
+  }, true);
+  document.addEventListener('focusin', function (e) {
+    var card = e.target.closest && e.target.closest('[data-deck] .product:not(.is-on)');
+    if (card && e.target.matches(':focus-visible') && !swipe) turn(card.closest('[data-deck]'), Number(card.getAttribute('data-i')));
+  });
+
+  /* ── 칼럼 저장 ── */
+  ACT.save = function (v, el) {
+    var on = el.getAttribute('aria-pressed') !== 'true';
+    el.setAttribute('aria-pressed', String(on));
+    el.textContent = on ? '저장했어요' : '저장하기';
+  };
+
+  /* ── 내 정보 ── */
+  // 처음 값은 화면(index.html 의 data-screen="me")에 적힌 글에서 읽는다 → 예시 정보를 바꿀 때 그 화면만 고치면 된다
+  function mine(key) { return read(one('[data-bind="' + key + '"]', screen('me'))); }
+  var ME = { name: mine('me-name'), birth: mine('me-birth'), phone: mine('me-phone'), addr: mine('me-addr'), nick: one('[data-in="nick"]').value, mail: '', job: '' };
+  function drawMe() {
+    bind('me-name', ME.name);
+    bind('me-phone', ME.phone);
+    bind('me-addr', ME.addr);
+    bind('ad-now', ME.addr + (/군$/.test(ME.addr) ? '이에요' : '예요'));
+  }
+  drawMe();
+
+  ACT.logout = function () { window.Nov.tab('home'); };
+  // 탈퇴는 가진 자산을 모두 정리해야 할 수 있다. 시연이라 '자산 정리하러 가기' 로 다녀오면 정리한 것으로 친다
+  var LEAVE = { went: false, clear: false };
+  function drawLeave() {
+    var ok = LEAVE.clear;
+    bind('lv-t', ok ? '자산을 모두 정리했어요' : '아직 자산이 남아 있어요');
+    bind('lv-d', ok ? '이제 탈퇴할 수 있어요.' : '모두 팔고 출금한 뒤에 탈퇴할 수 있어요.');
+    bind('lv-inv', ok ? '0원' : '21,340원');
+    bind('lv-cash', ok ? '0원' : won(CASH));
+    one('[data-left]').hidden = ok;
+    need('leave', ok && checked(one('[data-check="leave"]')));
+  }
+  ENTER.leave = function (dir) {
+    if (dir === 'pop' && LEAVE.went) LEAVE.clear = true;
+    LEAVE.went = false;
+    drawLeave();
+  };
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-left]')) LEAVE.went = true; });
+  ACT.leave = function () { window.Nov.finish('leave-done', 'menu'); };
+  ACT['ask-stop'] = function () { bind('st-what', brief(names('stop'), '가지')); window.Nov.finish('stop-done', 'stop'); };
+  ACT['ask-erase'] = function () { bind('er-what', brief(names('erase'), '가지')); window.Nov.finish('erase-done', 'erase'); };
+
+  // 프로필 사진: 노브 그림 · 내 사진 · 처음 사진
+  function setPhoto(src, kind) {
+    all('[data-avatar]').forEach(function (img) {
+      img.src = src;
+      img.parentNode.classList.toggle('avatar--art', kind === 'art');
+      img.parentNode.classList.toggle('avatar--photo', kind === 'photo');
+    });
+  }
+  ACT.photo = function (v) {
+    setPhoto(v ? 'assets/art/' + v + '.webp' : 'assets/img/profile.png', v ? 'art' : '');
+    all('.pic').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v)); });
+    window.Nov.close(document.getElementById('dlg-photo'));
+  };
+  ACT['photo-in'] = function (v) {
+    var input = one('[data-photo-file]');
+    if (v === 'shot') input.setAttribute('capture', 'user'); else input.removeAttribute('capture');
+    input.click();
+  };
+
+  // 부르는 이름을 바꾸면 '○○님' 이라고 부르는 곳을 모두 바꾼다
+  function callMe(nick) {
+    if (!nick || nick === ME.nick) return;
+    var old = ME.nick + '님';
+    function swap(root) {
+      var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) if (walk.currentNode.data.indexOf(old) >= 0) walk.currentNode.data = walk.currentNode.data.split(old).join(nick + '님');
+    }
+    swap(one('.nov'));
+    all('template').forEach(function (t) { swap(t.content); });
+    ME.nick = nick;
+  }
+  ACT['me-save'] = function () {
+    var mail = one('[data-in="mail"]');
+    if (mail.value.trim() && !mail.checkValidity()) { mail.focus(); mail.reportValidity(); return; }
+    callMe(one('[data-in="nick"]').value.trim());
+    ME.mail = mail.value.trim();
+    ME.job = read(one('[data-one="job"] [aria-pressed="true"]'));
+    ['nick', 'mail', 'job'].forEach(function (key) {
+      bind('me-' + key, ME[key]);
+      all('[data-more-of="me-' + key + '"]').forEach(function (li) { li.hidden = !ME[key]; });
+    });
+    window.Nov.unwind('me');
+  };
+
+  // 틀린 정보 고치기
+  var ROADS = [
+    ['서울특별시 중구 세종대로 110', '서울특별시청'], ['서울특별시 종로구 세종대로 175', '세종문화회관'], ['서울특별시 종로구 세종대로 209', '정부서울청사'],
+    ['경기도 수원시 팔달구 효원로 241', '수원시청'], ['서울특별시 용산구 서빙고로 137', '국립중앙박물관'], ['서울특별시 서초구 남부순환로 2406', '예술의전당'],
+    ['서울특별시 중구 을지로 281', '동대문디자인플라자'], ['부산광역시 연제구 중앙대로 1001', '부산광역시청'], ['대전광역시 서구 둔산로 100', '대전광역시청'],
+    ['제주특별자치도 제주시 문연로 6', '제주특별자치도청']
+  ];
+  function findRoads(text) {
+    var key = text.replace(/\s/g, '');
+    var hits = key ? ROADS.filter(function (r) { return r.join('').replace(/\s/g, '').indexOf(key) >= 0; }) : [];
+    var list = one('[data-roads]');
+    var row = list._row = list._row || list.firstElementChild.cloneNode(true);
+    list.textContent = '';
+    hits.forEach(function (r, k) {
+      var li = row.cloneNode(true);
+      if (k) li.className = 'ln-t';
+      one('[role="radio"]', li).setAttribute('aria-checked', String(!k));
+      one('.t-16s', li).textContent = r[0];
+      one('.t-13m', li).textContent = r[1];
+      list.appendChild(li);
+    });
+    list.hidden = !hits.length;
+    one('[data-roads-none]').hidden = hits.length > 0;
+    bind('fd-n', hits.length);
+    need('road', hits.length > 0);
+  }
+  ACT['addr-pick'] = function () {
+    bind('ad-road', read(one('[data-roads] [aria-checked="true"] .t-16s')));
+    window.Nov.unwind('fix-address');
+  };
+
+  // 인증번호: 3분 안에 넣기. 화면을 떠나면 시계도 멈춘다
+  var codeTimer = null, codeLeft = 178;
+  function drawCode() { bind('ph-left', Math.floor(codeLeft / 60) + ':' + ('0' + codeLeft % 60).slice(-2)); }
+  function startCode(sec) {
+    clearInterval(codeTimer);
+    codeLeft = sec;
+    drawCode();
+    codeTimer = setInterval(function () {
+      if (window.Nov.current() !== 'fix-phone') { clearInterval(codeTimer); return; }
+      codeLeft -= 1;
+      drawCode();
+      if (codeLeft <= 0) { clearInterval(codeTimer); codeNote('시간이 지났어요. ‘다시 받기’를 눌러 주세요.', true); }
+    }, 1000);
+  }
+  function codeNote(text, bad) {
+    bind('ph-note', text);
+    all('[data-bind="ph-note"]').forEach(function (el) { el.classList.toggle('is-up', !!bad); });
+  }
+  ENTER['fix-phone'] = function () {
+    one('[data-in="code"]').value = '';
+    codeNote('인증번호는 3분 안에 넣어 주세요.');
+    startCode(178);
+  };
+  ACT.code = function () {
+    var input = one('[data-in="code"]');
+    input.value = '';
+    codeNote('새 인증번호를 보냈어요.');
+    startCode(180);
+    input.focus();
+  };
+  ACT.fix = function (what) {
+    if (what === 'phone') {
+      var phone = one('[data-in="phone"]'), code = one('[data-in="code"]');
+      if (!/^01\d-\d{3,4}-\d{4}$/.test(phone.value)) { codeNote('새 전화번호를 끝까지 적어 주세요.', true); phone.focus(); return; }
+      if (codeLeft <= 0) { codeNote('시간이 지났어요. ‘다시 받기’를 눌러 주세요.', true); return; }
+      if (code.value.length < 6) { codeNote('인증번호 6자리를 넣어 주세요.', true); code.focus(); return; }
+      if (same6(code.value)) { codeNote('인증번호가 맞지 않아요.', true); code.focus(); return; }
+      ME.phone = phone.value.slice(0, 5) + '***-****';
+      drawMe();
+      bind('fx-phone', '전화번호 · 방금 바뀜');
+    } else if (what === 'addr') {
+      ME.addr = read(one('[data-bind="ad-road"]')).split(' ').filter(function (w) { return /[시도구군]$/.test(w); }).join(' '); // 시·구까지만 보인다
+      drawMe();
+      bind('fx-addr', '주소 · 방금 바뀜');
+    } else {
+      bind('fx-name', '성명 · 방금 확인');
+    }
+    window.Nov.unwind('fix-info');
+  };
+
+  /* ── 파일: 내 정보 내려받기 · 약관과 상품 문서 ── */
+  var FILE = { list: [], excel: false };
+  var SHORT = ['가입 정보', '설문', '투자와 주문', '포인트와 잔돈', '연결한 곳 정보'];
+
+  ACT['file-make'] = function () {
+    var boxes = all('[data-picks="file"] [role="checkbox"]');
+    FILE.list = picked('file').map(function (b) { return boxes.indexOf(b); });
+    FILE.excel = one('[data-file-type]').lastElementChild.getAttribute('aria-pressed') === 'true';
+    bind('fl-n', FILE.list.length);
+    bind('fl-short', FILE.list.map(function (k) { return SHORT[k]; }).join(', '));
+    bind('fl-type', FILE.excel ? '엑셀이에요' : 'PDF예요');
+    bind('fl-ext', FILE.excel ? '엑셀' : 'PDF');
+    var list = one('[data-file-list]');
+    var row = list.firstElementChild.cloneNode(true);
+    list.textContent = '';
+    FILE.list.forEach(function (k, j) {
+      var li = row.cloneNode(true);
+      if (j) li.className = 'ln-t';
+      one('.t-16s', li).textContent = read(one('.t-16s', boxes[k]));
+      one('.t-13m', li).textContent = read(one('.t-13m', boxes[k]));
+      list.appendChild(li);
+    });
+    window.Nov.finish('my-file-done', 'my-file');
+    setTimeout(fileReady, 4000); // 실제로는 1분쯤
+  };
+  function fileReady() {
+    var li = one('[data-file-ready]');
+    li.hidden = false;
+    if (!one('[data-new]', li)) one('.t-16s', li).insertAdjacentHTML('afterend', '<i class="dot-new ml-6" data-new></i>');
+    countNew();
+  }
+  // 내 정보 표: [묶음 이름, [[이름, 값], …]]
+  function myData() {
+    var a = Q.kept || answers();
+    var rows = function (sel, name, value) { return all(sel).map(function (r) { return [name(r), value(r)]; }); };
+    var book = [
+      ['가입 정보', [['성명', ME.name], ['생년월일', ME.birth], ['전화번호', ME.phone], ['주소', ME.addr]].concat(ME.mail ? [['이메일', ME.mail]] : [], ME.job ? [['직업', ME.job]] : [])],
+      ['투자 성향 설문', [['투자 유형', '적극투자형']].concat(rows('[data-doc]', function (r) { return read(r.previousElementSibling); }, function (r) { return a[r.getAttribute('data-doc')].t; }))],
+      ['투자와 주문 내역', [['내 투자', '21,340원'], ['4월 14일 분배금', '110원'], ['4월 8일 판매 · CoRE 반도체TOP10레버리지 2주', '12,400원'], ['3월 16일 구매 · NOVA 미국S&P500배당귀족 1주', '3,480원'], ['3월 3일 구매 · CoRE 미국S&P500배당귀족커버드콜(합성) 1주', '7,280원']]],
+      ['포인트와 잔돈', [['모인 포인트', won(POINTS)]].concat(rows('#log-list li', function (r) { return read(one('.t-16s, .t-16m, .t-14s, .t-14m', r)); }, function (r) { return '+' + num(Number(r.getAttribute('data-n'))) + '원'; }))],
+      ['연결한 곳에서 불러온 정보', LINKS.map(function (k) { return [BANKS[k].name + ' · ' + BANKS[k].acct, BANKS[k].no]; })]
+    ];
+    return (FILE.list.length ? FILE.list : [0, 1, 2, 3]).map(function (k) { return book[k]; });
+  }
+  ACT['file-get'] = function () {
+    var data = myData();
+    if (FILE.excel) {
+      var lines = ['묶음,이름,값'];
+      data.forEach(function (g) { g[1].forEach(function (r) { lines.push([g[0], r[0], r[1]].map(function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; }).join(',')); }); });
+      saveFile('노브 내 정보.csv', new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' }));
+      return;
+    }
+    var page = [['h', '노브 내 정보'], ['s', '2026. 4. 20에 만들었어요 · 시연용 자료예요']];
+    data.forEach(function (g) { page.push(['t', g[0]]); g[1].forEach(function (r) { page.push(['r', r[0], r[1]]); }); });
+    savePdf('노브 내 정보', page);
+  };
+  // 약관은 지금 화면의 조항을, 상품 문서는 예시 문서를 PDF 로 받는다
+  ACT.doc = function (name) {
+    var page = [['h', name]];
+    var terms = /^(서비스 이용약관|개인정보처리방침|전자금융거래|마이데이터)/.test(name);
+    if (terms) {
+      var id = { '서비': 'terms-service', '개인': 'terms-privacy', '전자': 'terms-efin', '마이': 'terms-mydata' }[name.slice(0, 2)];
+      page.push(['s', /\(/.test(name) ? '지난 약관 · 시연용 예시 문서예요' : '2026. 3. 2부터 쓰고 있어요 · 시연용 문서예요']);
+      all('[data-fold]', screen(id)).forEach(function (b) {
+        page.push(['t', read(one('.fold-t', b))], ['p', read(document.getElementById(b.getAttribute('aria-controls')))]);
+      });
+    } else {
+      page.push(['s', 'CoRE 미국S&P500배당귀족커버드콜(합성)'], ['p', '이 파일은 화면을 보여 드리려고 만든 예시 문서예요.'], ['p', '실제 문서는 운용사 홈페이지와 금융감독원 전자공시에서 볼 수 있어요.']);
+    }
+    savePdf(name, page);
+  };
+
+  function saveFile(name, blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  // 한글 글꼴을 파일에 넣지 않으려고, 글을 A4 그림으로 그려 PDF 로 묶는다
+  // 줄 종류: h 큰 제목 · s 설명 · t 묶음 제목 · p 문단 · r 이름과 값
+  function savePdf(name, lines) {
+    var W = 1190, H = 1684, M = 110, pages = [], c, y;
+    function sheet() {
+      var el = document.createElement('canvas');
+      el.width = W;
+      el.height = H;
+      c = el.getContext('2d');
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, W, H);
+      c.textBaseline = 'top';
+      y = M;
+      pages.push(el);
+    }
+    function text(str, font, color, width, lead) {
+      c.font = font;
+      var line = '';
+      var out = [];
+      str.split(' ').forEach(function (w) {
+        if (line && c.measureText(line + ' ' + w).width > width) { out.push(line); line = w; } else line = line ? line + ' ' + w : w;
+      });
+      out.concat(line).forEach(function (l) {
+        if (y + lead > H - M) sheet();
+        c.font = font;
+        c.fillStyle = color;
+        c.fillText(l, M, y);
+        y += lead;
+      });
+    }
+    var face = 'px ' + getComputedStyle(document.body).fontFamily;
+    sheet();
+    lines.forEach(function (l) {
+      if (l[0] === 'h') text(l[1], '600 44' + face, '#181d27', W - M * 2, 60);
+      if (l[0] === 's') { y += 6; text(l[1], '500 24' + face, '#83878b', W - M * 2, 34); }
+      if (l[0] === 't') { y += 44; if (y > H - M - 120) sheet(); text(l[1], '600 30' + face, '#181d27', W - M * 2, 46); }
+      if (l[0] === 'p') { y += 8; text(l[1], '400 26' + face, '#3b434a', W - M * 2, 42); }
+      if (l[0] === 'r') {
+        y += 8;
+        if (y > H - M - 42) sheet();
+        var top = y;
+        text(l[1], '500 24' + face, '#83878b', W - M * 2 - 380, 36);
+        c.font = '500 24' + face;
+        c.fillStyle = '#181d27';
+        c.textAlign = 'right';
+        if (y > top) c.fillText(l[2], W - M, top);
+        c.textAlign = 'left';
+      }
+    });
+
+    var body = '%PDF-1.4\n', at = [];
+    function obj(s) { at.push(body.length); body += at.length + ' 0 obj\n' + s + '\nendobj\n'; }
+    obj('<< /Type /Catalog /Pages 2 0 R >>');
+    obj('<< /Type /Pages /Count ' + pages.length + ' /Kids [' + pages.map(function (p, k) { return 3 + k * 3 + ' 0 R'; }).join(' ') + '] >>');
+    pages.forEach(function (p, k) {
+      var id = 3 + k * 3;
+      var jpg = atob(p.toDataURL('image/jpeg', 0.9).split(',')[1]);
+      var draw = 'q 595 0 0 842 0 0 cm /I Do Q';
+      obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /I ' + (id + 1) + ' 0 R >> >> /Contents ' + (id + 2) + ' 0 R >>');
+      obj('<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n' + jpg + '\nendstream');
+      obj('<< /Length ' + draw.length + ' >>\nstream\n' + draw + '\nendstream');
+    });
+    var end = body.length;
+    body += 'xref\n0 ' + (at.length + 1) + '\n0000000000 65535 f \n' + at.map(function (n) { return ('000000000' + n).slice(-10) + ' 00000 n \n'; }).join('') +
+      'trailer\n<< /Size ' + (at.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + end + '\n%%EOF';
+    var bytes = new Uint8Array(body.length);
+    for (var k = 0; k < body.length; k++) bytes[k] = body.charCodeAt(k);
+    saveFile(name.replace(/[\\/:*?"<>|]/g, '') + '.pdf', new Blob([bytes], { type: 'application/pdf' }));
+  }
+
+  /* ── 부품이 알려 주는 일 나눠 주기 ── */
+  document.addEventListener('pick', function (e) {
+    var t = e.target, el = e.detail.el, on = e.detail.on;
+    var has = function (sel) { return t.closest(sel); };
+    if (has('[data-q8]')) drawTerm();
+    else if (has('[data-screen="survey-16"]')) drawFields();
+    else if (has('[data-pay]')) setMarket(has('[data-pay]').getAttribute('data-pay'), el === el.parentNode.lastElementChild);
+    else if (has('[data-send-to]')) { sendTo = el.getAttribute('data-v'); drawMoney('s'); }
+    else if (has('[data-picks]')) drawPicks(has('[data-picks]').getAttribute('data-picks'));
+    else if (has('.flt-pane')) pickFilter(el);
+    else if (has('[data-check]')) drawLeave();
+    else if (has('[data-agree]')) write(one('[data-agree-t]', t.closest('.row')), on ? '2026. 4. 20 동의' : '동의하지 않음');
+    else if (has('[data-alarm]')) {
+      var kind = has('[data-alarm]').getAttribute('data-alarm');
+      if (kind === 'all') setAlarms(on);
+      if (kind === 'one') setAlarm(on);
+      if (kind === 'quiet') { QUIET.on = on; drawQuiet(); }
+    }
+  });
+  document.addEventListener('step', function (e) {
+    var key = e.detail.key.split('-');
+    if (key[0] === 'qt') stepQuiet(key[1], e.detail.by); else stepOrder(key[0], key[1], e.detail.by);
+  });
+  document.addEventListener('key', function (e) {
+    var who = e.detail.who;
+    if (who === 'v' || who === 'n') typePin(who, e.detail.key); else typeMoney(who, e.detail.key);
+  });
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.hasAttribute('data-q1')) drawIncome();
+    else if (el.closest('[data-split]')) drawSplit();
+    else if (el.hasAttribute('data-q14')) drawWave();
+    else if (el.closest('[data-mail-form]')) countMail();
+    else if (el.getAttribute('data-in') === 'code') el.value = el.value.replace(/\D/g, '').slice(0, 6);
+    else if (el.getAttribute('data-in') === 'phone') {
+      var d = el.value.replace(/\D/g, '').slice(0, 11);
+      el.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var el = e.target, n = el.files ? el.files.length : 0;
+    if (el.hasAttribute('data-mail-file')) bind('ml-photo', n > 3 ? '3장까지만 붙일 수 있어요' : n ? n + '장 붙였어요' : '3장까지');
+    if (el.hasAttribute('data-photo-file') && n) {
+      setPhoto(URL.createObjectURL(el.files[0]), 'photo');
+      all('.pic').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      window.Nov.close(document.getElementById('dlg-photo'));
+      el.value = '';
+    }
+  });
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    var input = one('input', form);
+    var text = input ? input.value.trim() : '';
+    if (form.hasAttribute('data-mail-form')) { e.preventDefault(); sendMail(form); return; }
+    if (form.hasAttribute('data-find-form')) { e.preventDefault(); input.blur(); findRoads(text); return; }
+    if (!form.matches('[data-ai-form], [data-chat-form], [data-search]')) return;
+    e.preventDefault();
+    if (!text) return;
+    if (form.hasAttribute('data-search')) { input.blur(); search(text); window.Nov.go('list'); return; }
+    input.value = '';
+    if (form.hasAttribute('data-ai-form')) ask(text); else chat(text);
+  });
+
+  // 이 파일이 화면보다 늦게 실행됐으면 지금 화면을 맞춰 놓는다
+  if (window.Nov) enter(window.Nov.current(), null, '');
+})();
