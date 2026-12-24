@@ -41,7 +41,8 @@
   right: 16px; top: 124px;
   width: 32px; height: 32px;
   border-radius: 43px;
-  background: #000;
+  /* Figma 유리 효과(GLASS): 바탕 없이 왼쪽 위 가장자리만 옅게 어둡다 */
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0) 43%) padding-box;
   border: 1px solid rgba(0, 0, 0, 0.1);
 }
 .ov-refresh img { position: absolute; left: 3px; top: 4px; }
