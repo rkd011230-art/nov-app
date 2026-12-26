@@ -21,7 +21,6 @@
 .gnb-end { position: absolute; right: 16px; top: 7px; }
 .sub-title { margin-top: 19px; font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
 .sub-desc { margin-top: 2px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-sub); }
-.sub-art { position: absolute; right: 16px; top: calc(116px + var(--top-shift)); margin: 0 !important; }
 
 /* 글자 */
 .sub .t-28m { line-height: 36px; }
@@ -403,7 +402,6 @@ button.card { text-align: left; }
 .idx-base { position: absolute; left: 28px; top: 116px; }
 .idx-period { margin: 23px 31px 0 28px !important; }
 .idx-period span { display: block; }
-.sub--index .sub-art { right: 20px; }
 .sub--index { background: linear-gradient(180deg, #fff calc(500px + var(--top-shift)), var(--brand-surface) 0); }
 
 /* 필터 시트 */
