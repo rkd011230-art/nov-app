@@ -297,7 +297,7 @@ export const SCENES = {
       // 칩 글자가 그래프 선에 가리지 않게 칩은 그래프보다 위에서 끝난다
       await T.eq(`[...document.querySelectorAll('[data-screen="home"] .pick-card')].filter((c) => c.querySelector('.chip-row').getBoundingClientRect().bottom > c.querySelector('.pick-spark').getBoundingClientRect().top + 8).length`, 0, `${label}: 칩과 겹침`);
     };
-    await T.open(); await look('펼침'); await T.shot('home-graph');
+    await T.open(); await look('펼침'); await T.eq(`[...new Set([...document.querySelectorAll('[data-screen="home"] .picks .fav-off')].map((e) => e.offsetWidth + 'x' + e.offsetHeight))]`, ['24x24'], '회색 하트 크기'); await T.shot('home-graph');
     await T.tap('.ov-handle'); await T.eq(`document.querySelector('.home').classList.contains('is-folded')`, true, '접힘'); await look('접힘'); await T.shot('homeb-graph');
     // 관심 화면의 카드도 순위마다 같은 그림을 쓴다
     await T.eq(`[...document.querySelectorAll('.wt-picks .pick-card')].map((c) => c.querySelector('.chip--rank').textContent + ' ' + c.querySelector('.wt-spark').getAttribute('src').split('/').pop())`, ['인기 1위 card-1.svg', '인기 3위 card-3.svg', '인기 2위 card-2.svg', '인기 4위 card-4.svg'], '관심 화면의 그림');
