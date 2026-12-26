@@ -29,7 +29,7 @@
 
         <!-- 1. 투자 개요 -->
         <header class="overview">
-          <div class="ov-profile"><img src="assets/img/profile.png" alt="용선님 프로필"></div>
+          <a class="ov-me" href="#/me" aria-label="내 정보"><span class="ov-profile"><img src="assets/img/profile.png" alt=""></span></a>
 
           <a class="icon-btn icon-btn--44 ov-bell" href="#/notice" aria-label="알림">
             <img src="assets/icons/bell.svg" width="24" height="24" alt="">
@@ -44,7 +44,7 @@
             <img src="assets/icons/refresh-23.svg" width="23" height="23" alt="">
           </button>
 
-          <a class="ov-points-label t-14s" href="#/points">
+          <a class="ov-points-label t-14s tap" href="#/points">
             <span>지금 투자가능한 포인트</span>
             <img src="assets/icons/chevron-12.svg" width="12" height="12" alt="">
           </a>
@@ -57,7 +57,7 @@
           <p class="ov-pill ov-pill--52 t-13m"><span>52%</span></p>
           <p class="ov-pill ov-pill--12 t-13m">12%</p>
 
-          <a class="btn btn--primary ov-invest t-16m" href="#/list">투자하기</a>
+          <a class="btn btn--primary ov-invest t-16m" href="#/point-invest">투자하기</a>
           <button class="ov-handle" type="button" aria-label="투자 개요 접기" data-fold-home></button>
         </header>
         <!-- 홈 B: 투자 개요를 접은 상태 · Figma 360 1945:7126 / 393 1964:7346 -->
@@ -79,7 +79,7 @@
             </a>
             <div class="sum-amount-row">
               <p class="sum-amount t-28m">21,340원</p>
-              <button class="sum-refresh" type="button" aria-label="내 투자 새로고침" data-refresh>
+              <button class="sum-refresh tap" type="button" aria-label="내 투자 새로고침" data-refresh>
                 <img src="assets/icons/refresh-16.svg" width="16" height="16" alt="">
               </button>
             </div>
@@ -131,23 +131,21 @@
           </section>
 
           <!-- 4. 관심목록 -->
-          <h2 class="section-title t-18s"><a href="#/watch">관심목록</a></h2>
+          <h2 class="section-title t-18s"><a class="tap" href="#/watch">관심목록<img src="assets/icons/chevron-12.svg" width="12" height="12" alt=""></a></h2>
           <ul class="watch-list">
             <li class="watch-card">
               <div class="watch-info">
                 <div class="watch-top">
                   <span class="logo-box logo-box--core"><img src="assets/icons/logo-core.svg" width="49" height="14.2197" alt="CoRE"></span>
-                  <p class="t-14m">미국S&amp;P500배당귀족</p>
+                  <p class="t-14m">미국S&amp;P500 배당귀족커버드콜</p>
                 </div>
-                <div class="chip-row">
-                  <span class="chip t-11s">S&amp;P500</span><span class="chip t-11s">분기배당</span><span class="chip t-11s">커버드콜</span>
-                </div>
+                <div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">S&amp;P500</span></div>
               </div>
               <div class="watch-price">
-                <p class="t-13m is-up">+9.5%</p>
-                <p class="t-20s">7,560원</p>
+                <p class="t-13m is-up">+2.4%</p>
+                <p class="t-20s">20,100원</p>
               </div>
-              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav="CoRE 미국S&amp;P500 배당귀족커버드콜(합성)">
                 <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
               </button>
             </li>
@@ -155,42 +153,39 @@
               <div class="watch-info">
                 <div class="watch-top">
                   <span class="logo-box logo-box--nova"><img src="assets/icons/logo-nova.svg" width="54.0002" height="13.0273" alt="NOVA"></span>
-                  <p class="t-14m">미국S&amp;P500배당귀족</p>
+                  <p class="t-14m">코스피고배당</p>
                 </div>
-                <div class="chip-row">
-                  <span class="chip t-11s">S&amp;P500</span><span class="chip t-11s">분기배당</span><span class="chip t-11s">커버드콜</span>
-                </div>
+                <div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">코스피200</span></div>
               </div>
               <div class="watch-price">
-                <p class="t-13m is-up">+9.5%</p>
-                <p class="t-20s">7,560원</p>
+                <p class="t-13m is-up">+4.2%</p>
+                <p class="t-20s">197,100원</p>
               </div>
-              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav="NOVA 코스피고배당">
                 <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
               </button>
             </li>
             <li class="watch-card">
               <div class="watch-info">
                 <div class="watch-top">
-                  <span class="logo-box logo-box--equis"><img src="assets/icons/logo-equis.svg" width="56.5641" height="14.2179" alt="EQUIS"></span>
-                  <p class="t-14m">미국S&amp;P500배당귀족</p>
+                  <span class="logo-box logo-box--nova"><img src="assets/icons/logo-nova.svg" width="54.0002" height="13.0273" alt="NOVA"></span>
+                  <p class="t-14m">미국나스닥100타겟데일리커버드콜</p>
                 </div>
-                <div class="chip-row">
-                  <span class="chip t-11s">S&amp;P500</span><span class="chip t-11s">분기배당</span><span class="chip t-11s">커버드콜</span>
-                </div>
+                <div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">나스닥</span></div>
               </div>
               <div class="watch-price">
-                <p class="t-13m is-up">+9.5%</p>
-                <p class="t-20s">7,560원</p>
+                <p class="t-13m is-down">-1.4%</p>
+                <p class="t-20s">12,820원</p>
               </div>
-              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav="NOVA 미국나스닥100타겟데일리커버드콜">
                 <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
               </button>
             </li>
           </ul>
+          <p class="fav-none t-14m c-sub" data-fav-none hidden>하트를 누른 상품이 여기에 모여요.</p>
 
           <!-- 5. 비슷한 투자자가 선택한 상품 -->
-          <h2 class="section-title t-18s">용선님과 비슷한 투자자가 선택한 상품</h2>
+          <h2 class="section-title t-18s"><a class="tap" href="#/list">용선님과 비슷한 투자자가 선택한 상품<img src="assets/icons/chevron-12.svg" width="12" height="12" alt=""></a></h2>
           <div class="picks">
             <div class="picks-col">
               <article class="pick-card">
@@ -207,7 +202,7 @@
                     <div class="chip-row"><span class="chip chip--17 t-11s">코스피</span><span class="chip chip--17 t-11s">레버리지</span></div>
                   </div>
                 </div>
-                <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+                <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 200 레버리지">
                   <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -225,7 +220,7 @@
                     <div class="chip-row"><span class="chip chip--17 t-11s">S&amp;P500</span><span class="chip chip--17 t-11s">성장주</span></div>
                   </div>
                 </div>
-                <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+                <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 미국S&amp;P500">
                   <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -246,7 +241,7 @@
                   </div>
                 </div>
                 <img class="pick-spark" src="assets/img/spark-red.svg" width="160" height="58" alt="">
-                <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+                <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="EQUIS 미국S&amp;P500 배당귀족커버드콜(합성)">
                   <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -264,7 +259,7 @@
                     <div class="chip-row"><span class="chip chip--17 t-11s">코스피</span><span class="chip chip--17 t-11s">인버스 레버리지</span></div>
                   </div>
                 </div>
-                <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+                <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 200인버스2X">
                   <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -327,7 +322,7 @@
                 <p class="product-change t-12m is-up">+230 (2.4%)</p>
                 <div class="chip-row"><span class="chip t-11s">코스피</span><span class="chip t-11s">레버리지</span></div>
                 <img class="product-chart" src="assets/img/chart-core200.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 200 레버리지">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -338,7 +333,7 @@
                 <p class="product-change t-12m is-up">+200 (1.2%)</p>
                 <div class="chip-row"><span class="chip t-11s">코스피</span><span class="chip t-11s">바이오</span></div>
                 <img class="product-chart" src="assets/img/chart-core-bio.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 바이오">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -349,7 +344,7 @@
                 <p class="product-change t-12m is-up">+100 (0.9%)</p>
                 <div class="chip-row"><span class="chip t-11s">채권</span><span class="chip t-11s">안전</span></div>
                 <img class="product-chart" src="assets/img/chart-nova-bond.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 채권">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -360,7 +355,7 @@
                 <p class="product-change t-12m is-up">+300 (1.3%)</p>
                 <div class="chip-row"><span class="chip t-11s">주식</span><span class="chip t-11s">안정성</span></div>
                 <img class="product-chart" src="assets/img/chart-nova-div.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 배당주">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -371,7 +366,7 @@
                 <p class="product-change t-12m is-down">-500 (-1.1%)</p>
                 <div class="chip-row"><span class="chip t-11s">주식</span><span class="chip t-11s">변동성</span></div>
                 <img class="product-chart" src="assets/img/chart-equis-tech.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="EQUIS 기술주 레버리지">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -385,7 +380,7 @@
                 <p class="product-change t-12m is-up">+450 (1.5%)</p>
                 <div class="chip-row"><span class="chip t-11s">코스피</span><span class="chip t-11s">레버리지</span></div>
                 <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="EQUIS 미국S&amp;P500 배당귀족커버드콜(합성)">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -396,7 +391,7 @@
                 <p class="product-change t-12m is-down">-50 (5.8%)</p>
                 <div class="chip-row"><span class="chip t-11s">코스피</span><span class="chip t-11s">인버스</span><img class="product-warn" src="assets/icons/warn-16.svg" width="16" height="16" alt="매우 높은 위험"></div>
                 <img class="product-chart" src="assets/img/chart-core-inverse.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 인버스">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -407,7 +402,7 @@
                 <p class="product-change t-12m is-up">+1,200 (2.7%)</p>
                 <div class="chip-row"><span class="chip t-11s">유럽</span><span class="chip t-11s">전기차</span></div>
                 <img class="product-chart" src="assets/img/chart-equis-eu.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="EQUIS 유럽 전기차 혼합채권배당(합성)">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -418,7 +413,7 @@
                 <p class="product-change t-12m is-up">+700 (1.2%)</p>
                 <div class="chip-row"><span class="chip t-11s">자산</span><span class="chip t-11s">안전</span></div>
                 <img class="product-chart" src="assets/img/chart-nova-gold.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 금">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -429,7 +424,7 @@
                 <p class="product-change t-12m is-up">+800 (2.5%)</p>
                 <div class="chip-row"><span class="chip t-11s">주식</span><span class="chip t-11s">투기</span></div>
                 <img class="product-chart" src="assets/img/chart-equis-bio.svg" width="159" height="69" alt="">
-                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+                <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="EQUIS 바이오">
                   <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
                 </button>
               </article>
@@ -514,7 +509,7 @@
 
         <header class="dt-gnb">
           <a class="icon-btn icon-btn--44 dt-back" href="#/" data-back aria-label="뒤로"><img src="assets/detail/back.svg" width="24" height="24" alt=""></a>
-          <button class="fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+          <button class="fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav="CoRE 미국S&amp;P500 배당귀족커버드콜(합성)">
             <img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
           </button>
         </header>
@@ -530,11 +525,11 @@
         <img class="dt-chart" src="assets/detail/chart-main.svg" width="358" height="142" alt="최근 가격 그래프">
 
         <div class="dt-period" data-single role="group" aria-label="기간">
-          <button class="t-14m" type="button" aria-pressed="true">1일</button>
-          <button class="t-14m" type="button" aria-pressed="false">1주</button>
-          <button class="t-14m" type="button" aria-pressed="false">3달</button>
-          <button class="t-14m" type="button" aria-pressed="false">1년</button>
-          <button class="t-14m" type="button" aria-pressed="false">5년</button>
+          <button class="t-14m tap" type="button" aria-pressed="true">1일</button>
+          <button class="t-14m tap" type="button" aria-pressed="false">1주</button>
+          <button class="t-14m tap" type="button" aria-pressed="false">3달</button>
+          <button class="t-14m tap" type="button" aria-pressed="false">1년</button>
+          <button class="t-14m tap" type="button" aria-pressed="false">5년</button>
           <button class="dt-filter" type="button" aria-pressed="false" aria-label="기간 설정"><img src="assets/detail/filter.svg" width="32" height="32" alt=""></button>
         </div>
 
@@ -835,12 +830,13 @@
           </div>
         </div>
         <ul class="wt-list">
-          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-1.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국S&amp;P500 배당귀족커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">S&amp;P500</span></div><p class="wt-chg t-12m is-up">+230 (2.4%)</p><p class="wt-price">20,100원</p></li>
-          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-2.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코스피고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">코스피200</span></div><p class="wt-chg t-12m is-up">+2,490 (4.2%)</p><p class="wt-price">197,100원</p></li>
-          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-3.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국나스닥100타겟데일리커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">나스닥</span></div><p class="wt-chg t-12m is-down">-50 (1.4%)</p><p class="wt-price">12,820원</p></li>
-          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-4.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코리아고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">소비재</span><span class="chip t-11s" style="margin-left:-1px">배당 상위 20</span></div><p class="wt-chg t-12m is-up">+230 (1.7%)</p><p class="wt-price">54,340원</p></li>
-          <li class="wt-row"><a class="product-link" href="#/detail"><img src="assets/watch/logo-5.svg" width="40" height="40" alt=""><span class="wt-name t-14m">금융지주플러스고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">금융</span></div><p class="wt-chg t-12m is-up">+450 (5.2%)</p><p class="wt-price">90,340원</p></li>
+          <li class="wt-row" data-item="CoRE 미국S&amp;P500 배당귀족커버드콜(합성)"><a class="product-link" href="#/detail"><img src="assets/watch/logo-1.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국S&amp;P500 배당귀족커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">S&amp;P500</span></div><p class="wt-chg t-12m is-up">+230 (2.4%)</p><p class="wt-price">20,100원</p></li>
+          <li class="wt-row" data-item="NOVA 코스피고배당"><a class="product-link" href="#/detail"><img src="assets/watch/logo-2.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코스피고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">코스피200</span></div><p class="wt-chg t-12m is-up">+2,490 (4.2%)</p><p class="wt-price">197,100원</p></li>
+          <li class="wt-row" data-item="NOVA 미국나스닥100타겟데일리커버드콜"><a class="product-link" href="#/detail"><img src="assets/watch/logo-3.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국나스닥100타겟데일리커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">나스닥</span></div><p class="wt-chg t-12m is-down">-50 (1.4%)</p><p class="wt-price">12,820원</p></li>
+          <li class="wt-row" data-item="EQUIS 코리아고배당"><a class="product-link" href="#/detail"><img src="assets/watch/logo-4.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코리아고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">소비재</span><span class="chip t-11s" style="margin-left:-1px">배당 상위 20</span></div><p class="wt-chg t-12m is-up">+230 (1.7%)</p><p class="wt-price">54,340원</p></li>
+          <li class="wt-row" data-item="CoRE 금융지주플러스고배당"><a class="product-link" href="#/detail"><img src="assets/watch/logo-5.svg" width="40" height="40" alt=""><span class="wt-name t-14m">금융지주플러스고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">금융</span></div><p class="wt-chg t-12m is-up">+450 (5.2%)</p><p class="wt-price">90,340원</p></li>
         </ul>
+        <p class="fav-none t-14m c-sub" data-fav-none hidden>하트를 누른 상품이 여기에 모여요.</p>
         <h2 class="wt-section t-18s">용선님이 관심 있어 할 종목</h2>
         <div class="picks wt-picks">
           <div class="picks-col">
@@ -859,7 +855,7 @@
                 </div>
               </div>
               <img class="wt-spark" style="top:146px" src="assets/watch/card-1.svg" width="159" height="63" alt="">
-              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 200 레버리지"><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
             </article>
             <article class="pick-card">
               <div class="pick-body">
@@ -876,7 +872,7 @@
                 </div>
               </div>
               <img class="wt-spark" style="top:144px" src="assets/watch/card-3.svg" width="159" height="63" alt="">
-              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 미국S&amp;P500"><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
             </article>
           </div>
           <div class="picks-col">
@@ -895,7 +891,7 @@
                 </div>
               </div>
               <img class="wt-spark" style="top:162px" src="assets/watch/card-2.svg" width="159" height="63" alt="">
-              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="EQUIS 미국S&amp;P500 배당귀족커버드콜(합성)"><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
             </article>
             <article class="pick-card">
               <div class="pick-body">
@@ -912,7 +908,7 @@
                 </div>
               </div>
               <img class="wt-spark" style="top:162px" src="assets/watch/card-4.svg" width="159" height="63" alt="">
-              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
+              <button class="icon-btn icon-btn--32 fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 미국S&amp;P500 배당귀족커버드콜(합성)"><img class="fav-on" src="assets/icons/heart.svg" width="18" height="18" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>
             </article>
           </div>
         </div>
@@ -1004,16 +1000,16 @@
             </div>
           </div>
           <span class="ai-days-fade" aria-hidden="true"></span><span class="ai-days-fade ai-days-fade--r" aria-hidden="true"></span>
-          <button class="ai-days-prev" type="button" aria-label="이전 날짜"><img src="assets/ai/chev-left-14.svg" width="14" height="14" alt=""></button>
-          <button class="ai-days-next" type="button" aria-label="다음 날짜"><img src="assets/ai/chev-left-14.svg" width="14" height="14" alt=""></button>
+          <button class="ai-days-prev tap" type="button" aria-label="이전 날짜"><img src="assets/ai/chev-left-14.svg" width="14" height="14" alt=""></button>
+          <button class="ai-days-next tap" type="button" aria-label="다음 날짜"><img src="assets/ai/chev-left-14.svg" width="14" height="14" alt=""></button>
           <ul class="ai-events">
             <li><span class="ai-google"><img src="assets/ai/google.png" alt=""></span><p class="t-16m">알파벳 실적발표</p><p class="ai-ev-date t-13m">2026년 4월 30일 (한국시간)</p></li>
             <li><img src="assets/ai/logo-tiger.svg" width="40" height="40" alt=""><p class="t-16m">미국S&amp;P500 배당귀족커버드콜 분배금 지급</p><p class="ai-ev-date t-13m">2026년 5월 14일 (한국시간)</p></li>
             <li><img src="assets/ai/logo-rise.svg" width="40" height="40" alt=""><p class="t-16m">200위클리커버드콜 분배금 지급</p><p class="ai-ev-date t-13m">2026년 5월 14일 (한국시간)</p></li>
           </ul>
-          <a class="ai-more t-14s" href="#/calendar">캘린더 더보기<img src="assets/ai/chev-15.svg" width="15" height="15" alt=""></a>
+          <a class="ai-more t-14s tap" href="#/calendar">캘린더 더보기<img src="assets/ai/chev-15.svg" width="15" height="15" alt=""></a>
           <p class="ai-find t-13m">노브 AI 발견<img src="assets/news/search-icon.png" width="14" height="14" alt=""></p>
-          <a class="ai-h2 ai-h2--link t-18s" style="top:414px" href="#/insider">내부자 거래 인사이트<img src="assets/ai/chev-18.svg" width="18" height="18" alt=""></a>
+          <a class="ai-h2 ai-h2--link t-18s tap" style="top:414px" href="#/insider">내부자 거래 인사이트<img src="assets/ai/chev-18.svg" width="18" height="18" alt=""></a>
           <a class="ai-insider" href="#/insider">
             <span class="ai-insider-in">
               <img src="assets/ai/samsung.png" width="28" height="28" alt="">
@@ -1022,7 +1018,7 @@
             <img class="ai-ins-help" src="assets/ai/help.svg" width="16" height="16" alt="">
           </a>
           <p class="ai-tip t-12m">거래소의 공시를 투자의 참고용으로 풀어낸 서비스에요.</p>
-          <a class="ai-h2 ai-h2--link t-18s" style="top:547px" href="#/rebalance">오늘의 리밸런싱<img src="assets/ai/chev-18.svg" width="18" height="18" alt=""></a>
+          <a class="ai-h2 ai-h2--link t-18s tap" style="top:547px" href="#/rebalance">오늘의 리밸런싱<img src="assets/ai/chev-18.svg" width="18" height="18" alt=""></a>
           <span class="ai-chip t-13m" style="left:18.5px;top:584px;gap:10px"><img src="assets/ai/chip-power.png" width="28" height="28" alt="">AI전력핵심설비<em class="is-up">+2.8%</em></span>
           <span class="ai-rule ai-rule--1" style="top:631px;height:20px"></span>
           <p class="ai-note t-14m" style="top:632px">미국의 가스터빈의 수출계약으로 인해 <em>20%</em>로 늘렸어요</p>
@@ -1064,7 +1060,7 @@
           </div>
           <form class="aic-ask" action="#" onsubmit="return false" data-ai-form>
             <input class="aic-input" type="text" enterkeyhint="send" aria-label="AI 에게 말하기" data-autofocus>
-            <button class="aic-send" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
+            <button class="aic-send tap" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
           </form>
           <nav class="tabs aic-tabs" aria-label="주 메뉴">
             <div class="tabs-pill">
@@ -1124,7 +1120,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <a class="gnb-end t-14m c-sub" href="#/alarm">알림 설정</a>
+          <a class="gnb-end t-14m c-sub tap" href="#/alarm">알림 설정</a>
         </header>
         <h1 class="sub-title">알림</h1>
         <p class="sub-desc">내 투자에 생긴 일을 모았어요.</p>
@@ -1143,7 +1139,7 @@
             </a>
           </li>
           <li class="ln-t ln-58">
-            <a class="row pl-16 pr-20 pb-13 blk" href="#/points">
+            <a class="row pl-16 pr-20 pb-13 blk" href="#/point-invest">
               <span class="row-x">
                 <img class="art mt-4" src="assets/art/coin.webp" width="34" height="34" alt="" loading="lazy">
                 <span class="ml-8 fit blk">
@@ -1228,7 +1224,7 @@
             <ul class="chips">
               <li>
                 <span class="pill pill--x mw-88">
-                  <a href="#/list" data-term="커버드콜">커버드콜</a>
+                  <a class="tap" href="#/list" data-term="커버드콜">커버드콜</a>
                   <button class="tap" type="button" data-act="unterm" aria-label="커버드콜 지우기">
                     <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg>
                   </button>
@@ -1236,7 +1232,7 @@
               </li>
               <li>
                 <span class="pill pill--x mw-76">
-                  <a href="#/list" data-term="월배당">월배당</a>
+                  <a class="tap" href="#/list" data-term="월배당">월배당</a>
                   <button class="tap" type="button" data-act="unterm" aria-label="월배당 지우기">
                     <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg>
                   </button>
@@ -1244,7 +1240,7 @@
               </li>
               <li>
                 <span class="pill pill--x mw-102">
-                  <a href="#/list" data-term="CoRE 200">CoRE 200</a>
+                  <a class="tap" href="#/list" data-term="CoRE 200">CoRE 200</a>
                   <button class="tap" type="button" data-act="unterm" aria-label="CoRE 200 지우기">
                     <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg>
                   </button>
@@ -1388,7 +1384,7 @@
             <p class="product-change t-12m is-up">+38 (1.1%)</p>
             <div class="chip-row"><span class="chip t-11s">미국</span><span class="chip t-11s">배당</span></div>
             <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 미국S&amp;P500배당귀족">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -1399,7 +1395,7 @@
             <p class="product-change t-12m is-up">+82 (1.1%)</p>
             <div class="chip-row"><span class="chip t-11s">월배당</span><span class="chip t-11s">커버드콜</span></div>
             <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="EQUIS 미국S&amp;P500 배당귀족커버드콜(합성)">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -1419,7 +1415,7 @@
             <p class="product-change t-12m is-up">+64 (1.3%)</p>
             <div class="chip-row"><span class="chip t-11s">반도체</span><span class="chip t-11s">레버리지</span></div>
             <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="true" aria-label="관심 해제" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 반도체TOP10레버리지">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -1430,7 +1426,7 @@
             <p class="product-change t-12m is-up">+32 (1.3%)</p>
             <div class="chip-row"><span class="chip t-11s">빅테크</span><span class="chip t-11s">레버리지</span></div>
             <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="METU">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -1450,7 +1446,7 @@
             <p class="product-change t-12m is-down">-14 (1.4%)</p>
             <div class="chip-row"><span class="chip t-11s">미국</span><span class="chip t-11s">소비</span></div>
             <img class="product-chart" src="assets/img/chart-equis-tech.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 미국소비트렌드액티브">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -1461,7 +1457,7 @@
             <p class="product-change t-12m is-up">+2 (0.1%)</p>
             <div class="chip-row"><span class="chip t-11s">채권</span><span class="chip t-11s">안전판</span></div>
             <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 종합채권(A-이상)액티브">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -1481,7 +1477,7 @@
 
     <!-- @screen points · 포인트 분석 · Figma 113 2947:8951/2947:9137 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="points" aria-label="포인트 분석" inert>
-      <div class="app sub" style="--pb:64px">
+      <div class="app sub">
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
         <h1 class="sub-title">포인트 분석</h1>
@@ -1580,6 +1576,7 @@
             <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">결제하고 남은 잔돈</span><span class="t-12m is-up ml-auto">+160</span></div>
           </div>
         </div>
+        <div class="foot pt-24"><a class="btn btn--primary t-14m f1" href="#/point-invest">포인트 투자하기</a></div>
       </div>
     </section>
     <!-- @end points -->
@@ -1902,8 +1899,8 @@
             <div class="card mt-8 pt-12 pr-14 pb-10 pl-14">
               <p class="t-12m c-sub one">가격</p>
               <div class="seg seg--12 seg--m seg--28 mt-5" role="group" data-single aria-label="가격 정하는 방법" data-pay="b">
-                <button type="button" aria-pressed="true"><span>선택한 가격</span></button>
-                <button type="button" aria-pressed="false"><span>시장가</span></button>
+                <button class="tap" type="button" aria-pressed="true"><span>선택한 가격</span></button>
+                <button class="tap" type="button" aria-pressed="false"><span>시장가</span></button>
               </div>
               <div class="row-x mt-8 ai-c" data-stepper="b-price">
                 <span class="t-20s c-title" data-bind="b-price">7,560원</span>
@@ -2079,8 +2076,8 @@
             <div class="card mt-8 pt-12 pr-14 pb-10 pl-14">
               <p class="t-12m c-sub one">가격</p>
               <div class="seg seg--12 seg--m seg--28 mt-5" role="group" data-single aria-label="가격 정하는 방법" data-pay="s">
-                <button type="button" aria-pressed="true"><span>선택한 가격</span></button>
-                <button type="button" aria-pressed="false"><span>시장가</span></button>
+                <button class="tap" type="button" aria-pressed="true"><span>선택한 가격</span></button>
+                <button class="tap" type="button" aria-pressed="false"><span>시장가</span></button>
               </div>
               <div class="row-x mt-8 ai-c" data-stepper="s-price">
                 <span class="t-20s c-title" data-bind="s-price">7,560원</span>
@@ -2803,7 +2800,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:5%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">1번째</em> 질문</p>
@@ -2850,7 +2847,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:10%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">2번째</em> 질문</p>
@@ -2893,7 +2890,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:15%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">3번째</em> 질문</p>
@@ -2925,7 +2922,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:20%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">4번째</em> 질문</p>
@@ -2986,7 +2983,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:25%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">5번째</em> 질문</p>
@@ -3038,7 +3035,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:30%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">6번째</em> 질문</p>
@@ -3106,7 +3103,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:35%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">7번째</em> 질문</p>
@@ -3146,7 +3143,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:40%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">8번째</em> 질문</p>
@@ -3197,7 +3194,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:45%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">9번째</em> 질문</p>
@@ -3259,7 +3256,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:50%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">10번째</em> 질문</p>
@@ -3296,7 +3293,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:55%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">11번째</em> 질문</p>
@@ -3341,7 +3338,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:60%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">12번째</em> 질문</p>
@@ -3384,7 +3381,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:65%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">13번째</em> 질문</p>
@@ -3428,7 +3425,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:70%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">14번째</em> 질문</p>
@@ -3471,7 +3468,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:75%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">15번째</em> 질문</p>
@@ -3522,7 +3519,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:80%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">16번째</em> 질문</p>
@@ -3581,7 +3578,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:85%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">17번째</em> 질문</p>
@@ -3621,7 +3618,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:90%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">18번째</em> 질문</p>
@@ -3696,7 +3693,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:95%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">19번째</em> 질문</p>
@@ -3764,7 +3761,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:100%"></i></span>
         <p class="t-13m c-sub mt-10 one">20개 중 <em class="t-13s c-brand">20번째</em> 질문</p>
@@ -3809,7 +3806,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <button class="gnb-end t-14m c-sub" type="button" data-act="q-later">나중에 하기</button>
+          <button class="gnb-end t-14m c-sub tap" type="button" data-act="q-later">나중에 하기</button>
         </header>
         <span class="prog mt-16"><i style="width:100%"></i></span>
         <p class="t-13s c-brand mt-10 one">20개 모두<em class="t-13m c-sub"> 답했어요</em></p>
@@ -4151,11 +4148,11 @@
           <span class="t-11m c-sub idx-base">어제 6,046.80</span>
         </div>
         <div class="dt-period idx-period" data-single role="group" aria-label="기간">
-          <button class="t-14m" type="button" aria-pressed="true"><span>1일</span></button>
-          <button class="t-14m" type="button" aria-pressed="false"><span>1주</span></button>
-          <button class="t-14m" type="button" aria-pressed="false"><span>3달</span></button>
-          <button class="t-14m" type="button" aria-pressed="false"><span>1년</span></button>
-          <button class="t-14m" type="button" aria-pressed="false"><span>5년</span></button>
+          <button class="t-14m tap" type="button" aria-pressed="true"><span>1일</span></button>
+          <button class="t-14m tap" type="button" aria-pressed="false"><span>1주</span></button>
+          <button class="t-14m tap" type="button" aria-pressed="false"><span>3달</span></button>
+          <button class="t-14m tap" type="button" aria-pressed="false"><span>1년</span></button>
+          <button class="t-14m tap" type="button" aria-pressed="false"><span>5년</span></button>
           <button class="dt-filter" type="button" aria-pressed="false" aria-label="기간 설정"><img src="assets/icons/tune-32.svg" width="32" height="32" alt=""></button>
         </div>
         <h2 class="t-18s c-title mt-64 one">코스피가 뭐예요?</h2>
@@ -4226,7 +4223,7 @@
             <p class="product-change t-12m is-up">+1,450 (2.4%)</p>
             <div class="chip-row"><span class="chip t-11s">코스피200</span><span class="chip t-11s">대표지수</span></div>
             <img class="product-chart" src="assets/img/chart-core-bio.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 200">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -4237,7 +4234,7 @@
             <p class="product-change t-12m is-up">+1,130 (4.8%)</p>
             <div class="chip-row"><span class="chip t-11s">코스피200</span><span class="chip t-11s">레버리지</span></div>
             <img class="product-chart" src="assets/img/chart-core-bio.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 레버리지">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -4366,7 +4363,7 @@
             <p class="product-change t-12m is-up">+35 (0.7%)</p>
             <div class="chip-row"><span class="chip t-11s">리츠</span><span class="chip t-11s">배당</span></div>
             <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 리츠부동산인프라">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -4377,7 +4374,7 @@
             <p class="product-change t-12m is-down">-40 (0.3%)</p>
             <div class="chip-row"><span class="chip t-11s">은행</span><span class="chip t-11s">고배당</span></div>
             <img class="product-chart" src="assets/img/chart-equis-tech.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav>
+            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 은행고배당플러스">
               <img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt="">
               <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
             </button>
@@ -4986,7 +4983,7 @@
           </div>
           <form class="aic-ask talk-ask" data-ai-form>
             <input class="aic-input" type="text" enterkeyhint="send" placeholder="이어서 물어보세요" aria-label="AI 에게 이어서 묻기" autocomplete="off" name="q" maxlength="80">
-            <button class="aic-send" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
+            <button class="aic-send tap" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
           </form>
           <nav class="tabs aic-tabs" aria-label="주 메뉴">
             <div class="tabs-pill">
@@ -5283,7 +5280,13 @@
         <button class="t-13m c-brand mt-4 ta-c one tap" type="button" data-open="dlg-photo">프로필 사진 바꾸기</button>
         <ul class="card rows mt-28">
           <li>
-            <div class="row pr-20 pt-16 pb-16"><div class="row-x ai-c"><span class="t-14m c-sub">성명</span><span class="t-16m c-title ml-auto" data-bind="me-name">강용선</span></div></div>
+            <a class="row pt-16 pb-16" href="#/fix-name">
+              <span class="row-x ai-c">
+                <span class="t-14m c-sub" data-bind="fx-name">성명</span>
+                <span class="t-16m c-title ml-auto" data-bind="me-name">강용선</span>
+                <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
+              </span>
+            </a>
           </li>
           <li class="ln-t">
             <div class="row pr-20 pt-16 pb-16">
@@ -5291,14 +5294,22 @@
             </div>
           </li>
           <li class="ln-t">
-            <div class="row pr-20 pt-16 pb-16">
-              <div class="row-x ai-c"><span class="t-14m c-sub">전화번호</span><span class="t-16m c-title ml-auto" data-bind="me-phone">010-3***-****</span></div>
-            </div>
+            <a class="row pt-16 pb-16" href="#/fix-phone">
+              <span class="row-x ai-c">
+                <span class="t-14m c-sub" data-bind="fx-phone">전화번호</span>
+                <span class="t-16m c-title ml-auto" data-bind="me-phone">010-3***-****</span>
+                <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
+              </span>
+            </a>
           </li>
           <li class="ln-t">
-            <div class="row pr-20 pt-16 pb-16">
-              <div class="row-x ai-c"><span class="t-14m c-sub">주소</span><span class="t-16m c-title ml-auto" data-bind="me-addr">서울특별시 마포구</span></div>
-            </div>
+            <a class="row pt-16 pb-16" href="#/fix-address">
+              <span class="row-x ai-c">
+                <span class="t-14m c-sub" data-bind="fx-addr">주소</span>
+                <span class="t-16m c-title ml-auto" data-bind="me-addr">서울특별시 마포구</span>
+                <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
+              </span>
+            </a>
           </li>
           <li class="ln-t" data-more-of="me-nick" hidden>
             <div class="row pr-20 pt-16 pb-16"><div class="row-x ai-c"><span class="t-14m c-sub">부르는 이름</span><span class="t-16m c-title ml-auto" data-bind="me-nick"></span></div></div>
@@ -6579,7 +6590,7 @@
         </div>
         <form class="ask ask--in mt-auto" data-chat-form>
           <input class="t-14m" type="text" placeholder="메시지를 적어 주세요" aria-label="상담사에게 보낼 말" enterkeyhint="send" autocomplete="off">
-          <button type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
+          <button class="tap" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
         </form>
       </div>
     </section>

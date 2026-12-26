@@ -31,6 +31,10 @@
   width: 111.76%; height: 111.76%;
 }
 
+/* 사진은 40 그대로, 누르는 자리만 44 */
+.ov-me { left: 14px; top: 55px; width: 44px; height: 44px; }
+.ov-me .ov-profile { position: absolute; left: 2px; top: 2px; }
+
 .ov-bell { right: 53px; top: 53px; }
 .ov-menu { right: 5px; top: 53px; }
 
@@ -51,6 +55,7 @@
   left: 16px; top: 187px;
   display: flex; align-items: center; gap: 2px;
   color: var(--text-body);
+  z-index: 1; --tap: -12px -10px; /* 넓힌 자리가 아래 금액 글자에 가리지 않게 */
 }
 .ov-points-label span { opacity: 0.6; }
 
@@ -124,6 +129,7 @@
   border-radius: 43px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  --tap: -5px -9px -13px; /* 바로 위가 '내 투자' 링크라 아래로 더 넓힌다 */
 }
 .sum-change { margin-top: 4px; color: var(--up-dark); }
 

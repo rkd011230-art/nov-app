@@ -3,17 +3,6 @@
   'use strict';
 
   document.addEventListener('click', function (e) {
-    // 관심 등록 토글 (그림 교체는 CSS 가 aria-pressed 로 처리)
-    var fav = e.target.closest('[data-fav]');
-    if (fav) {
-      e.preventDefault();
-      e.stopPropagation();
-      var on = fav.getAttribute('aria-pressed') !== 'true';
-      fav.setAttribute('aria-pressed', String(on));
-      fav.setAttribute('aria-label', on ? '관심 해제' : '관심 등록');
-      return;
-    }
-
     // 새로고침 버튼: 한 바퀴 돌기
     var refresh = e.target.closest('[data-refresh]');
     if (refresh) {

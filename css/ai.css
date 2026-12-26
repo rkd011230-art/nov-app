@@ -45,7 +45,8 @@
 }
 .ai-sheet > * { position: absolute; }
 .ai-h2 { left: 16px; color: var(--text-title); white-space: nowrap; }
-.ai-h2--link { display: flex; align-items: center; gap: 4px; }
+.ai-h2--link { display: flex; align-items: center; gap: 4px; --tap: -10px; }
+.ai-h2--link[href="#/insider"] { --tap: -9px -10px; } /* 아래 삼성전자 카드에 닿지 않게 */
 .ai-h2--link img { rotate: 180deg; }
 
 /* 날짜 줄 (가로 스크롤, 날짜 칸은 위치 고정) */
@@ -64,9 +65,9 @@
   background: linear-gradient(90deg, #f4f9ff 57.273%, rgba(244, 249, 255, 0) 92.727%); /* Figma -90deg 7.27%→42.73% */
 }
 .ai-days-fade--r { left: auto; right: calc(-33px + var(--k1)); rotate: 180deg; }
-.ai-days-prev, .ai-days-next { top: 83px; width: 14px; height: 14px; }
+.ai-days-prev, .ai-days-next { top: 83px; width: 14px; height: 14px; --tap: -15px; }
 .ai-days-prev { left: 16px; }
-.ai-days-next { right: calc(14.31px + var(--k1) * 0.0512); rotate: 180deg; }
+.ai-days-next { right: calc(14.31px + var(--k1) * 0.0512); rotate: 180deg; --tap: -15px -16px -15px -14px; } /* 돌려 놓아서 좌우가 반대다 */
 
 /* 일정 목록 */
 .ai-events { left: 0; right: 0; top: 144px; }
@@ -81,7 +82,7 @@
 .ai-google img { position: absolute; left: -2.22px; top: -2.22px; width: 44.44px; height: 44.44px; }
 
 /* 캘린더 더보기 — 393 시안처럼 글자와 화살표를 같은 높이에 */
-.ai-more { left: calc(133px + var(--k1) / 3); top: 313px; display: flex; align-items: center; gap: 4px; color: #000; }
+.ai-more { left: calc(133px + var(--k1) / 3); top: 313px; display: flex; align-items: center; gap: 4px; color: #000; --tap: -12px -10px; }
 .ai-more img { rotate: 180deg; }
 
 .ai-find { left: 16px; top: 394px; display: flex; align-items: center; gap: 2px; color: var(--brand); }

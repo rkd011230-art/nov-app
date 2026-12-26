@@ -35,7 +35,7 @@
   position: absolute; left: 18px; right: 52px; top: 0; height: 48px; padding: 0; border: 0; outline: none; background: none;
   font: inherit; font-size: 16px; font-weight: 500; letter-spacing: var(--ls); color: #000; caret-color: #7a7a7a;
 }
-.aic-send { position: absolute; right: calc(7.81px + var(--k1) * 0.0664); top: 10px; width: 28px; height: 28px; }
+.aic-send { position: absolute; right: calc(7.81px + var(--k1) * 0.0664); top: 10px; width: 28px; height: 28px; --tap: -8px; }
 
 /* 탭바(모양은 css/tabbar.css): 이 화면은 스크롤 고정이 아니라 위 760 에 놓인다 */
 .aic-sheet > .aic-tabs { left: 50%; top: 760px; translate: -50% var(--top-shift); }

@@ -40,6 +40,15 @@ export const SCENES = {
     await T.open('point-log'); await T.tap('포인트 투자하기'); await T.at('point-invest'); await T.has('모인 포인트 전부', '11,100원'); await T.tap('투자할 금액 바꾸기'); await T.at('point-amount'); await T.tap('1만 원'); await T.has('10,000', '남는 포인트 11,340원', '5,200원', '3,600원', '1,200원'); await T.tap('10,000원으로 바꾸기'); await T.at('point-invest'); await T.has('10,000원 투자하기', '31,340원');
     await T.tap('10,000원 투자하기'); await T.at('point-done'); await T.has('10,000원', '11,340원'); await T.stack('point-log', 'point-done');
   },
+  async 포인트_가는_길(T) {
+    // 홈에서 한 번, 포인트 분석에서 한 번, 알림에서 한 번
+    await T.open(); await T.tap('투자하기'); await T.at('point-invest'); await T.stack('home', 'point-invest'); await T.has('21,340원 투자하기'); await T.back(); await T.at('home');
+    await T.tap('투자하기'); await T.tap('21,340원 투자하기'); await T.at('point-done'); await T.stack('home', 'point-done'); await T.back(); await T.at('home');
+    await T.open(); await T.tap('지금 투자가능한 포인트'); await T.at('points'); await T.tap('포인트 투자하기'); await T.at('point-invest'); await T.stack('home', 'points', 'point-invest'); await T.back(); await T.at('points'); await T.tap('포인트 투자하기'); await T.tap('21,340원 투자하기'); await T.at('point-done'); await T.stack('home', 'points', 'point-done');
+    await T.open(); await T.tap('.ov-bell'); await T.at('notice'); await T.tap('포인트가 모였어요'); await T.at('point-invest'); await T.stack('home', 'notice', 'point-invest'); await T.back(); await T.at('notice');
+    // 홈의 제목 둘은 목록과 관심으로 간다
+    await T.open(); await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.stack('home', 'list'); await T.back(); await T.at('home'); await T.tap('관심목록'); await T.at('watch');
+  },
   async 설문(T) {
     await T.open('propensity'); await T.has('설문 20개 중 10개에 답했어요'); await T.tap('선호상품'); await T.has('답하기 전'); await T.tap('이어서 답하기'); await T.at('survey-11'); await T.tap('다음'); await T.at('survey-12'); await T.tap('이전'); await T.at('survey-11'); await T.stack('propensity', 'survey-11'); await T.tap('이전'); await T.at('survey-10'); await T.stack('propensity', 'survey-10');
     await T.tap('다음'); await T.tap('다음'); await T.tap('다음'); await T.at('survey-13'); await T.tap('다음'); await T.at('survey-14'); await T.range('[data-q14]', 3); await T.has('±10,000원'); await T.tap('다음'); await T.at('survey-15'); await T.tap('[role="radio"][aria-checked="false"]'); await T.tap('다음'); await T.at('survey-16');
@@ -94,6 +103,16 @@ export const SCENES = {
     await T.c.ev(`Nov.go('fix-info')`); await T.settle(); await T.tap('전화번호'); await T.at('fix-phone'); await T.tap('전화번호 바꾸기'); await T.has('인증번호 6자리를 넣어 주세요.'); await T.type('[data-in="code"]', '111111'); await T.tap('전화번호 바꾸기'); await T.has('인증번호가 맞지 않아요.'); await T.tap('다시 받기'); await T.has('새 인증번호를 보냈어요.', '3:00'); await T.type('[data-in="code"]', '48a2913'); await T.eq(`document.querySelector('[data-in="code"]').value`, '482913', '숫자만'); await T.tap('전화번호 바꾸기'); await T.at('fix-info'); await T.has('전화번호 · 방금 바뀜', '010-1***-****'); await T.shot('fixinfo');
     await T.tap('주소'); await T.at('fix-address'); await T.c.ev(`Nov.go('find-address')`); await T.settle(); await T.clear('[data-in="road"]'); await T.c.send('Input.insertText', { text: '예술의전당' }); await T.enter(); await T.has('서울특별시 서초구 남부순환로 2406'); await T.eq(`document.querySelectorAll('[data-roads] li').length`, 1, '한 곳'); await T.shot('road1'); await T.clear('[data-in="road"]'); await T.c.send('Input.insertText', { text: '없는길' }); await T.enter(); await T.has('찾은 주소가 없어요'); await T.shot('road0'); await T.eq(`document.querySelector('[data-act="addr-pick"]').disabled`, true, '없으면 못 고름'); await T.clear('[data-in="road"]'); await T.c.send('Input.insertText', { text: '세종대로' }); await T.enter(); await T.tap('[data-roads] [role="radio"]', 1); await T.tap('이 주소로 하기'); await T.at('fix-address'); await T.has('서울특별시 종로구 세종대로 175'); await T.tap('주소 바꾸기'); await T.at('fix-info'); await T.has('주소 · 방금 바뀜', '서울특별시 종로구'); await T.stack('me', 'fix-info');
   },
+  async 정보_고치기(T) {
+    const code = `document.querySelector('[data-in="code"]').value`;
+    // 홈 프로필 사진 → 내 정보 → 바로 고치기 → 내 정보로 돌아온다
+    await T.open(); await T.tap('내 정보'); await T.at('me'); await T.stack('home', 'me'); await T.tap('전화번호'); await T.at('fix-phone'); await T.stack('home', 'me', 'fix-phone'); await T.back(); await T.at('me');
+    await T.tap('전화번호'); await T.type('[data-in="code"]', '482913'); await T.eq(code, '482913'); await T.tap('전화번호 바꾸기'); await T.at('me'); await T.stack('home', 'me'); await T.has('전화번호 · 방금 바뀜', '010-1***-****'); await T.shot('me-phone');
+    await T.tap('주소'); await T.at('fix-address'); await T.tap('다시 찾기'); await T.at('find-address'); await T.back(); await T.at('fix-address'); await T.tap('다시 찾기'); await T.tap('이 주소로 하기'); await T.at('fix-address'); await T.stack('home', 'me', 'fix-address'); await T.tap('주소 바꾸기'); await T.at('me'); await T.stack('home', 'me'); await T.has('주소 · 방금 바뀜');
+    await T.tap('성명'); await T.at('fix-name'); await T.tap('본인 확인하고 성명 바꾸기'); await T.at('me'); await T.stack('home', 'me'); await T.has('성명 · 방금'); await T.shot('me-fixed'); await T.back(); await T.at('home');
+    // 이용자 권리 안내로 오던 길은 그대로이고, 고치면 틀린 정보 고치기로 돌아온다
+    await T.open('me'); await T.tap('이용자 권리 안내'); await T.at('rights'); await T.tap('틀린 정보 고치기'); await T.at('fix-info'); await T.tap('성명'); await T.at('fix-name'); await T.back(); await T.at('fix-info'); await T.tap('주소'); await T.tap('다시 찾기'); await T.tap('이 주소로 하기'); await T.tap('주소 바꾸기'); await T.at('fix-info'); await T.stack('me', 'rights', 'fix-info'); await T.has('주소 · 방금 바뀜'); await T.back(); await T.back(); await T.at('me'); await T.has('주소 · 방금 바뀜');
+  },
   async 파일(T) {
     await T.open('rights'); await T.c.ev(`Nov.go('my-file')`); await T.settle(); await T.tap('[data-picks="file"] [role="checkbox"]', 4); await T.tap('[data-picks="file"] [role="checkbox"]', 1); await T.tap('파일 만들기'); await T.at('my-file-done'); await T.stack('rights', 'my-file-done'); await T.has('4', '가입 정보, 투자와 주문, 포인트와 잔돈, 연결한 곳 정보', 'PDF예요'); await T.wait(4300); await T.c.ev(`Nov.go('notice')`); await T.settle(); await T.has('새 알림 3개'); await T.shot('notice3'); await T.tap('[data-file-ready] a'); await T.at('my-file-get'); await T.eq(`document.querySelectorAll('[data-file-list] li').length`, 4, '받을 것 넷'); await T.shot('fileget'); await T.tap('파일 받기'); await T.wait(900);
     await T.c.ev(`Nov.go('my-file')`); await T.settle(); await T.tap('엑셀'); await T.tap('파일 만들기'); await T.has('엑셀이에요'); await T.c.ev(`Nov.go('my-file-get')`); await T.settle(); await T.tap('파일 받기'); await T.wait(500); await T.c.ev(`Nov.go('terms-service')`); await T.settle(); await T.tap('[data-act="doc"]'); await T.wait(900);
@@ -101,6 +120,31 @@ export const SCENES = {
   },
   async 탈퇴(T) {
     await T.open('home'); await T.c.ev(`Nov.go('menu')`); await T.settle(); await T.c.ev(`Nov.go('me')`); await T.settle(); await T.tap('회원 탈퇴'); await T.at('leave'); await T.has('아직 자산이 남아 있어요', '21,340원'); await T.tap('위 내용을 모두 확인했어요'); await T.eq(`document.querySelector('[data-open="dlg-leave"]').disabled`, true, '자산이 있으면 탈퇴 못 함'); await T.tap('자산 정리하러 가기'); await T.at('invest'); await T.back(); await T.at('leave'); await T.has('자산을 모두 정리했어요', '이제 탈퇴할 수 있어요.', '0원'); await T.shot('leave-ok'); await T.tap('[data-open="dlg-leave"]'); await T.at('leave + dlg-leave'); await T.tap('탈퇴하기'); await T.at('leave-done'); await T.stack('home', 'leave-done'); await T.tap('확인'); await T.at('home'); await T.stack('home');
+  },
+  async 관심_하트(T) {
+    const CORE = 'CoRE 미국S&P500 배당귀족커버드콜(합성)', EQ = 'EQUIS 미국S&P500 배당귀족커버드콜(합성)', KOSPI = 'NOVA 코스피고배당', NASDAQ = 'NOVA 미국나스닥100타겟데일리커버드콜', KOREA = 'EQUIS 코리아고배당', BANK = 'CoRE 금융지주플러스고배당';
+    const heart = (name) => `[data-fav="${name}"]`;
+    const rows = (...want) => T.eq(`[...document.querySelectorAll('.wt-list > li')].map(e=>e.dataset.item)`, want, '관심 화면의 줄');
+    const cards = (...want) => T.eq(`[...document.querySelectorAll('.watch-list [data-fav]')].map(e=>e.dataset.fav)`, want, '홈 관심목록');
+    const same = (name, on) => T.eq(`[...new Set([...document.querySelectorAll('[data-fav]')].filter(e=>e.dataset.fav===${JSON.stringify(name)}).map(e=>e.getAttribute('aria-pressed')))]`, [String(on)], `${name} 하트가 모두 ${on ? '켜짐' : '꺼짐'}`);
+    // 360 에서는 관심 화면 오른쪽 추천 카드가 화면 밖으로 넘쳐 하트가 반만 보인다 → 보이는 쪽을 누른다
+    const press = async (name) => { await T.settle(); const p = await T.c.ev(`(()=>{const e=__find(${JSON.stringify(heart(name))});e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const b=e.getBoundingClientRect();return [Math.min(b.left+b.width/2,innerWidth-6),b.top+b.height/2]})()`); await T.c.press(p[0], p[1]); await T.wait(30); await T.settle(); };
+    // 켜진 하트 = 관심 목록에 있는 상품
+    const match = () => T.eq(`(()=>{const f=new Set([...document.querySelectorAll('.wt-list > li')].map(e=>e.dataset.item));return [...document.querySelectorAll('[data-fav]')].filter(e=>(e.getAttribute('aria-pressed')==='true')!==f.has(e.dataset.fav)).length})()`, 0, '목록과 어긋난 하트');
+    await T.open(); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(CORE, KOSPI, NASDAQ); await match(); await same(CORE, true); await same(EQ, false); // 처음 값
+    // 상품 목록에서 켜면 맨 위에 생기고, 같은 상품의 하트가 모두 켜진다
+    await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.tap(heart(EQ)); await T.at('list'); await same(EQ, true); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, CORE, KOSPI); await match();
+    await T.back(); await T.at('home'); await T.has('30,500원'); await T.shot('fav-home'); await T.tap('관심목록'); await T.at('watch'); await T.has('30,500원', '미국S&P500 배당귀족커버드콜'); await T.shot('fav-watch');
+    // 관심 화면의 추천 카드에서 끄면 줄이 빠지고, 다시 켜면 돌아온다
+    await press(EQ); await same(EQ, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await press(EQ); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.has('5,430원'); await press(EQ); await match();
+    // 상세의 하트 = 관심 목록 첫 줄
+    await T.tap('.wt-row a'); await T.at('detail'); await T.tap(heart(CORE)); await same(CORE, false); await rows(KOSPI, NASDAQ, KOREA, BANK); await cards(KOSPI, NASDAQ, KOREA); await T.tap(heart(CORE)); await same(CORE, true); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK);
+    // 테마 시트의 카드도 같은 하트다
+    await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"]'); await T.at('invest + dlg-theme'); await T.wait(400); const front = await T.c.ev(`document.querySelector('[data-theme-pane]:not([hidden]) .product.is-on [data-fav]').dataset.fav`); await T.tap(`.product.is-on ${heart(front)}`); await T.at('invest + dlg-theme'); await same(front, true); await rows(front, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.tap(`.product.is-on ${heart(front)}`); await same(front, false); await T.back(); await T.at('home');
+    // 홈에서 하나씩 끄면 다음 상품이 올라오고, 다 빼면 안내가 나온다
+    for (const left of [[KOSPI, NASDAQ, KOREA], [NASDAQ, KOREA, BANK], [KOREA, BANK], [BANK], []]) { await T.tap('.watch-list [data-fav]'); await cards(...left); await T.at('home'); }
+    await T.has('하트를 누른 상품이 여기에 모여요.'); await match(); await T.shot('fav-none-home'); await T.tap('관심목록'); await T.has('하트를 누른 상품이 여기에 모여요.'); await T.shot('fav-none-watch'); await T.tap(heart('CoRE 200 레버리지')); await rows('CoRE 200 레버리지'); await T.not('하트를 누른 상품이 여기에 모여요.');
+    await T.open('watch'); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); // 새로고침하면 처음 값
   },
   async 뉴스_보유종목(T) {
     const shown = `[...document.querySelectorAll('#news-list > .nw-group:not([hidden])')].map((g) => g.dataset.kind).join('|')`, on = `[...document.querySelectorAll('.nw-hold[aria-pressed="true"]')].map((b) => b.textContent.trim()).join('|')`;
@@ -124,6 +168,20 @@ export const SCENES = {
   },
   async 시트_끌기(T) {
     await T.open('survey-sheet'); await T.tap('[data-act="redo-ask"]'); await T.at('survey-sheet + dlg-redo'); await T.wait(400); const g = await T.c.ev(`(()=>{const b=document.querySelector('#dlg-redo .grip').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`); await T.drag(g[0], g[1], g[0], g[1] + 30, 10); await T.wait(250); await T.at('survey-sheet + dlg-redo'); await T.drag(g[0], g[1], g[0], g[1] + 160); await T.wait(300); await T.at('survey-sheet'); await T.tap('[data-act="redo-ask"]'); await T.drag(180, 60, 180, 61, 1); await T.wait(300); await T.at('survey-sheet'); await T.tap('[data-act="redo-ask"]'); for (const type of ['keyDown', 'keyUp']) await T.c.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await T.wait(300); await T.at('survey-sheet');
+  },
+  async 누르는_자리(T) {
+    // 글자 가운데에서 위·아래로 벗어난 곳을 눌러도 눌린다 (보이는 크기는 그대로)
+    const near = async (what, dx, dy, nth = 0) => {
+      await T.settle();
+      const p = await T.c.ev(`(()=>{const e=__find(${JSON.stringify(what)},${nth});e.scrollIntoView({block:'center',behavior:'instant'});const b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`);
+      await T.c.press(p[0] + dx, p[1] + dy); await T.wait(30); await T.settle();
+    };
+    await T.open(); await near('관심목록', 0, 18); await T.at('watch'); await T.open(); await near('지금 투자가능한 포인트', 0, -18); await T.at('points'); await T.open(); await near('내 정보', 0, 21); await T.at('me');
+    await T.open('notice'); await near('알림 설정', 0, 19); await T.at('alarm');
+    await T.open('ai'); await near('캘린더 더보기', 0, 18); await T.at('calendar'); await T.open('ai'); await near('내부자 거래 인사이트', 0, 18); await T.at('insider'); await T.open('ai'); await near('오늘의 리밸런싱', 0, 18); await T.at('rebalance');
+    await T.open('detail'); await near('.dt-period button', 0, 19, 1); await T.eq(`[...document.querySelectorAll('[data-screen="detail"] .dt-period button')].findIndex(b=>b.getAttribute('aria-pressed')==='true')`, 1, '두 번째 기간'); await near('상세정보', 0, 18); await T.has('운용사');
+    await T.open('order-buy'); await near('시장가', 0, -18); await T.eq(`document.querySelector('[data-pay="b"] [aria-pressed="true"]').textContent`, '시장가'); await near('선택한 가격', 0, 17); await T.eq(`document.querySelector('[data-pay="b"] [aria-pressed="true"]').textContent`, '선택한 가격');
+    await T.open('survey-3'); await near('나중에 하기', 0, 19); await T.at('propensity');
   },
   async 뒤로_새로고침(T) {
     await T.open('home'); await T.tap('.ov-bell, .ovm-menu, .ov-menu'); await T.settle(); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('menu')`); await T.settle(); await T.c.ev(`document.querySelector('[data-screen="menu"]').scrollTop=400`); await T.tap('고객센터'); await T.at('help'); await T.back(); await T.at('menu'); await T.eq(`document.querySelector('[data-screen="menu"]').scrollTop>300`, true, '돌아오면 보던 자리'); await T.tap('고객센터'); await T.c.send('Page.reload'); await T.wait(900); await T.c.ev(`window.__find||1`); await T.stack('home', 'menu', 'help'); await T.back(); await T.at('menu'); await T.back(); await T.at('home'); await T.c.ev('history.forward()'); await T.wait(500); await T.at('menu');

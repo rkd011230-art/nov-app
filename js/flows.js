@@ -1,9 +1,10 @@
-// Nov · 새 화면의 버튼이 하는 일: 설문 · 주문 · 포인트 투자 · 송금 · 인증 · 계좌 연결 · 문의 · 내 정보 · 파일
+// Nov · 값이 이어지는 버튼이 하는 일: 관심 상품 · 설문 · 주문 · 포인트 투자 · 송금 · 인증 · 계좌 연결 · 문의 · 내 정보 · 파일
 // 서버가 없는 시연용이라 값은 모두 이 파일 안에만 있다 → 새로고침하면 처음 값으로 돌아간다
 //
 //   data-act="이름" data-v="값"   누르면 ACT[이름](값, 누른 것)
 //   data-bind="키"               bind('키', 글) 이 같은 키를 쓰는 곳을 모두 바꾼다
 //   data-need="키"               need('키', 될 때) 가 버튼을 켜고 끈다
+//   data-fav="상표 이름"          하트. 이름이 같으면 어느 화면에 있든 같은 상품이다
 //   ENTER[화면 이름](dir, from)    그 화면이 보이기 직전에 할 일
 // 고르기·숫자판 같은 부품은 js/common.js 가 알려 주고(pick · step · key), 화면 이동은 js/app.js(window.Nov)가 맡는다
 (function () {
@@ -61,6 +62,108 @@
   });
   function enter(name, dir, from) { if (ENTER[name]) ENTER[name](dir, from); }
   document.addEventListener('screen:show', function (e) { enter(e.detail.name, e.detail.dir, e.detail.from); });
+
+  /* ── 관심 상품: 모든 하트 · 관심 화면의 목록 · 홈의 관심목록이 FAVS 하나를 보고 그려진다 ── */
+  // 처음 값은 관심 화면(index.html 의 data-item 줄)에서 읽는다. 하트로 새로 넣는 상품은 누른 카드에 적힌 값을 옮긴다
+  var FAVS = [];     // 상품 이름(data-fav 와 같은 말). 앞이 맨 위
+  var FAV_ROW = {};  // 관심 화면에 놓는 줄
+  var FAV_CARD = {}; // 홈에 놓는 카드. 위 셋만 보인다
+  var favList = one('.wt-list'), favHome = one('.watch-list');
+  var favRow0 = favList.firstElementChild.cloneNode(true), favCard0 = favHome.firstElementChild.cloneNode(true);
+  // 상표 그림: 줄에 놓는 동그라미(보통 · 이름에 S&P500 이 있을 때), 홈 카드에 놓는 글자와 그 크기
+  var BRAND = {
+    CoRE: { dot: 'news/logo-c.svg', sp: 'watch/logo-1.svg', word: 'icons/logo-core.svg', w: 49, h: 14.2197 },
+    NOVA: { dot: 'news/logo-n.svg', sp: 'watch/logo-3.svg', word: 'icons/logo-nova.svg', w: 54.0002, h: 13.0273 },
+    EQUIS: { dot: 'news/logo-e.svg', sp: 'watch/logo-4.svg', word: 'icons/logo-equis.svg', w: 56.5641, h: 14.2179 },
+    METU: { dot: 'news/metu.png', word: 'news/metu.png', w: 16, h: 16 }
+  };
+
+  function copyChips(from, to) {
+    to.textContent = '';
+    all('.chip-row > *', from).forEach(function (c) {
+      c = c.cloneNode(true);
+      c.classList.remove('chip--17');
+      to.appendChild(c);
+    });
+  }
+  // 상품 카드(box)에 적힌 값으로 관심 화면의 줄을 만든다. '(합성)' 은 처음부터 있던 줄처럼 뺀다
+  function favRow(key, box) {
+    var li = favRow0.cloneNode(true);
+    var name = key.replace('(합성)', '');
+    var brand = BRAND[key.split(' ')[0]];
+    var worded = brand.sp && name.indexOf('S&P500') >= 0; // 그림 안에 상표 이름이 적혀 있다 → 글에서는 뺀다
+    var logo = one('img', li), change = one('.product-change, .pick-info > .t-12m', box), to = one('.wt-chg', li);
+    li.setAttribute('data-item', key);
+    logo.src = 'assets/' + (worded ? brand.sp : brand.dot);
+    logo.classList.toggle('wt-metu', brand === BRAND.METU);
+    one('.wt-name', li).textContent = worded ? name.slice(name.indexOf(' ') + 1) : name;
+    copyChips(box, one('.chip-row', li));
+    to.textContent = change.textContent;
+    look(to, change.classList.contains('is-down'), 'is-down', 'is-up');
+    one('.wt-price', li).textContent = one('.product-price, .pick-price', box).textContent;
+    return li;
+  }
+  // 관심 화면의 줄로 홈 카드를 만든다
+  function favCard(key, row) {
+    var li = favCard0.cloneNode(true);
+    var word = key.split(' ')[0], brand = BRAND[word];
+    var logo = one('.logo-box img', li), change = one('.wt-chg', row), to = one('.watch-price .t-13m', li);
+    var down = change.classList.contains('is-down');
+    logo.parentNode.className = 'logo-box logo-box--' + word.toLowerCase();
+    logo.src = 'assets/' + brand.word;
+    logo.setAttribute('width', brand.w);
+    logo.setAttribute('height', brand.h);
+    logo.alt = word;
+    one('.watch-top p', li).textContent = one('.wt-name', row).textContent.replace(word + ' ', '');
+    copyChips(row, one('.chip-row', li));
+    to.textContent = (down ? '-' : '+') + change.textContent.match(/[\d.]+%/)[0];
+    look(to, down, 'is-down', 'is-up');
+    one('.watch-price .t-20s', li).textContent = one('.wt-price', row).textContent;
+    one('[data-fav]', li).setAttribute('data-fav', key);
+    return li;
+  }
+  function addFav(key, row) {
+    FAV_ROW[key] = row;
+    FAV_CARD[key] = favCard(key, row);
+  }
+  function drawFavs() {
+    favList.textContent = '';
+    favHome.textContent = '';
+    FAVS.forEach(function (key, k) {
+      favList.appendChild(FAV_ROW[key]);
+      if (k < 3) favHome.appendChild(FAV_CARD[key]);
+    });
+    favList.hidden = favHome.hidden = !FAVS.length;
+    all('[data-fav-none]').forEach(function (p) { p.hidden = FAVS.length > 0; });
+    [document].concat(all('template').map(function (t) { return t.content; })).forEach(function (root) {
+      all('[data-fav]', root).forEach(function (b) {
+        var on = FAVS.indexOf(b.getAttribute('data-fav')) >= 0;
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('aria-label', on ? '관심 해제' : '관심 등록');
+      });
+    });
+  }
+  all('[data-item]', favList).forEach(function (row) {
+    FAVS.push(row.getAttribute('data-item'));
+    addFav(row.getAttribute('data-item'), row);
+  });
+  drawFavs();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fav]');
+    if (!b) return;
+    var key = b.getAttribute('data-fav');
+    var box = b.closest('.product, .pick-card');
+    var at = FAVS.indexOf(key);
+    var place = all('[data-fav]', favHome).indexOf(b);
+    if (at >= 0) FAVS.splice(at, 1);
+    else {
+      if (box) addFav(key, favRow(key, box));
+      FAVS.unshift(key);
+    }
+    drawFavs();
+    // 홈 카드의 하트를 끄면 그 카드가 사라진다 → 그 자리에 온 하트로 포커스를 옮긴다
+    if (place >= 0) (all('[data-fav]', favHome)[place] || one('.section-title a')).focus({ preventScroll: true });
+  });
 
   /* ── 노브 인증서: 없으면 주문·송금·투자·연결을 할 수 없다 ── */
   var CERT = { has: true, from: '2026. 3. 2', to: '2029. 3. 1' };
@@ -911,7 +1014,7 @@
     var list = one('.chips', box);
     all('li', list).forEach(function (li) { if (one('a', li).getAttribute('data-term') === term) li.remove(); });
     var li = document.createElement('li');
-    li.innerHTML = '<span class="pill pill--x"><a href="#/list"></a><button class="tap" type="button" data-act="unterm"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button></span>';
+    li.innerHTML = '<span class="pill pill--x"><a class="tap" href="#/list"></a><button class="tap" type="button" data-act="unterm"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button></span>';
     var a = one('a', li);
     a.textContent = term;
     a.setAttribute('data-term', term);
@@ -1218,7 +1321,9 @@
     } else {
       bind('fx-name', '성명 · 방금 확인');
     }
-    window.Nov.unwind('fix-info');
+    // 들어온 곳으로 돌아간다: 내 정보에서 바로 왔으면 내 정보, 아니면 틀린 정보 고치기
+    var past = window.Nov.stack();
+    window.Nov.unwind(past[past.length - 2] === 'me' ? 'me' : 'fix-info');
   };
 
   /* ── 파일: 내 정보 내려받기 · 약관과 상품 문서 ── */
