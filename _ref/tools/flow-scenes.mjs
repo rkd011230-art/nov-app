@@ -169,6 +169,16 @@ export const SCENES = {
   async 시트_끌기(T) {
     await T.open('survey-sheet'); await T.tap('[data-act="redo-ask"]'); await T.at('survey-sheet + dlg-redo'); await T.wait(400); const g = await T.c.ev(`(()=>{const b=document.querySelector('#dlg-redo .grip').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`); await T.drag(g[0], g[1], g[0], g[1] + 30, 10); await T.wait(250); await T.at('survey-sheet + dlg-redo'); await T.drag(g[0], g[1], g[0], g[1] + 160); await T.wait(300); await T.at('survey-sheet'); await T.tap('[data-act="redo-ask"]'); await T.drag(180, 60, 180, 61, 1); await T.wait(300); await T.at('survey-sheet'); await T.tap('[data-act="redo-ask"]'); for (const type of ['keyDown', 'keyUp']) await T.c.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await T.wait(300); await T.at('survey-sheet');
   },
+  async 내용(T) {
+    // AI 날짜 줄: 4월 25일부터 하루씩, 요일은 진짜 달력과 같다
+    await T.open('ai'); await T.eq(`[...document.querySelectorAll('.ai-days-track span')].map((e,i)=>{const d=new Date(2026,3,25+i);return e.textContent==='일월화수목금토'[d.getDay()]+d.getDate()}).filter(Boolean).length`, 10, '날짜와 요일'); await T.has('풀어낸 서비스예요.');
+    await T.open('briefing'); await T.has('좋은 소식 가득이었어요.', '가장 큰 변화는 뱃길이에요.', '소식에 따라 가격이 다시 출렁일 수 있어요.'); await T.not('영끌', 'LTV');
+    // 오늘은 2026년 4월 20일 → '구매했어요' 는 모두 지난 날이다
+    await T.open('insider'); await T.eq(`[...document.querySelectorAll('.ins-timeline .ins-date')].map(e=>{const d=e.textContent.match(/\\d+/g);return (new Date(d[0],d[1]-1,d[2])>new Date(2026,3,20))===/예정/.test(e.textContent)})`, [true, true, true], '예정만 앞날');
+    // 관심 화면의 인기 4위는 홈의 인기 4위와 같은 상품이다
+    const four = '[data-fav="NOVA 200인버스2X"]', on = `[...new Set([...document.querySelectorAll('${four}')].map(e=>e.getAttribute('aria-pressed')))]`;
+    await T.open('watch'); await T.tap('.wt-picks [data-fav="CoRE 미국S&P500"]'); await T.eq(`document.querySelectorAll('.wt-picks ${four}').length`, 1, '관심의 인기 4위'); await T.c.ev(`document.querySelector('.wt-picks ${four}').click()`); await T.eq(on, ['true'], '홈의 하트도 켜짐'); await T.eq(`document.querySelector('.wt-row').innerText.replace(/\\s+/g,' ').includes('NOVA 200인버스2X')`, true, '맨 위 줄'); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.tap('.picks [data-fav="NOVA 200인버스2X"]'); await T.eq(on, ['false'], '홈에서 끄면 관심도 꺼짐');
+  },
   async 누르는_자리(T) {
     // 글자 가운데에서 위·아래로 벗어난 곳을 눌러도 눌린다 (보이는 크기는 그대로)
     const near = async (what, dx, dy, nth = 0) => {
