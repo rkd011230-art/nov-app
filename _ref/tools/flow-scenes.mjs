@@ -282,7 +282,7 @@ export const SCENES = {
     const loaded = async (sel) => { await T.c.ev(`document.querySelector('${sel}').scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })`); for (let i = 0; i < 40 && !(await T.c.ev(`[...document.querySelectorAll('${sel}')].every((e) => e.complete)`)); i++) await T.wait(50); };
     // METU: 뉴스의 칩과 묶음 제목, 관심에 넣었을 때의 줄과 홈 카드
     await T.open('news'); await loaded('.nw-hold[data-v="METU"] img'); await T.eq(pics('.nw-hold[data-v="METU"] img'), ['news/logo-m.svg true 28 28'], 'METU 칩'); await T.eq(pics('.nw-group[data-kind="METU"] .nw-ghead img'), ['news/logo-m-20.svg true 20 20'], 'METU 묶음 제목'); await T.shot('logo-news');
-    await T.open(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"][data-v="1"]'); await T.at('invest + dlg-theme'); await T.wait(400); for (let i = 0; i < 2; i++) await T.c.ev(`document.querySelector('[data-fav="METU"]').click()`); // 뒤에 있는 카드라 한 번은 앞으로 나오고, 한 번 더 눌러야 하트다
+    await T.open(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"][data-v="1"]'); await T.at('invest + dlg-theme'); await T.wait(400); for (let i = 0; i < 2; i++) await T.c.ev(`document.querySelector('#dlg-theme [data-fav="METU"]').click()`); // 뒤에 있는 카드라 한 번은 앞으로 나오고, 한 번 더 눌러야 하트다
     await T.back(); await T.at('home'); await T.c.ev(`Nov.tab('watch')`); await T.settle(); await loaded('.wt-row[data-item="METU"] img'); await T.eq(pics('.wt-row[data-item="METU"] img'), ['news/logo-m.svg true 40 40'], 'METU 관심 줄'); await T.shot('logo-watch');
     await T.c.ev(`Nov.tab('home')`); await T.settle(); await loaded('.watch-list .logo-box--metu img'); await T.eq(pics('.watch-list .logo-box--metu img'), ['news/logo-m.svg true 16 16'], 'METU 홈 카드'); await T.shot('logo-home');
     // AI: 은행 칩, 캘린더의 모든 주. 일정마다 그 상품의 로고다
@@ -328,6 +328,7 @@ export const SCENES = {
     // 위쪽 분배율은 표의 최근 12번(예정 포함)을 더한 값
     await T.open('detail'); await T.eq(`(()=>{const m=[...document.querySelectorAll('#pay-rows > li:not(.dt-year)')].slice(0,12).map(e=>Math.round(parseFloat(e.lastElementChild.textContent)*10));return [m.length,(m.reduce((s,x)=>s+x,0)/10).toFixed(1)+'%',document.querySelector('.dt-stats dd').textContent]})()`, [12, '15.4%', '15.4%'], '위쪽 분배율 = 최근 12번의 합');
     await T.open('detail'); await T.has('5월 8일까지 구매하면', '1주당 약 110원을 받아요.'); await T.tap('.dt-pay-more button');
+    await T.open('detail?p=metu'); await loaded('.dt-info-logo'); await T.eq(pics('.dt-info-logo'), ['news/logo-m.svg true 28 28'], 'METU 상세'); await T.shot('logo-detail');
     await T.eq(`(()=>{const r=[...document.querySelectorAll('#pay-rows > li')].filter(e=>e.getClientRects().length).map(e=>[e.classList.contains('dt-year'),Math.round(parseFloat(e.lastElementChild.textContent)*10)]),y=r.findIndex((x,i)=>i&&x[0]);return [r.length,r[0][1],r.slice(1,y).reduce((s,x)=>s+x[1],0)]})()`, [14, 74, 74], '줄 수·2026년·달의 합');
     // 110원 ÷ 7,560원 = 1.5%, 3월 150원 = 2.0%: 분배금 내역 화면과 맞다
     await T.open('dividends'); await T.has('110원', '150원');

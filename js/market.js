@@ -34,7 +34,7 @@
   var spans = {};             // 상품마다 마지막으로 보던 기간
   var LOGO = { 캐터필러: 'detail/logo-caterpillar.png', '로퍼 테크놀로지': 'detail/logo-roper.png', 월마트: 'detail/logo-walmart.png', '맥코믹 앤 컴퍼니': 'detail/logo-mccormick.png', 맥도날드: 'detail/logo-mcdonalds.png', 클로락스: 'detail/logo-clorox.png', '스탠리 블랙 앤 데커': 'detail/logo-stanley.png',
     삼성전자: 'insider/samsung.png', SK하이닉스: 'insider/skhynix-44.svg', 두산에너빌리티: 'insider/doosan-44.svg', KB금융: 'insider/kb-44.svg', 리노공업: 'insider/lino-44.png', 호텔신라: 'insider/shilla-44.png', 카카오: 'insider/kakao-44.png', 알파벳: 'ai/google.png' };
-  var MARK = { NOVA: 'news/logo-n.svg', EQUIS: 'news/logo-e.svg', METU: 'news/metu.png' };
+  var MARK = { NOVA: 'news/logo-n.svg', EQUIS: 'news/logo-e.svg', METU: 'news/logo-m.svg' };
 
   function logo(name) {
     return LOGO[name] ? '<img src="assets/' + LOGO[name] + '" width="28" height="28" alt="">' : '<i class="dt-logo-t" aria-hidden="true">' + esc(name.charAt(0)) + '</i>';

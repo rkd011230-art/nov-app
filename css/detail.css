@@ -85,7 +85,6 @@
 /* Figma 는 361 사각형을 카드(360 에서 328)로 잘라 보여준다 → 왼쪽 기준 361, 더 넓으면 늘림 */
 .dt-info-head > img:first-child { position: absolute; left: 0; top: 0; width: max(100%, 361px); height: 93px; }
 .dt-info-logo { position: absolute; left: 16px; top: 16px; }
-.dt-info-logo[src*="metu"] { border-radius: 50%; } /* 네모난 그림 */
 .dt-info-head h2 { position: absolute; left: 16px; top: 56px; color: #fff; }
 .dt-info > p { margin: 12px 16px 0; color: var(--text-body); }
 
