@@ -29,7 +29,11 @@
       var rows = document.getElementById(more.getAttribute('data-toggle-rows'));
       if (rows) {
         var open = !rows.classList.contains('is-open');
+        var was = more.getBoundingClientRect().top;
         rows.classList.toggle('is-open', open);
+        // 접으면 줄어든 만큼 화면도 올려, 누른 버튼이 손가락 밑에 그대로 있게 한다
+        var pane = more.closest('.screen');
+        if (!open && pane) pane.scrollTop += more.getBoundingClientRect().top - was;
         more.setAttribute('aria-expanded', String(open));
         var label = more.querySelector('span');
         if (label) label.textContent = open ? '접기' : '더보기';

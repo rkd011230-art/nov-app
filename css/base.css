@@ -114,6 +114,11 @@ em { font-style: normal; }
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
+/* 아이폰 설치 앱(index.html 첫 줄의 스크립트가 붙인다): 위의 두 규칙 중 어느 쪽이 걸려도
+   폰 상태바는 늘 화면 밖 위에 있으므로 디자인의 상태바 자리를 접고 숨 쉴 틈 8만 둔다(상태바 47 + 8 ≒ 디자인 54).
+   상태바 색(theme-color)과 화면이 딱 잘려 보이지 않게 띠만 짧게 남긴다 */
+.is-ios-app .screen { --top-shift: calc(8px - var(--sb-h)); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+.is-ios-app .top-veil { height: 12px; margin-bottom: -12px; }
 
 /* 글자 (크기/줄높이 굵기) */
 .t-28m { font-size: 28px; line-height: 33px; font-weight: 500; }

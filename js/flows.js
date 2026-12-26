@@ -1082,6 +1082,87 @@
     }
   });
 
+  /* ── 뉴스: 보유 종목과 주제를 함께 거른다 ── */
+  // 기사의 data-about 에 주제를 적는다(여러 개면 쉼표로). data-only 기사는 그 주제를 골랐을 때만 나온다
+  var NEWS = { kind: 'all', topic: '', pick: '' };
+  var newsGroups = all('.nw-group');
+  newsGroups.forEach(function (g) { g._sub = one('.nw-gsub', g).innerHTML; });
+
+  function about(row, topic) { return row.getAttribute('data-about').split(',').indexOf(topic) >= 0; }
+  function setKind(kind) {
+    NEWS.kind = kind;
+    all('.nw-holds [data-v]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === kind)); });
+    if (kind === 'all') one('.nw-holds').scrollLeft = 0;
+  }
+  function drawNews() {
+    var topic = NEWS.topic, none = one('[data-news-none]'), left = 0;
+    // 주제마다 앞세울 묶음(data-first)이 있으면 맨 위로
+    newsGroups.slice().sort(function (a, b) { return (b.getAttribute('data-first') === topic) - (a.getAttribute('data-first') === topic); })
+      .forEach(function (g) { none.parentNode.insertBefore(g, none); });
+    newsGroups.forEach(function (g) {
+      var n = 0;
+      all('[data-about]', g).forEach(function (row) {
+        row.hidden = topic ? !about(row, topic) : row.hasAttribute('data-only');
+        if (!row.hidden) n += 1;
+      });
+      g.hidden = !n || (NEWS.kind !== 'all' && g.getAttribute('data-kind') !== NEWS.kind);
+      if (!g.hidden) left += n;
+      if (topic) one('.nw-gsub', g).textContent = topic + ' 소식 ' + n + '개'; else one('.nw-gsub', g).innerHTML = g._sub;
+    });
+    all('.nw-topics [data-v]').forEach(function (b) {
+      var on = b.getAttribute('data-v') === topic;
+      b.setAttribute('aria-pressed', String(on));
+      if (b.hasAttribute('data-more')) b.hidden = !on; // 줄에 없던 주제는 골랐을 때만 칩이 생긴다
+    });
+    none.hidden = left > 0;
+    bind('nw-none', left ? '' : NEWS.kind + '에는 ' + topic + ' 소식이 아직 없어요.');
+    bind('nw-wide', topic + ' 소식 모두 보기');
+  }
+  ACT.topic = function (v) { NEWS.topic = NEWS.topic === v ? '' : v; drawNews(); };
+  ACT['topic-wide'] = function () { setKind('all'); drawNews(); };
+
+  function drawTopics() {
+    var pick = NEWS.pick, chip = one('#dlg-topic .pill[data-v="' + pick + '"]');
+    all('#dlg-topic .pill').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === pick)); });
+    need('topic', !!pick);
+    bind('tp-go', chip ? (chip.getAttribute('data-short') || pick) + ' 소식 ' + all('#news-list [data-about]').filter(function (row) { return about(row, pick); }).length + '개 보기' : '주제를 골라 주세요');
+  }
+  // 창에서 고르면 종목은 '전체'로 되돌린다 → 버튼에 적힌 개수와 보이는 개수가 같다
+  function applyTopic(topic) {
+    setKind('all');
+    NEWS.topic = topic;
+    drawNews();
+    window.Nov.close(document.getElementById('dlg-topic'));
+  }
+  ACT['topic-pick'] = function (v) { NEWS.pick = NEWS.pick === v ? '' : v; drawTopics(); };
+  ACT['topic-go'] = function () { applyTopic(NEWS.pick); };
+  ACT['topic-all'] = function () { applyTopic(''); };
+  document.addEventListener('dialog:open', function (e) {
+    if (e.detail.id === 'dlg-topic') { NEWS.pick = NEWS.topic; drawTopics(); }
+  });
+
+  /* ── AI 탭의 증시 캘린더: 앞뒤 주로 넘긴다 ── */
+  // 2026년 4월 19일(일)부터 다섯 주. 처음 보이는 주는 4월 26일 주다. 일정은 같은 화면의 .ai-events[data-weeks]
+  var WEEKS = 5;
+  var week = 1;
+  var days = all('[data-week] .ai-days-track > span');
+  function dayAt(k) { // k: 일요일 0 ~ 토요일 6. 가장자리에 비치는 앞날(-1)과 뒷날(7·8)도 있다
+    var d = new Date(2026, 3, 19 + week * 7 + k);
+    return '<small>' + '일월화수목금토'.charAt(d.getDay()) + '</small>' + d.getDate();
+  }
+  ACT.week = function (by) {
+    week = clamp(week + Number(by), 0, WEEKS - 1);
+    days.forEach(function (el, i) { el.innerHTML = dayAt(i - 1); });
+    all('.ai-events').forEach(function (ul) { ul.hidden = ul.getAttribute('data-weeks').split(' ').indexOf(String(week)) < 0; });
+    one('[data-act="week"][data-v="-1"]').disabled = week === 0;
+    one('[data-act="week"][data-v="1"]').disabled = week === WEEKS - 1;
+    one('[data-week]').scrollLeft = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    [one('.ai-days-track'), one('.ai-events:not([hidden])')].forEach(function (el) {
+      if (el.animate) el.animate([{ opacity: 0, transform: 'translateX(' + Number(by) * 24 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    });
+  };
+
   /* ── 증시 캘린더: 일정이 잡힌 4·5월만 ── */
   var MONTHS = {
     4: { blank: 3, days: 30, marks: { 23: 'report', 30: 'report' } },
@@ -1326,6 +1407,24 @@
     window.Nov.unwind(past[past.length - 2] === 'me' ? 'me' : 'fix-info');
   };
 
+  /* ── 전화 상담: 상담원이 걸어 준다 ── */
+  var callWho = '고객센터';
+  function callWhen() { return read(one('[data-call] [aria-checked="true"]')); }
+  function drawCall() { var w = callWhen(); bind('ca-pick', w === '지금 바로' ? w + ' · 10분 안' : w); }
+  ENTER.call = function (dir, from) {
+    if (dir !== 'push') return; // 번호를 바꾸고 돌아오면 고른 때를 그대로 둔다
+    callWho = from === 'privacy-officer' ? '개인정보 담당자' : '고객센터';
+    all('[data-call] [role="radio"]').forEach(function (r, k) { r.setAttribute('aria-checked', String(!k)); });
+    drawCall();
+  };
+  ACT.call = function () {
+    var w = callWhen();
+    bind('ca-when', w);
+    bind('ca-who', callWho);
+    bind('ca-desc', (w === '지금 바로' ? '10분 안에' : w + '에') + ' 상담원이 전화드려요.');
+    window.Nov.finish('call-done', 'call');
+  };
+
   /* ── 파일: 내 정보 내려받기 · 약관과 상품 문서 ── */
   var FILE = { list: [], excel: false };
   var SHORT = ['가입 정보', '설문', '투자와 주문', '포인트와 잔돈', '연결한 곳 정보'];
@@ -1487,6 +1586,8 @@
     else if (has('[data-send-to]')) { sendTo = el.getAttribute('data-v'); drawMoney('s'); }
     else if (has('[data-picks]')) drawPicks(has('[data-picks]').getAttribute('data-picks'));
     else if (has('.flt-pane')) pickFilter(el);
+    else if (has('.nw-holds')) { setKind(el.getAttribute('data-v')); drawNews(); }
+    else if (has('[data-call]')) drawCall();
     else if (has('[data-check]')) drawLeave();
     else if (has('[data-agree]')) write(one('[data-agree-t]', t.closest('.row')), on ? '2026. 4. 20 동의' : '동의하지 않음');
     else if (has('[data-alarm]')) {
