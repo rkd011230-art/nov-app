@@ -45,9 +45,9 @@
 }
 .ai-sheet > * { position: absolute; }
 .ai-h2 { left: 16px; color: var(--text-title); white-space: nowrap; }
-.ai-h2--link { display: flex; align-items: center; gap: 4px; --tap: -10px; }
-.ai-h2--link[href="#/insider"] { --tap: -9px -10px; } /* 아래 삼성전자 카드에 닿지 않게 */
-.ai-h2--link img { rotate: 180deg; }
+.ai-h2--link { display: flex; align-items: center; gap: 9px; --tap: -10px; }
+.ai-h2--link[href="#/insider"] { gap: 7px; --tap: -9px -10px; } /* 아래 삼성전자 카드에 닿지 않게 */
+.ai-h2--link img { rotate: 180deg; translate: 0 -2px; }
 
 /* 날짜 줄 (가로 스크롤, 날짜 칸은 위치 고정) */
 .ai-days { left: 0; right: 0; top: 63px; height: 54px; overflow-x: auto; scrollbar-width: none; }
@@ -87,8 +87,7 @@
 .ai-more { left: calc(133px + var(--k1) / 3); top: 313px; display: flex; align-items: center; gap: 4px; color: #000; --tap: -12px -10px; }
 .ai-more img { rotate: 180deg; }
 
-.ai-find { left: 16px; top: 394px; display: flex; align-items: center; gap: 2px; color: var(--brand); }
-.ai-find img { margin-top: 1px; }
+.ai-find { left: 16px; top: 394px; display: flex; align-items: center; gap: 5px; color: var(--brand); }
 
 /* 내부자 거래 카드 + 안내 말풍선 */
 .ai-insider { left: 16px; right: 16px; top: 451px; height: 48px; border-radius: 8px; background: #fff; color: #000; }
