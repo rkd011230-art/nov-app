@@ -139,7 +139,7 @@
               <div class="watch-info">
                 <div class="watch-top">
                   <span class="logo-box logo-box--core"><img src="assets/icons/logo-core.svg" width="49" height="14.2197" alt="CoRE"></span>
-                  <p class="t-14m">미국S&amp;P500 배당귀족커버드콜</p>
+                  <p class="t-14m"><a class="product-link" href="#/detail">미국S&amp;P500 배당귀족커버드콜</a></p>
                 </div>
                 <div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">S&amp;P500</span></div>
               </div>
@@ -155,7 +155,7 @@
               <div class="watch-info">
                 <div class="watch-top">
                   <span class="logo-box logo-box--nova"><img src="assets/icons/logo-nova.svg" width="54.0002" height="13.0273" alt="NOVA"></span>
-                  <p class="t-14m">코스피고배당</p>
+                  <p class="t-14m"><a class="product-link" href="#/detail?p=nova-kospi-div">코스피고배당</a></p>
                 </div>
                 <div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">코스피200</span></div>
               </div>
@@ -171,7 +171,7 @@
               <div class="watch-info">
                 <div class="watch-top">
                   <span class="logo-box logo-box--nova"><img src="assets/icons/logo-nova.svg" width="54.0002" height="13.0273" alt="NOVA"></span>
-                  <p class="t-14m">미국나스닥100타겟데일리커버드콜</p>
+                  <p class="t-14m"><a class="product-link" href="#/detail?p=nova-nasdaq-cc">미국나스닥100타겟데일리커버드콜</a></p>
                 </div>
                 <div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">나스닥</span></div>
               </div>
@@ -196,7 +196,7 @@
                   <div class="pick-main">
                     <div class="pick-info">
                       <div class="pick-name-price">
-                        <h3 class="t-14m">CoRE 200 레버리지</h3>
+                        <h3 class="t-14m"><a class="product-link" href="#/detail?p=core-200-2x">CoRE 200 레버리지</a></h3>
                         <p class="pick-price t-20s">20,100원</p>
                       </div>
                       <p class="t-12m is-up">+230 (2.4%)</p>
@@ -215,7 +215,7 @@
                   <div class="pick-main">
                     <div class="pick-info">
                       <div class="pick-name-price">
-                        <h3 class="t-14m">CoRE 미국S&amp;P500</h3>
+                        <h3 class="t-14m"><a class="product-link" href="#/detail?p=core-sp500">CoRE 미국S&amp;P500</a></h3>
                         <p class="pick-price t-20s">28,005원</p>
                       </div>
                       <p class="t-12m is-up">+15 (0.04%)</p>
@@ -236,7 +236,7 @@
                   <div class="pick-main">
                     <div class="pick-info">
                       <div class="pick-name-price">
-                        <h3 class="t-14m">EQUIS 미국S&amp;P500 배당귀족커버드콜(합성)</h3>
+                        <h3 class="t-14m"><a class="product-link" href="#/detail?p=equis-noble-ccs">EQUIS 미국S&amp;P500 배당귀족커버드콜(합성)</a></h3>
                         <p class="pick-price t-20s">7,560원</p>
                       </div>
                       <p class="t-12m is-up">+82 (1.1%)</p>
@@ -255,7 +255,7 @@
                   <div class="pick-main">
                     <div class="pick-info">
                       <div class="pick-name-price">
-                        <h3 class="t-14m">NOVA 200인버스2X</h3>
+                        <h3 class="t-14m"><a class="product-link" href="#/detail?p=nova-inverse-2x">NOVA 200인버스2X</a></h3>
                         <p class="pick-price t-20s">87원</p>
                       </div>
                       <p class="t-12m is-down">-5 (5.2%)</p>
@@ -283,7 +283,7 @@
       </div>
     </section>
 
-    <!-- 107 상품 목록 · Figma 360 1893:3697 / 393 1979:7678 -->
+    <!-- 107 상품 목록 · Figma 360 1893:3697 / 393 1979:7678 · 모두 311 3171:26309/3171:31209 · 필터 312·313 3171:27650·28080/3171:32590·33020 · 정렬 314~316 3171:28396·29060·29715/3171:33336·34000·34661 · 찾기 317·318 3171:30384·30897/3171:35328·35841 -->
     <section class="screen is-hidden" data-screen="list" aria-label="상품 목록" inert>
     <div class="app list">
 
@@ -292,12 +292,12 @@
           <a class="list-back" href="#/" data-back aria-label="뒤로">
             <img src="assets/icons/back-32.svg" width="32" height="32" alt="">
           </a>
-          <div class="list-search" role="search">
-            <input id="q" type="search" placeholder="‘지금 인기 테마’는 뭘까요?" aria-label="상품 검색" autocomplete="off">
+          <form class="list-search" role="search" data-search>
+            <input id="q" type="search" placeholder="‘지금 인기 테마’는 뭘까요?" aria-label="상품 검색" autocomplete="off" enterkeyhint="search">
             <button class="list-search-clear" type="button" data-clear="q" aria-label="검색어 지우기">
               <img src="assets/icons/close-12.svg" width="12" height="12" alt="">
             </button>
-          </div>
+          </form>
           <a class="list-menu" href="#/menu" aria-label="메뉴">
             <img src="assets/icons/menu-32.svg" width="32" height="32" alt="">
           </a>
@@ -318,11 +318,14 @@
             </div>
           </div>
 
+          <p class="list-found t-14m c-sub" role="status" data-list-found hidden></p>
+          <div class="conds" data-list-conds hidden></div>
+          <div class="list-none t-14m" data-list-none hidden><p class="c-sub"></p><button class="c-brand" type="button" data-act="list-all"></button></div>
           <div class="products">
             <div class="products-col">
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 200 레버리지</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-200-2x">CoRE 200 레버리지</a></h3>
                 <p class="product-price t-20s">20,100원</p>
                 <p class="product-change t-12m is-up">+230 (2.4%)</p>
                 <div class="chip-row"><span class="chip t-11s">코스피</span><span class="chip t-11s">레버리지</span></div>
@@ -333,7 +336,7 @@
               </article>
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 바이오</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-bio">CoRE 바이오</a></h3>
                 <p class="product-price t-20s">15,800원</p>
                 <p class="product-change t-12m is-up">+200 (1.2%)</p>
                 <div class="chip-row"><span class="chip t-11s">코스피</span><span class="chip t-11s">바이오</span></div>
@@ -344,7 +347,7 @@
               </article>
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">NOVA 채권</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-bond">NOVA 채권</a></h3>
                 <p class="product-price t-20s">11,200원</p>
                 <p class="product-change t-12m is-up">+100 (0.9%)</p>
                 <div class="chip-row"><span class="chip t-11s">채권</span><span class="chip t-11s">안전</span></div>
@@ -355,7 +358,7 @@
               </article>
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">NOVA 배당주</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-div">NOVA 배당주</a></h3>
                 <p class="product-price t-20s">23,500원</p>
                 <p class="product-change t-12m is-up">+300 (1.3%)</p>
                 <div class="chip-row"><span class="chip t-11s">주식</span><span class="chip t-11s">안정성</span></div>
@@ -366,7 +369,7 @@
               </article>
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">EQUIS 기술주 레버리지</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=equis-tech-2x">EQUIS 기술주 레버리지</a></h3>
                 <p class="product-price t-20s">45,750원</p>
                 <p class="product-change t-12m is-down">-500 (-1.1%)</p>
                 <div class="chip-row"><span class="chip t-11s">주식</span><span class="chip t-11s">변동성</span></div>
@@ -380,7 +383,7 @@
             <div class="products-col">
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">EQUIS 미국<wbr>S&amp;P500 배당귀족커버드콜</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=equis-noble-cc">EQUIS 미국<wbr>S&amp;P500 배당귀족커버드콜</a></h3>
                 <p class="product-price t-20s">30,500원</p>
                 <p class="product-change t-12m is-up">+450 (1.5%)</p>
                 <div class="chip-row"><span class="chip t-11s">코스피</span><span class="chip t-11s">레버리지</span></div>
@@ -391,7 +394,7 @@
               </article>
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 인버스</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-inverse">CoRE 인버스</a></h3>
                 <p class="product-price t-20s">5,900원</p>
                 <p class="product-change t-12m is-down">-50 (5.8%)</p>
                 <div class="chip-row"><span class="chip t-11s">코스피</span><span class="chip t-11s">인버스</span><img class="product-warn" src="assets/icons/warn-16.svg" width="16" height="16" alt="매우 높은 위험"></div>
@@ -402,7 +405,7 @@
               </article>
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">EQUIS 유럽 전기차 혼합<wbr>채권배당(합성)</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=equis-eu-ev">EQUIS 유럽 전기차 혼합<wbr>채권배당(합성)</a></h3>
                 <p class="product-price t-20s">45,200원</p>
                 <p class="product-change t-12m is-up">+1,200 (2.7%)</p>
                 <div class="chip-row"><span class="chip t-11s">유럽</span><span class="chip t-11s">전기차</span></div>
@@ -413,7 +416,7 @@
               </article>
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">NOVA 금</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-gold">NOVA 금</a></h3>
                 <p class="product-price t-20s">57,800원</p>
                 <p class="product-change t-12m is-up">+700 (1.2%)</p>
                 <div class="chip-row"><span class="chip t-11s">자산</span><span class="chip t-11s">안전</span></div>
@@ -424,7 +427,7 @@
               </article>
 
               <article class="product">
-                <h3 class="product-name t-14m"><a class="product-link" href="#/detail">EQUIS 바이오</a></h3>
+                <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=equis-bio">EQUIS 바이오</a></h3>
                 <p class="product-price t-20s">32,400원</p>
                 <p class="product-change t-12m is-up">+800 (2.5%)</p>
                 <div class="chip-row"><span class="chip t-11s">주식</span><span class="chip t-11s">투기</span></div>
@@ -439,7 +442,7 @@
         </main>
       </div>
     </section>
-    <!-- 123 필터 시트 · Figma 2957:9365/2957:9714 (360/393) -->
+    <!-- 123 필터 시트 · Figma 2957:9365/2957:9714 (360/393) · 목록과 관심이 함께 쓴다 -->
     <dialog class="sheet sheet--flt" id="dlg-filter" style="--px:0px" aria-labelledby="dlg-filter-t">
       <i class="grip" aria-hidden="true"></i>
       <div class="flt-head">
@@ -448,16 +451,16 @@
       </div>
       <div class="flt">
         <div class="flt-cats" role="tablist" aria-orientation="vertical">
-          <button type="button" role="tab" aria-selected="true" id="flt-t1" aria-controls="flt-1"><span>자산</span><i></i></button>
+          <button type="button" role="tab" aria-selected="true" id="flt-t1" aria-controls="flt-1"><span>자산</span><i hidden></i></button>
           <button type="button" role="tab" aria-selected="false" id="flt-t2" aria-controls="flt-2" tabindex="-1"><span>카테고리</span><i hidden></i></button>
           <button type="button" role="tab" aria-selected="false" id="flt-t3" aria-controls="flt-3" tabindex="-1"><span>방향성</span><i hidden></i></button>
-          <button type="button" role="tab" aria-selected="false" id="flt-t4" aria-controls="flt-4" tabindex="-1"><span>운용방식</span><i></i></button>
-          <button type="button" role="tab" aria-selected="false" id="flt-t5" aria-controls="flt-5" tabindex="-1"><span>브랜드</span><i></i></button>
+          <button type="button" role="tab" aria-selected="false" id="flt-t4" aria-controls="flt-4" tabindex="-1"><span>운용방식</span><i hidden></i></button>
+          <button type="button" role="tab" aria-selected="false" id="flt-t5" aria-controls="flt-5" tabindex="-1"><span>브랜드</span><i hidden></i></button>
           <button type="button" role="tab" aria-selected="false" id="flt-t6" aria-controls="flt-6" tabindex="-1"><span>옵션</span><i hidden></i></button>
         </div>
         <div class="flt-pane">
           <ul id="flt-1" role="tabpanel" aria-labelledby="flt-t1">
-            <li><button class="flt-opt" type="button" role="checkbox" aria-checked="true"><span>주식</span></button></li>
+            <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>주식</span></button></li>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>채권</span></button></li>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>원자재</span></button></li>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>부동산·리츠</span></button></li>
@@ -479,11 +482,11 @@
           <ul id="flt-4" role="tabpanel" aria-labelledby="flt-t4" hidden>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>패시브</span></button></li>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>액티브</span></button></li>
-            <li><button class="flt-opt" type="button" role="checkbox" aria-checked="true"><span>커버드콜</span></button></li>
+            <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>커버드콜</span></button></li>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>합성</span></button></li>
           </ul>
           <ul id="flt-5" role="tabpanel" aria-labelledby="flt-t5" hidden>
-            <li><button class="flt-opt" type="button" role="checkbox" aria-checked="true"><span>CoRE</span></button></li>
+            <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>CoRE</span></button></li>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>NOVA</span></button></li>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>EQUIS</span></button></li>
             <li><button class="flt-opt" type="button" role="checkbox" aria-checked="false"><span>METU</span></button></li>
@@ -495,20 +498,17 @@
           </ul>
         </div>
       </div>
-      <div class="flt-chips" data-flt-chips>
-        <button class="pill pill--x" type="button" aria-pressed="true" data-chip="주식" aria-label="주식 지우기">주식<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button>
-        <button class="pill pill--x" type="button" aria-pressed="true" data-chip="커버드콜" aria-label="커버드콜 지우기">커버드콜<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button>
-        <button class="pill pill--x" type="button" aria-pressed="true" data-chip="CoRE" aria-label="CoRE 지우기">CoRE<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg></button>
-      </div>
+      <div class="flt-chips" data-flt-chips></div>
       <div class="foot">
         <button class="btn btn--secondary t-14m w-100" type="button" data-reset>초기화</button>
-        <button class="btn btn--primary t-14m f1" type="button" data-close><span><span data-bind="flt-n">24개</span> 상품 보기</span></button>
+        <button class="btn btn--primary t-14m f1" type="button" data-act="flt-go"><span data-bind="flt-n">31개</span>&nbsp;상품 보기</button>
       </div>
     </dialog>
 
 
-    <!-- 105 상품 상세 · Figma 360 1937:6909 / 393 2009:7678 (분배금 펼침 360 1955:6922 · 투자 비중 펼침 254 3148:18680/3148:19075) -->
-    <section class="screen is-hidden" data-screen="detail" aria-label="상품 상세" inert>
+    <!-- 105 상품 상세 · Figma 360 1937:6909 / 393 2009:7678 (분배금 펼침 360 1955:6922 · 투자 비중 펼침 254 3148:18680/3148:19075)
+         여기 적힌 것은 기준 상품이다. 다른 상품 30개(263~292, 360 3164:19165~30383 / 393 3164:30898~42081)와 차트의 다른 기간(293~296·298)은 js/market.js 가 js/products.js 의 값으로 바꿔 그린다. 상세정보 탭 328 3173:31691/3173:34276 -->
+    <section class="screen is-hidden" data-screen="detail" data-fresh aria-label="상품 상세" inert>
       <div class="app detail">
         <div class="top-veil" aria-hidden="true"></div>
 
@@ -535,7 +535,7 @@
           <button class="t-14m tap" type="button" aria-pressed="false">3달</button>
           <button class="t-14m tap" type="button" aria-pressed="false">1년</button>
           <button class="t-14m tap" type="button" aria-pressed="false">5년</button>
-          <button class="dt-filter" type="button" aria-pressed="false" aria-label="기간 설정"><img src="assets/detail/filter.svg" width="32" height="32" alt=""></button>
+          <button class="dt-filter" type="button" data-open="dlg-span" aria-label="볼 기간 정하기"><img src="assets/detail/filter.svg" width="32" height="32" alt=""></button>
         </div>
 
         <div class="dt-cards" aria-label="한눈에 보기">
@@ -613,7 +613,7 @@
 
         <div class="dt-head dt-risk-title"><h2 class="t-18s">분석한 위험수준</h2></div>
         <div class="dt-gauge">
-          <img src="assets/detail/gauge.svg" width="152" height="152" alt="">
+          <img src="assets/detail/gauge.svg" width="200" height="200" alt="">
           <span class="dt-gauge-chip t-11s">낮은 위험</span>
           <p class="dt-gauge-num">2</p>
         </div>
@@ -724,6 +724,36 @@
         <div class="dt-buy"><a class="btn btn--primary t-14m" href="#/order-buy">구매하기</a></div>
       </div>
     </section>
+    <!-- 297 볼 기간 고르기 · Figma 3168:23548/3168:27543 (360/393) · 상세와 지수 세 화면이 함께 쓴다 -->
+    <dialog class="sheet" id="dlg-span" aria-labelledby="dlg-span-t">
+      <i class="grip" aria-hidden="true"></i>
+      <div class="row-x mt-14 ai-c">
+        <h2 class="t-20s c-title" id="dlg-span-t">얼마 동안을 볼까요?</h2>
+        <button type="button" class="tap ml-auto" aria-label="닫기" data-close><img src="assets/icons/close-24.svg" width="24" height="24" alt=""></button>
+      </div>
+      <p class="t-14m c-sub mt-4 one">고른 기간의 가격 흐름만 보여드려요.</p>
+      <h3 class="t-14m c-title mt-24 one" id="dlg-span-a">자주 보는 기간</h3>
+      <div class="row-x topics mt-8" role="group" aria-labelledby="dlg-span-a">
+        <button class="pill" type="button" data-act="span-pick" data-v="1" aria-pressed="false">1달</button>
+        <button class="pill" type="button" data-act="span-pick" data-v="6" aria-pressed="true">6달</button>
+        <button class="pill" type="button" data-act="span-pick" data-v="year" aria-pressed="false">올해</button>
+        <button class="pill" type="button" data-act="span-pick" data-v="36" aria-pressed="false">3년</button>
+        <button class="pill" type="button" data-act="span-pick" data-v="all" aria-pressed="false">상장 이후</button>
+      </div>
+      <h3 class="t-14m c-title mt-28 one">직접 정하기</h3>
+      <div class="card mt-8 pt-12 pr-14 pb-13 pl-14">
+        <div class="row-x ai-c" data-stepper="span">
+          <div class="fit"><p class="t-12m c-sub one">언제부터</p><p class="t-20s c-title mt-4 one" data-bind="sp-from">2025년 10월</p></div>
+          <button class="step ml-auto" type="button" data-step="-1" aria-label="한 달 앞부터"></button>
+          <button class="step step--plus ml-8" type="button" data-step="1" aria-label="한 달 뒤부터"></button>
+        </div>
+        <p class="t-12m c-sub mt-9 one" data-bind="sp-for">오늘까지 6달을 보여드려요.</p>
+      </div>
+      <div class="row-x mt-36 ai-c">
+        <button class="btn btn--secondary t-14m f1" type="button" data-act="span-day">오늘만 보기</button>
+        <button class="btn btn--primary t-14m f1 ml-8" type="button" data-act="span-go" data-bind="sp-go">6달 보기</button>
+      </div>
+    </dialog>
 
     <!-- @screen news · 99 뉴스 · Figma 360 1877:3713 / 393 1979:8031 · 주제를 골랐을 때 248 3144:17199/3144:17759 · 259 3150:18293/3150:18873 · 260 3150:18583/3150:19169 · 없을 때 250 3144:17474/3144:18040 · 고르기 249 3147:17267/3147:17785 -->
     <section class="screen is-hidden" data-screen="news" aria-label="뉴스" inert>
@@ -865,7 +895,7 @@
     </dialog>
     <!-- @end news -->
 
-    <!-- @screen watch · 106 관심 · Figma 360 1883:7261 / 393 2023:7962 -->
+    <!-- @screen watch · 106 관심 · Figma 360 1883:7261 / 393 2023:7962 · 묶음 칩 319~323 3173:29499~30577/3173:32041~33155 · 모두 324 3173:30846/3173:33460 · 필터 325 3173:31168/3173:33753 -->
     <section class="screen is-hidden" data-screen="watch" aria-label="관심" inert>
       <div class="app wt">
         <div class="top-veil" aria-hidden="true"></div>
@@ -887,15 +917,17 @@
             <button class="wt-topic t-14m" type="button" style="--g:10px" aria-pressed="false">옵션</button>
             <button class="wt-topic t-14m" type="button" style="--g:9px" aria-pressed="false">배당성향</button>
           </div>
+          <div class="conds wt-conds" data-watch-conds hidden></div>
         </div>
         <ul class="wt-list">
           <li class="wt-row" data-item="CoRE 미국S&amp;P500 배당귀족커버드콜(합성)"><a class="product-link" href="#/detail"><img src="assets/watch/logo-1.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국S&amp;P500 배당귀족커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">S&amp;P500</span></div><p class="wt-chg t-12m is-up">+250 (2.23%)</p><p class="wt-price">7,560원</p></li>
-          <li class="wt-row" data-item="NOVA 코스피고배당"><a class="product-link" href="#/detail"><img src="assets/watch/logo-2.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코스피고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">코스피200</span></div><p class="wt-chg t-12m is-up">+2,490 (4.2%)</p><p class="wt-price">197,100원</p></li>
-          <li class="wt-row" data-item="NOVA 미국나스닥100타겟데일리커버드콜"><a class="product-link" href="#/detail"><img src="assets/watch/logo-3.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국나스닥100타겟데일리커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">나스닥</span></div><p class="wt-chg t-12m is-down">-50 (1.4%)</p><p class="wt-price">12,820원</p></li>
-          <li class="wt-row" data-item="EQUIS 코리아고배당"><a class="product-link" href="#/detail"><img src="assets/watch/logo-4.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코리아고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">소비재</span><span class="chip t-11s" style="margin-left:-1px">배당 상위 20</span></div><p class="wt-chg t-12m is-up">+230 (1.7%)</p><p class="wt-price">54,340원</p></li>
-          <li class="wt-row" data-item="CoRE 금융지주플러스고배당"><a class="product-link" href="#/detail"><img src="assets/watch/logo-5.svg" width="40" height="40" alt=""><span class="wt-name t-14m">금융지주플러스고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">금융</span></div><p class="wt-chg t-12m is-up">+450 (5.2%)</p><p class="wt-price">90,340원</p></li>
+          <li class="wt-row" data-item="NOVA 코스피고배당"><a class="product-link" href="#/detail?p=nova-kospi-div"><img src="assets/watch/logo-2.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코스피고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">코스피200</span></div><p class="wt-chg t-12m is-up">+2,490 (4.2%)</p><p class="wt-price">197,100원</p></li>
+          <li class="wt-row" data-item="NOVA 미국나스닥100타겟데일리커버드콜"><a class="product-link" href="#/detail?p=nova-nasdaq-cc"><img src="assets/watch/logo-3.svg" width="40" height="40" alt=""><span class="wt-name t-14m">미국나스닥100타겟데일리커버드콜</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">나스닥</span></div><p class="wt-chg t-12m is-down">-50 (1.4%)</p><p class="wt-price">12,820원</p></li>
+          <li class="wt-row" data-item="EQUIS 코리아고배당"><a class="product-link" href="#/detail?p=equis-korea-div"><img src="assets/watch/logo-4.svg" width="40" height="40" alt=""><span class="wt-name t-14m">코리아고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">소비재</span><span class="chip t-11s" style="margin-left:-1px">배당 상위 20</span></div><p class="wt-chg t-12m is-up">+230 (1.7%)</p><p class="wt-price">54,340원</p></li>
+          <li class="wt-row" data-item="CoRE 금융지주플러스고배당"><a class="product-link" href="#/detail?p=core-fin-div"><img src="assets/watch/logo-5.svg" width="40" height="40" alt=""><span class="wt-name t-14m">금융지주플러스고배당</span></a><div class="chip-row"><span class="chip t-11s">배당</span><span class="chip t-11s">금융</span></div><p class="wt-chg t-12m is-up">+450 (5.2%)</p><p class="wt-price">90,340원</p></li>
         </ul>
         <p class="fav-none t-14m c-sub" data-fav-none hidden>하트를 누른 상품이 여기에 모여요.</p>
+        <div class="wt-none t-14m" data-watch-none hidden><p class="c-sub"></p><button class="c-brand" type="button" data-act="watch-none"></button></div>
         <h2 class="wt-section t-18s">용선님이 관심 있어 할 종목</h2>
         <div class="picks wt-picks">
           <div class="picks-col">
@@ -905,7 +937,7 @@
                 <div class="pick-main">
                   <div class="pick-info">
                     <div class="pick-name-price">
-                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail">CoRE 200 레버리지</a></h3>
+                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail?p=core-200-2x">CoRE 200 레버리지</a></h3>
                       <p class="pick-price t-20s">20,100원</p>
                     </div>
                     <p class="t-12m is-up">+230 (2.4%)</p>
@@ -922,7 +954,7 @@
                 <div class="pick-main">
                   <div class="pick-info">
                     <div class="pick-name-price">
-                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail">CoRE 미국S&amp;P500</a></h3>
+                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail?p=core-sp500">CoRE 미국S&amp;P500</a></h3>
                       <p class="pick-price t-20s">28,005원</p>
                     </div>
                     <p class="t-12m is-up">+15 (0.04%)</p>
@@ -941,7 +973,7 @@
                 <div class="pick-main">
                   <div class="pick-info">
                     <div class="pick-name-price">
-                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail">EQUIS 미국S&amp;P500<br>배당귀족커버드콜(합성)</a></h3>
+                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail?p=equis-noble-ccs">EQUIS 미국S&amp;P500<br>배당귀족커버드콜(합성)</a></h3>
                       <p class="pick-price t-20s">7,560원</p>
                     </div>
                     <p class="t-12m is-up">+82 (1.1%)</p>
@@ -958,7 +990,7 @@
                 <div class="pick-main">
                   <div class="pick-info">
                     <div class="pick-name-price">
-                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail">NOVA 200인버스2X</a></h3>
+                      <h3 class="wt-pick-name"><a class="product-link" href="#/detail?p=nova-inverse-2x">NOVA 200인버스2X</a></h3>
                       <p class="pick-price t-20s">87원</p>
                     </div>
                     <p class="t-12m is-down">-5 (5.2%)</p>
@@ -1514,7 +1546,7 @@
         <div class="row-x mt-2 ai-c"><span class="t-16s c-title">11,100원</span><span class="t-13m ml-6 is-up">+120</span><span class="t-13m c-sub ml-auto">상품 2개</span></div>
         <div class="deck mt-22" data-deck>
           <article class="product is-on" data-i="0">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">NOVA 미국S&amp;P500<br>배당귀족</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-noble">NOVA 미국S&amp;P500<br>배당귀족</a></h3>
             <p class="product-price t-20s">3,540원</p>
             <p class="product-change t-12m is-up">+38 (1.1%)</p>
             <div class="chip-row"><span class="chip t-11s">미국</span><span class="chip t-11s">배당</span></div>
@@ -1525,7 +1557,7 @@
             </button>
           </article>
           <article class="product" data-i="1">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">EQUIS 미국S&amp;P500배<br>당귀족커버드콜(합성)</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=equis-noble-ccs">EQUIS 미국S&amp;P500배<br>당귀족커버드콜(합성)</a></h3>
             <p class="product-price t-20s">7,560원</p>
             <p class="product-change t-12m is-up">+82 (1.1%)</p>
             <div class="chip-row"><span class="chip t-11s">월배당</span><span class="chip t-11s">커버드콜</span></div>
@@ -1545,7 +1577,7 @@
         <div class="row-x mt-2 ai-c"><span class="t-16s c-title">7,680원</span><span class="t-13m is-up ml-6">+96</span><span class="t-13m c-sub ml-auto">상품 2개</span></div>
         <div class="deck mt-22" data-deck>
           <article class="product is-on" data-i="0">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 반도체<br>TOP10레버리지</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-chip-2x">CoRE 반도체<br>TOP10레버리지</a></h3>
             <p class="product-price t-20s">5,120원</p>
             <p class="product-change t-12m is-up">+64 (1.3%)</p>
             <div class="chip-row"><span class="chip t-11s">반도체</span><span class="chip t-11s">레버리지</span></div>
@@ -1556,7 +1588,7 @@
             </button>
           </article>
           <article class="product" data-i="1">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">METU</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=metu">METU</a></h3>
             <p class="product-price t-20s">2,560원</p>
             <p class="product-change t-12m is-up">+32 (1.3%)</p>
             <div class="chip-row"><span class="chip t-11s">빅테크</span><span class="chip t-11s">레버리지</span></div>
@@ -1576,7 +1608,7 @@
         <div class="row-x mt-2 ai-c"><span class="t-16s c-title">2,560원</span><span class="t-13m ml-6 is-down">-12</span><span class="t-13m c-sub ml-auto">상품 2개</span></div>
         <div class="deck mt-22" data-deck>
           <article class="product is-on" data-i="0">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 미국소비트렌드<br>액티브</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-consumer">CoRE 미국소비트렌드<br>액티브</a></h3>
             <p class="product-price t-20s">1,000원</p>
             <p class="product-change t-12m is-down">-14 (1.4%)</p>
             <div class="chip-row"><span class="chip t-11s">미국</span><span class="chip t-11s">소비</span></div>
@@ -1587,7 +1619,7 @@
             </button>
           </article>
           <article class="product" data-i="1">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">NOVA 종합채권<br>(A-이상)액티브</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-agg-bond">NOVA 종합채권<br>(A-이상)액티브</a></h3>
             <p class="product-price t-20s">1,560원</p>
             <p class="product-change t-12m is-up">+2 (0.1%)</p>
             <div class="chip-row"><span class="chip t-11s">채권</span><span class="chip t-11s">안전판</span></div>
@@ -1934,13 +1966,13 @@
     </section>
     <!-- @end point-log -->
 
-    <!-- @screen order-buy · 주문하기 · Figma 114 2948:8922/2948:9210 · 115 2948:9047/2948:9335 (360/393) -->
+    <!-- @screen order-buy · 주문하기 · Figma 114 2948:8922/2948:9210 · 115 2948:9047/2948:9335 · 돈이 모자랄 때 326 3173:31441/3173:34026 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="order-buy" aria-label="주문하기" inert>
       <div class="app sub">
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <p class="gnb-mid"><span class="t-13m">CoRE 미국S&amp;P500배당귀족커버드콜(합성)</span><span class="t-14m is-up" data-now><em class="t-14s c-title">7,560원 </em>(+2.23%)</span></p>
+          <p class="gnb-mid"><span class="t-13m" data-bind="g-name">CoRE 미국S&amp;P500배당귀족커버드콜(합성)</span><span class="t-14m is-up" data-now><em class="t-14s c-title">7,560원 </em>(+2.23%)</span></p>
         </header>
         <div class="order mt-12" data-order="b">
           <ul class="book" data-book aria-label="호가">
@@ -2055,24 +2087,24 @@
             </div>
             <div class="card mt-8 pt-12 pr-0 pb-0 pl-0">
               <p class="t-12m c-sub ml-14 one">오늘 가격 흐름</p>
-              <p class="t-13m c-title mt-2 ml-14 one">어제보다 <em class="is-up">250원</em> 올랐어요</p>
+              <p class="t-13m c-title mt-2 ml-14 one" data-flow>어제보다 <em class="is-up">250원</em> 올랐어요</p>
               <img class="flow mt-13" src="assets/img/chart-order.svg" width="208" height="84" alt="">
             </div>
             <div class="card mt-8 pt-11 pr-14 pb-11 pl-14">
               <div class="row-x"><span class="t-13m mt-4">총 주문금액</span><span class="t-18s c-title ml-auto" style="line-height:23.4px" data-bind="b-total">37,800원</span></div>
               <hr class="ln mt-12">
               <div class="row-x mt-9 ai-c"><span class="t-12m c-sub">주문가능현금</span><span class="t-12m ml-auto">123,350원</span></div>
-              <div class="row-x mt-4 ai-c"><span class="t-12m c-sub">구매 후 남는 현금</span><span class="t-12m ml-auto" data-bind="b-left">85,550원</span></div>
+              <div class="row-x mt-4 ai-c"><span class="t-12m c-sub" data-bind="b-left-t">구매 후 남는 현금</span><span class="t-12m ml-auto" data-bind="b-left">85,550원</span></div>
               <div class="row-x mt-4 ai-c"><span class="t-12m c-sub">수수료</span><span class="t-12m ml-auto">0원</span></div>
             </div>
           </div>
         </div>
-        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-open="dlg-order-buy">구매하기</button></div>
+        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-open="dlg-order-buy" data-need="b-ok" data-bind="b-go">구매하기</button></div>
       </div>
     </section>
     <dialog class="dlg" id="dlg-order-buy" aria-labelledby="dlg-order-buy-s dlg-order-buy-t">
       <img class="art mx-auto" src="assets/art/cart.webp" width="56" height="56" alt="" loading="lazy">
-      <p class="t-14m mt-10 ta-c one" id="dlg-order-buy-s">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
+      <p class="t-14m mt-10 ta-c one" id="dlg-order-buy-s" data-bind="g-name2">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
       <h2 class="t-24s c-title mt-12 ta-c one" id="dlg-order-buy-t"><em class="is-up" data-bind="b-qty">5주</em> 구매 주문</h2>
       <div class="row-x mt-21 ai-c"><span class="t-14m c-sub">주문 가격</span><span class="t-16m c-title ml-auto" data-bind="b-pay">7,560원</span></div>
       <div class="row-x mt-8 ai-c"><span class="t-14m c-sub">수수료</span><span class="t-16m c-title ml-auto">0원</span></div>
@@ -2093,7 +2125,7 @@
         <h1 class="t-24s c-title mt-6 one">구매 주문 완료!</h1>
         <p class="t-14m c-sub mt-2 one">체결되면 알림으로 알려드릴게요.</p>
         <div class="card-d mt-25 pt-24 pr-24 pb-24 pl-24">
-          <p class="t-16s c-ondark one">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
+          <p class="t-16s c-ondark one" data-bind="g-name2">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
           <hr class="ln ln--d mt-16">
           <div class="row-x mt-15 ai-c"><span class="t-14m c-dim">주문 가격</span><span class="t-16s c-ondark ml-auto" data-bind="b-pay">7,560원</span></div>
           <div class="row-x mt-10 ai-c"><span class="t-14m c-dim">수량</span><span class="t-16s c-ondark ml-auto" data-bind="b-qty">5주</span></div>
@@ -2111,13 +2143,13 @@
     </section>
     <!-- @end order-buy-done -->
 
-    <!-- @screen order-sell · 판매하기 · Figma 127 2974:10447/2974:10916 · 128 2974:10568/2974:11037 (360/393) -->
+    <!-- @screen order-sell · 판매하기 · Figma 127 2974:10447/2974:10916 · 128 2974:10568/2974:11037 · 가진 게 없을 때 327 3173:31566/3173:34151 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="order-sell" aria-label="판매하기" inert>
       <div class="app sub">
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
-          <p class="gnb-mid"><span class="t-13m">CoRE 미국S&amp;P500배당귀족커버드콜(합성)</span><span class="t-14m is-up" data-now><em class="t-14s c-title">7,560원 </em>(+2.23%)</span></p>
+          <p class="gnb-mid"><span class="t-13m" data-bind="g-name">CoRE 미국S&amp;P500배당귀족커버드콜(합성)</span><span class="t-14m is-up" data-now><em class="t-14s c-title">7,560원 </em>(+2.23%)</span></p>
         </header>
         <div class="order mt-12" data-order="s">
           <ul class="book" data-book aria-label="호가">
@@ -2232,24 +2264,24 @@
             </div>
             <div class="card mt-8 pt-12 pr-0 pb-0 pl-0">
               <p class="t-12m c-sub ml-14 one">오늘 가격 흐름</p>
-              <p class="t-13m c-title mt-2 ml-14 one">어제보다 <em class="is-up">250원</em> 올랐어요</p>
+              <p class="t-13m c-title mt-2 ml-14 one" data-flow>어제보다 <em class="is-up">250원</em> 올랐어요</p>
               <img class="flow mt-13" src="assets/img/chart-order.svg" width="208" height="84" alt="">
             </div>
             <div class="card mt-8 pt-11 pr-14 pb-11 pl-14">
               <div class="row-x"><span class="t-13m mt-4">총 판매금액</span><span class="t-18s c-title ml-auto" style="line-height:23.4px" data-bind="s-total">7,560원</span></div>
               <hr class="ln mt-12">
-              <div class="row-x mt-9 ai-c"><span class="t-12m c-sub">가진 수량</span><span class="t-12m ml-auto">1주</span></div>
+              <div class="row-x mt-9 ai-c"><span class="t-12m c-sub">가진 수량</span><span class="t-12m ml-auto" data-bind="s-have">1주</span></div>
               <div class="row-x mt-4 ai-c"><span class="t-12m c-sub">판매 후 주문가능현금</span><span class="t-12m ml-auto" data-bind="s-left">130,910원</span></div>
               <div class="row-x mt-4 ai-c"><span class="t-12m c-sub">수수료</span><span class="t-12m ml-auto">0원</span></div>
             </div>
           </div>
         </div>
-        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-open="dlg-order-sell">판매하기</button></div>
+        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-open="dlg-order-sell" data-need="s-ok" data-bind="s-go">판매하기</button></div>
       </div>
     </section>
     <dialog class="dlg" id="dlg-order-sell" aria-labelledby="dlg-order-sell-s dlg-order-sell-t">
       <img class="art mx-auto" src="assets/art/coin.webp" width="56" height="56" alt="" loading="lazy">
-      <p class="t-14m mt-10 ta-c one" id="dlg-order-sell-s">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
+      <p class="t-14m mt-10 ta-c one" id="dlg-order-sell-s" data-bind="g-name2">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
       <h2 class="t-24s c-title mt-12 ta-c one" id="dlg-order-sell-t"><em class="is-down" data-bind="s-qty">1주</em> 판매 주문</h2>
       <div class="row-x mt-21 ai-c"><span class="t-14m c-sub">주문 가격</span><span class="t-16m c-title ml-auto" data-bind="s-pay">7,560원</span></div>
       <div class="row-x mt-8 ai-c"><span class="t-14m c-sub">수수료</span><span class="t-16m c-title ml-auto">0원</span></div>
@@ -2270,7 +2302,7 @@
         <h1 class="t-24s c-title mt-6 one">판매 주문 완료!</h1>
         <p class="t-14m c-sub mt-2 one">체결되면 알림으로 알려드릴게요.</p>
         <div class="card-d mt-25 pt-24 pr-24 pb-24 pl-24">
-          <p class="t-16s c-ondark one">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
+          <p class="t-16s c-ondark one" data-bind="g-name2">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
           <hr class="ln ln--d mt-16">
           <div class="row-x mt-15 ai-c"><span class="t-14m c-dim">주문 가격</span><span class="t-16s c-ondark ml-auto" data-bind="s-pay">7,560원</span></div>
           <div class="row-x mt-10 ai-c"><span class="t-14m c-dim">수량</span><span class="t-16s c-ondark ml-auto" data-bind="s-qty">1주</span></div>
@@ -2369,7 +2401,7 @@
           <div class="row-x mt-8 ai-c"><span class="t-14m c-sub">수수료</span><span class="t-14m c-title ml-auto">0원</span></div>
         </div>
         <p class="t-12m c-sub mt-10 one">살 때는 세금을 내지 않아요.</p>
-        <a class="card mt-38 blk pr-16" href="#/detail">
+        <a class="card mt-38 blk pr-16" href="#/detail" data-o-link>
           <span class="row-x ai-c"><span class="t-16m">이 상품 보기</span><img class="go ml-auto" src="assets/icons/go-18.svg" width="18" height="18" alt=""></span>
         </a>
       </div>
@@ -2406,7 +2438,7 @@
           <div class="row-x mt-8 ai-c"><span class="t-14m c-sub">세금</span><span class="t-14m c-title ml-auto">0원</span></div>
         </div>
         <p class="t-12m c-sub mt-10 one">떼는 세금이 1,000원이 안 돼서 그대로 들어왔어요.</p>
-        <a class="card mt-38 blk pr-16" href="#/detail">
+        <a class="card mt-38 blk pr-16" href="#/detail?p=core-chip-2x">
           <span class="row-x ai-c"><span class="t-16m">이 상품 보기</span><img class="go ml-auto" src="assets/icons/go-18.svg" width="18" height="18" alt=""></span>
         </a>
       </div>
@@ -4266,7 +4298,7 @@
     </section>
     <!-- @end survey-done -->
 
-    <!-- @screen index · 코스피 · Figma 118 2954:9081/2954:9253 (360/393) -->
+    <!-- @screen index · 코스피 · Figma 118 2954:9081/2954:9253 · 다른 기간 299~302 3168:21825~22274/3168:25912~26311 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="index" aria-label="코스피" inert>
       <div class="app sub sub--index" style="--pb:48px">
         <div class="top-veil" aria-hidden="true"></div>
@@ -4288,7 +4320,7 @@
           <button class="t-14m tap" type="button" aria-pressed="false"><span>3달</span></button>
           <button class="t-14m tap" type="button" aria-pressed="false"><span>1년</span></button>
           <button class="t-14m tap" type="button" aria-pressed="false"><span>5년</span></button>
-          <button class="dt-filter" type="button" aria-pressed="false" aria-label="기간 설정"><img src="assets/icons/tune-32.svg" width="32" height="32" alt=""></button>
+          <button class="dt-filter" type="button" data-open="dlg-span" aria-label="볼 기간 정하기"><img src="assets/icons/tune-32.svg" width="32" height="32" alt=""></button>
         </div>
         <h2 class="t-18s c-title mt-64 one">코스피가 뭐예요?</h2>
         <div class="card mt-12">
@@ -4353,7 +4385,7 @@
         <h2 class="t-18s c-title mt-48 one">코스피에 한 번에 투자하는 상품</h2>
         <div class="pair mt-12">
           <article class="product">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 200</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-200">CoRE 200</a></h3>
             <p class="product-price t-20s">61,920원</p>
             <p class="product-change t-12m is-up">+1,450 (2.4%)</p>
             <div class="chip-row"><span class="chip t-11s">코스피200</span><span class="chip t-11s">대표지수</span></div>
@@ -4364,7 +4396,7 @@
             </button>
           </article>
           <article class="product">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 레버리지</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-2x">CoRE 레버리지</a></h3>
             <p class="product-price t-20s">24,695원</p>
             <p class="product-change t-12m is-up">+1,130 (4.8%)</p>
             <div class="chip-row"><span class="chip t-11s">코스피200</span><span class="chip t-11s">레버리지</span></div>
@@ -4380,7 +4412,7 @@
     </section>
     <!-- @end index -->
 
-    <!-- @screen index-kosdaq · 코스닥 · Figma 246 3139:17101/3139:17455 (360/393) -->
+    <!-- @screen index-kosdaq · 코스닥 · Figma 246 3139:17101/3139:17455 · 다른 기간 303~306 3168:22413~22830/3168:26444~26843 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="index-kosdaq" aria-label="코스닥" inert>
       <div class="app sub sub--index" style="--pb:48px">
         <div class="top-veil" aria-hidden="true"></div>
@@ -4402,7 +4434,7 @@
           <button class="t-14m tap" type="button" aria-pressed="false"><span>3달</span></button>
           <button class="t-14m tap" type="button" aria-pressed="false"><span>1년</span></button>
           <button class="t-14m tap" type="button" aria-pressed="false"><span>5년</span></button>
-          <button class="dt-filter" type="button" aria-pressed="false" aria-label="기간 설정"><img src="assets/icons/tune-32.svg" width="32" height="32" alt=""></button>
+          <button class="dt-filter" type="button" data-open="dlg-span" aria-label="볼 기간 정하기"><img src="assets/icons/tune-32.svg" width="32" height="32" alt=""></button>
         </div>
         <h2 class="t-18s c-title mt-64 one">코스닥이 뭐예요?</h2>
         <div class="card mt-12">
@@ -4453,7 +4485,7 @@
         <h2 class="t-18s c-title mt-48 one">코스닥에 한 번에 투자하는 상품</h2>
         <div class="pair pair--223 mt-12">
           <article class="product">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 코스닥150</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-kq150">CoRE 코스닥150</a></h3>
             <p class="product-price t-20s">13,820원</p>
             <p class="product-change t-12m is-down">-225 (1.6%)</p>
             <div class="chip-row"><span class="chip t-11s">코스닥150</span><span class="chip t-11s">대표지수</span></div>
@@ -4464,7 +4496,7 @@
             </button>
           </article>
           <article class="product">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 코스닥150<br>레버리지</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-kq150-2x">CoRE 코스닥150<br>레버리지</a></h3>
             <p class="product-price t-20s">9,680원</p>
             <p class="product-change t-12m is-down">-320 (3.2%)</p>
             <div class="chip-row"><span class="chip t-11s">코스닥150</span><span class="chip t-11s">레버리지</span></div>
@@ -4480,7 +4512,7 @@
     </section>
     <!-- @end index-kosdaq -->
 
-    <!-- @screen index-sp500 · S&amp;P500 · Figma 247 3139:17277/3139:17625 (360/393) -->
+    <!-- @screen index-sp500 · S&amp;P500 · Figma 247 3139:17277/3139:17625 · 다른 기간 307~310 3168:22964~23402/3168:26971~27391 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="index-sp500" aria-label="S&amp;P500" inert>
       <div class="app sub sub--index" style="--pb:48px">
         <div class="top-veil" aria-hidden="true"></div>
@@ -4502,7 +4534,7 @@
           <button class="t-14m tap" type="button" aria-pressed="false"><span>3달</span></button>
           <button class="t-14m tap" type="button" aria-pressed="false"><span>1년</span></button>
           <button class="t-14m tap" type="button" aria-pressed="false"><span>5년</span></button>
-          <button class="dt-filter" type="button" aria-pressed="false" aria-label="기간 설정"><img src="assets/icons/tune-32.svg" width="32" height="32" alt=""></button>
+          <button class="dt-filter" type="button" data-open="dlg-span" aria-label="볼 기간 정하기"><img src="assets/icons/tune-32.svg" width="32" height="32" alt=""></button>
         </div>
         <h2 class="t-18s c-title mt-64 one">S&amp;P500이 뭐예요?</h2>
         <div class="card mt-12">
@@ -4553,7 +4585,7 @@
         <h2 class="t-18s c-title mt-48 one">S&amp;P500과 관련된 상품</h2>
         <div class="pair pair--223 mt-12">
           <article class="product">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 미국<br>S&amp;P500</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-sp500">CoRE 미국<br>S&amp;P500</a></h3>
             <p class="product-price t-20s">28,005원</p>
             <p class="product-change t-12m is-up">+15 (0.04%)</p>
             <div class="chip-row"><span class="chip t-11s">S&amp;P500</span><span class="chip t-11s">성장주</span></div>
@@ -4564,7 +4596,7 @@
             </button>
           </article>
           <article class="product">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">NOVA 미국<br>S&amp;P500배당귀족</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-noble">NOVA 미국<br>S&amp;P500배당귀족</a></h3>
             <p class="product-price t-20s">3,540원</p>
             <p class="product-change t-12m is-up">+38 (1.1%)</p>
             <div class="chip-row"><span class="chip t-11s">미국</span><span class="chip t-11s">배당</span></div>
@@ -4702,7 +4734,7 @@
         <h2 class="t-18s c-title mt-48 one">칼럼과 관련된 상품</h2>
         <div class="pair mt-12">
           <article class="product">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">NOVA 리츠<br>부동산인프라</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-reits">NOVA 리츠<br>부동산인프라</a></h3>
             <p class="product-price t-20s">4,870원</p>
             <p class="product-change t-12m is-up">+35 (0.7%)</p>
             <div class="chip-row"><span class="chip t-11s">리츠</span><span class="chip t-11s">배당</span></div>
@@ -4713,7 +4745,7 @@
             </button>
           </article>
           <article class="product">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail">CoRE 은행<br>고배당플러스</a></h3>
+            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-bank">CoRE 은행<br>고배당플러스</a></h3>
             <p class="product-price t-20s">12,010원</p>
             <p class="product-change t-12m is-down">-40 (0.3%)</p>
             <div class="chip-row"><span class="chip t-11s">은행</span><span class="chip t-11s">고배당</span></div>
@@ -8749,6 +8781,8 @@
 
   <script src="js/common.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/products.js"></script>
   <script src="js/flows.js"></script>
+  <script src="js/market.js"></script>
 </body>
 </html>

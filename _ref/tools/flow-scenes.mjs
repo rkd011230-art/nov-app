@@ -130,10 +130,15 @@ export const SCENES = {
     // 켜진 하트 = 관심 목록에 있는 상품
     const match = () => T.eq(`(()=>{const f=new Set([...document.querySelectorAll('.wt-list > li')].map(e=>e.dataset.item));return [...document.querySelectorAll('[data-fav]')].filter(e=>(e.getAttribute('aria-pressed')==='true')!==f.has(e.dataset.fav)).length})()`, 0, '목록과 어긋난 하트');
     await T.open(); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(CORE, KOSPI, NASDAQ); await match(); await same(CORE, true); await same(EQ, false); await same(PLAIN, false); // 처음 값
-    // 상품 목록에서 켜면 맨 위에 생긴다. 목록의 EQUIS 는 이름에 (합성)이 없는 다른 상품이라 (합성) 하트는 그대로다
-    await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.tap(heart(PLAIN)); await T.at('list'); await same(PLAIN, true); await same(EQ, false); await rows(PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(PLAIN, CORE, KOSPI); await match();
-    await T.back(); await T.at('home'); await T.has('30,500원'); await T.shot('fav-home'); await T.tap('관심목록'); await T.at('watch'); await T.has('30,500원', '미국S&P500 배당귀족커버드콜'); await T.shot('fav-watch');
-    // 관심 화면의 추천 카드에서 켜고 끄면 같은 상품의 하트가 모두 따라 움직인다. (합성)은 이름을 살려 적어 목록의 EQUIS 와 구별된다
+    // 상품 목록에서 켜면 맨 위에 생기고, 같은 상품의 하트가 모두 켜진다
+    await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.tap(heart(EQ)); await T.at('list'); await same(EQ, true); await same(PLAIN, false); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, CORE, KOSPI); await match();
+    await T.back(); await T.at('home'); await T.has('7,560원'); await T.shot('fav-home'); await T.tap('관심목록'); await T.at('watch'); await T.has('7,560원', '미국S&P500 배당귀족커버드콜(합성)'); await T.shot('fav-watch');
+    // 관심 화면의 추천 카드에서 끄면 줄이 빠지고, 다시 켜면 돌아온다
+    await T.tap(heart(EQ)); await same(EQ, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await T.tap(heart(EQ)); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.has('7,560원'); await T.tap(heart(EQ)); await match();
+    // 목록의 EQUIS 는 이름에 (합성)이 없는 다른 상품이라 (합성) 하트는 그대로다
+    await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.tap(heart(PLAIN)); await T.at('list'); await same(PLAIN, true); await same(EQ, false); await rows(PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(PLAIN, CORE, KOSPI); await match();
+    await T.back(); await T.at('home'); await T.has('30,500원'); await T.shot('fav-plain-home'); await T.tap('관심목록'); await T.at('watch'); await T.has('30,500원', '미국S&P500 배당귀족커버드콜'); await T.shot('fav-plain-watch');
+    // 둘을 함께 켜 두고 관심 화면의 추천 카드에서 켜고 끄면 같은 상품의 하트가 모두 따라 움직인다. (합성)은 이름을 살려 적어 목록의 EQUIS 와 구별된다
     const named = (...want) => T.eq(`[...document.querySelectorAll('.wt-list > li')].slice(0, ${want.length}).map((e) => e.querySelector('.wt-name').textContent)`, want, '줄에 적힌 이름');
     await T.tap(heart(EQ)); await same(EQ, true); await same(PLAIN, true); await rows(EQ, PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, PLAIN, CORE); await named('미국S&P500 배당귀족커버드콜(합성)', '미국S&P500 배당귀족커버드콜', '미국S&P500 배당귀족커버드콜'); await T.has('7,560원'); await match(); await T.shot('fav-both-watch');
     await T.eq(`[...document.querySelectorAll('.wt-row')].filter((e) => e.querySelector('.wt-name').getBoundingClientRect().right + 4 > e.querySelector('.wt-chg').getBoundingClientRect().left).length`, 0, '이름과 등락이 겹치지 않음'); await T.eq(`[...document.querySelectorAll('.watch-list .watch-top p')].map((e) => e.textContent)[0]`, '미국S&P500 배당귀족커버드콜(합성)', '홈 카드의 이름');
@@ -196,7 +201,7 @@ export const SCENES = {
   },
   async 검색_필터(T) {
     await T.open('news'); await T.tap('.nw-search'); await T.at('search'); await T.type('[data-search] input', '전고체'); await T.enter(); await T.at('list'); await T.eq(`document.getElementById('q').value`, '전고체', '검색어가 목록으로'); await T.back(); await T.at('search'); await T.has('전고체'); await T.eq(`document.querySelector('[data-recent] li a').textContent`, '전고체', '최근 검색 맨 앞'); await T.shot('search'); await T.tap('전고체 지우기'); await T.not('전고체'); await T.tap('전체 삭제'); await T.eq(`document.querySelector('[data-recent]').hidden`, true, '최근 검색 비움'); await T.shot('search0');
-    await T.tap('가스터빈'); await T.at('list'); await T.tap('필터'); await T.at('list + dlg-filter'); await T.has('24개 상품 보기'); await T.tap('카테고리'); await T.tap('배당'); await T.has('18개 상품 보기'); await T.shot('filter'); await T.tap('주식 지우기'); await T.has('24개 상품 보기'); await T.tap('자산'); await T.eq(`[...document.querySelectorAll('#flt-1 [aria-checked="true"]')].length`, 0, '칩을 지우면 고른 것도 풀림'); await T.tap('초기화'); await T.has('60개 상품 보기'); await T.eq(`[...document.querySelectorAll('.flt-cats i')].filter(i=>!i.hidden).length`, 0, '점도 모두 사라짐'); await T.shot('filter0'); await T.tap('상품 보기'); await T.at('list');
+    await T.tap('가스터빈'); await T.at('list'); await T.has('‘가스터빈’ 관련 상품 4개'); await T.eq(`document.getElementById('q').value`, '가스터빈'); await T.tap('필터'); await T.at('list + dlg-filter'); await T.has('4개 상품 보기'); await T.tap('방향성'); await T.tap('2배로'); await T.has('2개 상품 보기'); await T.tap('자산'); await T.tap('주식'); await T.has('2개 상품 보기'); await T.shot('filter'); await T.tap('2배로 지우기'); await T.has('4개 상품 보기'); await T.tap('방향성'); await T.eq(`[...document.querySelectorAll('#flt-3 [aria-checked="true"]')].length`, 0, '칩을 지우면 고른 것도 풀림'); await T.tap('초기화'); await T.has('4개 상품 보기'); await T.eq(`[...document.querySelectorAll('.flt-cats i')].filter(i=>!i.hidden).length`, 0, '점도 모두 사라짐'); await T.shot('filter0'); await T.tap('상품 보기'); await T.at('list');
   },
   async 에이아이(T) {
     await T.open('home'); await T.c.ev(`Nov.go('ai-chat')`); await T.settle(); await T.tap('가스터빈이 뭔지 궁금해'); await T.at('ai-answer'); await T.has('가스터빈이 뭔지 궁금해'); await T.shot('ai-wait'); await T.wait(1000); await T.has('날개를 돌리고', '리밸런싱 내역 보기'); await T.shot('ai1'); await T.tap('리밸런싱이 뭐예요?'); await T.at('ai-answer'); await T.wait(1100); await T.has('리밸런싱이 뭐예요?', '왜 나눠 담아요?'); await T.eq(`[...document.querySelectorAll('.talk-ai')].filter(e=>!e.innerText.trim()).length`, 0, '빈 말풍선 없음'); await T.eq(`(()=>{const a=document.querySelector('[data-talk-more]').getBoundingClientRect(),b=document.querySelector('.talk-ask').getBoundingClientRect();return b.top-a.bottom>=15})()`, true, '칩과 입력창 사이'); await T.shot('ai2'); await T.type('[data-screen="ai-answer"] form input', '비트코인 사도 돼?'); await T.enter(); await T.wait(1100); await T.has('비트코인 사도 돼?'); await T.eq(`[...document.querySelectorAll('.talk-ai')].pop().innerText.trim().length>10`, true, '모르는 물음에도 답'); await T.shot('ai3'); await T.type('[data-screen="ai-answer"] form input', '배당금이 뭐야'); await T.enter(); await T.wait(1100); await T.has('배당금이 뭐야', '분배금은 왜 달마다 다를까요?'); await T.eq(`document.querySelectorAll('[data-talk] li').length`, 9, '말풍선 수');
@@ -345,5 +350,73 @@ export const SCENES = {
   async 뒤로_새로고침(T) {
     await T.open('home'); await T.tap('.ov-bell, .ovm-menu, .ov-menu'); await T.settle(); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('menu')`); await T.settle(); await T.c.ev(`document.querySelector('[data-screen="menu"]').scrollTop=400`); await T.tap('고객센터'); await T.at('help'); await T.back(); await T.at('menu'); await T.eq(`document.querySelector('[data-screen="menu"]').scrollTop>300`, true, '돌아오면 보던 자리'); await T.tap('고객센터'); await T.c.send('Page.reload'); await T.wait(900); await T.c.ev(`window.__find||1`); await T.stack('home', 'menu', 'help'); await T.back(); await T.at('menu'); await T.back(); await T.at('home'); await T.c.ev('history.forward()'); await T.wait(500); await T.at('menu');
     await T.open('order-buy-done'); await T.c.ev(`document.querySelector('[data-screen="order-buy-done"] a').click()`); await T.settle(); await T.eq('Nov.current()', 'home', '바로 들어와도 홈으로');
-  }
+  },
+  // 상품마다 다른 상세: 목록에서 누른 상품이 열리고, 뒤로 가면 목록은 보던 자리 그대로, 새로고침해도 같은 상품
+  async 상품_상세(T) {
+    const top = (name) => `Math.round(document.querySelector('[data-screen="${name}"]').scrollTop)`;
+    const NOW = `document.querySelector('.dt-name').textContent`;
+    await T.open(); await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.eq(`document.querySelectorAll('.products .product').length`, 31, '모든 상품');
+    await T.tap('CoRE 바이오'); await T.at('detail'); await T.stack('home', 'list', 'detail'); await T.eq('location.hash', '#/detail?p=core-bio'); await T.has('15,800원', '200원 (+1.2%)', '높은 위험', '분배금을 나눠 주지 않고'); await T.eq(top('detail'), 0, '맨 위부터');
+    await T.tap('1년'); await T.c.ev(`document.querySelector('[data-screen="detail"]').scrollTop=900`); await T.wait(60); await T.back(); await T.at('list');
+    await T.tap('NOVA 배당주'); await T.at('detail'); await T.eq(NOW, 'NOVA 배당주'); await T.eq(top('detail'), 0, '다른 상품도 맨 위부터'); await T.has('300원 (+1.3%)', '5월 8일까지 구매하면'); await T.tap('상세정보'); await T.has('노바자산운용'); await T.shot('detail-info');
+    await T.tap('구매하기'); await T.at('order-buy'); await T.has('NOVA 배당주', '23,500원'); await T.eq('location.hash', '#/order-buy?p=nova-div'); await T.back(); await T.at('detail'); await T.eq(NOW, 'NOVA 배당주'); await T.back(); await T.at('list');
+    const y = await T.c.ev(`(()=>{const s=document.querySelector('[data-screen="list"]');s.scrollTop=1500;return Math.round(s.scrollTop)})()`); await T.wait(60); await T.c.ev(`[...document.querySelectorAll('.products .product-link')].find(a=>{const b=a.getBoundingClientRect();return b.top>200&&b.top<500}).click()`); await T.settle(); await T.at('detail'); await T.back(); await T.at('list'); await T.eq(top('list'), y, '목록은 보던 자리');
+    // 없는 상품 이름이면 기준 상품, 새로 열어도 그 상품
+    await T.open('detail?p=nova-gold'); await T.eq(NOW, 'NOVA 금'); await T.has('57,800원'); await T.open('detail?p=nope'); await T.eq(NOW, 'CoRE 미국S&P500배당귀족커버드콜(합성)'); await T.open('detail'); await T.has('7,560원', '250원 (+2.23%)');
+    // 더보기 둘: 담은 비중 · 분배금
+    await T.open('detail?p=nova-reits'); await T.eq(`getComputedStyle(document.querySelector('.detail')).visibility`, 'visible'); await T.tap('더보기'); await T.has('맥쿼리인프라', '한 달'); await T.tap('.dt-pay-more button'); await T.eq(`document.querySelectorAll('#pay-rows li').length-[...document.querySelectorAll('#pay-rows li')].filter(e=>e.getClientRects().length).length`, 0, '분배금 다 보임');
+    // 31개 모두: 빈 곳이나 이상한 글이 없다
+    await T.eq(`(async()=>{const bad=[];for(const p of NovData.list){Nov.go('detail?p='+p.id);while(Nov.moving())await new Promise(r=>setTimeout(r,20));const d=document.querySelector('.detail'),t=d.innerText;if(/undefined|NaN|null|\\[object/.test(t)||d.querySelector('.dt-name').textContent!==p.n||[...d.querySelectorAll('img')].some(i=>!i.getAttribute('src'))||d.closest(".screen").scrollWidth>innerWidth)bad.push(p.id)}return bad})()`, [], '이상한 상세');
+  },
+  // 누적 수익률 칸과 차트 기간
+  async 상세_기간(T) {
+    const on = (want) => T.eq(`[...document.querySelectorAll('[data-screen="detail"] .dt-period [aria-pressed="true"]')].map(e=>e.textContent.trim())`, want, '켜진 기간');
+    await T.open('list'); await T.tap('CoRE 바이오'); await T.at('detail'); await on(['1일']);
+    await T.tap('.dt-period button', 1); await on(['1주']); await T.has('1주 전보다 320원 (+2.1%)'); await T.tap('.dt-period button', 2); await T.has('3달 전보다 -590원 (-3.6%)'); await T.eq(`document.querySelector('.dt-change').classList.contains('is-down')`, true, '내리면 파랑'); await T.shot('span-3m');
+    await T.tap('.dt-seg button', 2); await T.has('-3.6%', '가격이 내린 만큼만 계산했어요.'); await T.tap('상장이후'); await T.has('58.0%', '가격이 오른 만큼만 계산했어요.');
+    // 볼 기간 시트: 칩과 언제부터가 맞물린다
+    await T.tap('볼 기간 정하기'); await T.at('detail + dlg-span'); await T.has('2025년 10월', '오늘까지 6달을 보여드려요.', '6달 보기'); await T.tap('3년'); await T.has('2023년 4월', '3년 보기'); await T.tap('한 달 뒤부터'); await T.has('2023년 5월'); await T.eq(`document.querySelectorAll('[data-act="span-pick"][aria-pressed="true"]').length`, 0, '칩에 없는 기간'); await T.tap('한 달 앞부터'); await T.eq(`document.querySelector('[data-act="span-pick"][aria-pressed="true"]').textContent`, '3년'); await T.shot('span-sheet');
+    await T.tap('3년 보기'); await T.at('detail'); await T.has('3년 전보다 1,900원 (+13.7%)'); await on([]); await T.eq(`document.querySelector('[data-screen="detail"] .dt-filter').getAttribute('aria-label')`, '볼 기간 정하기, 지금 3년'); await T.shot('span-3y');
+    await T.tap('[data-screen="detail"] .dt-filter'); await T.has('2023년 4월'); await T.tap('상장 이후'); await T.has('상장한 날부터 오늘까지'); await T.eq(`document.querySelector('[data-stepper="span"] [data-step="-1"]').disabled`, true, '상장 전은 없음'); await T.tap('상장 이후 보기'); await T.has('상장한 날보다 5,800원 (+58.0%)');
+    // 주문하고 돌아와도 보던 기간, 새로 들어오면 1일
+    await T.tap('구매하기'); await T.at('order-buy'); await T.back(); await T.at('detail'); await T.has('상장한 날보다 5,800원'); await T.tap('[data-screen="detail"] .dt-filter'); await T.tap('닫기'); await T.has('상장한 날보다 5,800원'); await T.tap('[data-screen="detail"] .dt-filter'); await T.tap('오늘만 보기'); await T.at('detail'); await T.has('200원 (+1.2%)'); await on(['1일']);
+    await T.tap('.dt-period button', 4); await T.back(); await T.at('list'); await T.tap('CoRE 바이오'); await on(['1일']); await T.has('200원 (+1.2%)');
+    // 새 상품에는 3년 전이 없다
+    await T.open('detail?p=nova-nasdaq-cc'); await T.tap('볼 기간 정하기'); await T.not('3년'); await T.has('상장 이후'); await T.tap('닫기'); await T.tap('.dt-period button', 4); await T.has('상장한 날보다');
+  },
+  async 지수_기간(T) {
+    for (const [name, first, week] of [['index', '코스피', '1주 전보다 +215.16 (+3.6%)'], ['index-kosdaq', '코스닥', '1주 전보다 -25.27 (-2.1%)'], ['index-sp500', 'S&P500', '1주 전보다']]) {
+      const say = `document.querySelector('[data-screen="${name}"] .t-24s + .t-14m').textContent`;
+      await T.open(name); await T.has(first); const day = await T.c.ev(say), art = await T.c.ev(`document.querySelector('[data-screen="${name}"] .idx-chart').innerHTML`);
+      await T.tap('.dt-period button', 1); await T.has(week, '1주 전'); await T.tap('.dt-period button', 4); await T.has('5년 전'); await T.shot(`${name}-5y`); await T.tap('볼 기간 정하기'); await T.not('상장 이후'); await T.tap('올해'); await T.tap('올해 보기'); await T.at(name); await T.has('올해 들어'); await T.shot(`${name}-year`);
+      await T.tap('.dt-period button', 0); await T.eq(say, day, '1일은 처음 글'); await T.eq(`document.querySelector('[data-screen="${name}"] .idx-chart').innerHTML`, art, '1일은 처음 그림');
+    }
+  },
+  async 목록_거르기(T) {
+    const names = `[...document.querySelectorAll('.products .product')].length`, first = `document.querySelector('.products .product .product-link').textContent.replace(/\\s/g,'')`;
+    await T.open('list'); await T.eq(names, 31); await T.eq(first, 'CoRE200레버리지'); await T.not('명이 샀어요');
+    await T.tap('지금 트렌드'); await T.eq(first, 'CoRE미국S&P500'); await T.has('오늘 4,380명이 샀어요'); await T.tap('변동성'); await T.eq(first, 'METU'); await T.has('하루 ±5.2%쯤 움직여요'); await T.tap('누가 샀을까?'); await T.has('또래 10명 중 6명이 샀어요'); await T.shot('list-peer'); await T.tap('금액별'); await T.eq(first, 'CoRE200레버리지'); await T.not('명이 샀어요');
+    // 시트에서 고르기만 하고 닫으면 그대로, 버튼을 눌러야 걸러진다
+    await T.tap('필터'); await T.tap('채권'); await T.has('2개 상품 보기'); await T.tap('닫기'); await T.eq(names, 31); await T.tap('필터'); await T.has('31개 상품 보기');
+    await T.tap('주식'); await T.tap('운용방식'); await T.tap('커버드콜'); await T.tap('브랜드'); await T.tap('CoRE'); await T.has('3개 상품 보기'); await T.tap('3개 상품 보기'); await T.at('list'); await T.eq(names, 3); await T.has('주식', '커버드콜'); await T.eq(`document.querySelector('[data-screen="list"] .filter-btn').getAttribute('aria-label')`, '필터, 조건 3개'); await T.shot('list-3');
+    await T.tap('CoRE 200위클리커버드콜'); await T.at('detail'); await T.has('10,650원'); await T.back(); await T.at('list'); await T.eq(names, 3, '뒤로 와도 조건 그대로'); await T.tap('커버드콜 지우기'); await T.eq(names, 15); await T.tap('필터, 조건 2개'); await T.has('15개 상품 보기'); await T.tap('초기화'); await T.tap('자산'); await T.tap('통화'); await T.tap('0개 상품 보기'); await T.has('고른 조건에 맞는 상품이 없어요.'); await T.shot('list-0'); await T.tap('조건 모두 지우기'); await T.eq(names, 31); await T.not('상품이 없어요');
+    // 찾기: 이름, 담은 종목, 없는 말
+    await T.type('#q', '삼성전자'); await T.enter(); await T.at('list'); await T.has('삼성전자가 담긴 상품 6개'); await T.eq(names, 6); await T.tap('[data-clear="q"]'); await T.eq(names, 31); await T.type('#q', '비트코인'); await T.enter(); await T.has('‘비트코인’ 상품을 찾지 못했어요.'); await T.tap('모든 상품 보기'); await T.eq(names, 31); await T.eq(`document.getElementById('q').value`, '', '찾는 말도 비움');
+    await T.type('#q', '월배당'); await T.enter(); await T.has('‘월배당’ 상품 9개'); await T.open('search'); await T.tap('월배당'); await T.at('list'); await T.eq(names, 9); await T.back(); await T.at('search'); await T.c.ev(`Nov.go('list')`); await T.settle(); await T.eq(names, 31, '새로 들어오면 모두');
+  },
+  async 관심_묶음(T) {
+    const rows = (want, label) => T.eq(`[...document.querySelectorAll('.wt-list > li')].filter(e=>!e.hidden).length`, want, label);
+    await T.open('watch'); await rows(5, '#배당'); await T.tap('금융'); await rows(1, '금융'); await T.tap('코스피 대기업'); await rows(2, '코스피 대기업'); await T.tap('옵션'); await rows(2, '옵션'); await T.tap('배당성향'); await rows(3, '배당성향'); await T.shot('watch-topic'); await T.tap('배당성향'); await rows(5, '다시 누르면 모두');
+    await T.tap('.wt-topic', 1); await rows(0, '#레버리지'); await T.has('하트를 누른 레버리지 상품이 없어요.'); await T.shot('watch-0'); await T.tap('레버리지 상품 보기'); await T.at('list'); await T.eq(`[...document.querySelectorAll('.products .product')].length`, 6, '2배로 움직이는 상품'); await T.has('2배로'); await T.back(); await T.at('watch');
+    // 안 보이는 상품에 하트를 누르면 조건이 풀려 보인다
+    await T.tap('금융'); await T.tap('[data-fav="NOVA 200인버스2X"]'); await rows(6, '하트 뒤 모두'); await T.tap('[data-fav="NOVA 200인버스2X"]'); await rows(5);
+    await T.tap('.wt-filter'); await T.at('watch + dlg-filter'); await T.has('5개 상품 보기'); await T.tap('브랜드'); await T.tap('NOVA'); await T.tap('2개 상품 보기'); await T.at('watch'); await rows(2, 'NOVA'); await T.shot('watch-nova'); await T.tap('NOVA 지우기'); await rows(5); await T.tap('.wt-filter'); await T.tap('자산'); await T.tap('채권'); await T.tap('0개 상품 보기'); await T.has('고른 조건에 맞는 상품이 없어요.'); await T.tap('조건 모두 지우기'); await rows(5);
+    await T.tap('.wt-row a', 1); await T.at('detail'); await T.eq(`document.querySelector('.dt-name').textContent`, 'NOVA 코스피고배당'); await T.back(); await T.at('watch');
+  },
+  async 상품별_주문(T) {
+    await T.open('detail?p=nova-kospi-div'); await T.tap('구매하기'); await T.at('order-buy'); await T.has('NOVA 코스피고배당', '197,100원', '모자란 돈', '73,750원이 모자라요'); await T.eq(`document.querySelector('[data-bind="b-go"]').closest('button').getAttribute('aria-disabled')||String(document.querySelector('[data-bind="b-go"]').closest('button').disabled)`, 'true', '돈이 모자라면 못 삼'); await T.shot('order-short');
+    await T.tap('판매하기'); await T.at('order-sell'); await T.has('NOVA 코스피고배당', '판매할 상품이 없어요', '아직 가진 게 없어요'); await T.shot('order-none');
+    await T.open('detail?p=core-bio'); await T.tap('구매하기'); await T.has('CoRE 바이오', '15,800원'); await T.tap('[data-open="dlg-order-buy"]'); await T.at('order-buy + dlg-order-buy'); await T.has('CoRE 바이오'); await T.tap('주문하기'); await T.at('order-buy-done'); await T.has('CoRE 바이오'); await T.shot('order-bio-done');
+    await T.open('order-buy'); await T.has('7,560원', '37,800원');
+  },
 };

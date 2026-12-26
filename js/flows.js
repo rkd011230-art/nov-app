@@ -7,11 +7,13 @@
 //   data-fav="상표 이름"          하트. 이름이 같으면 어느 화면에 있든 같은 상품이다
 //   ENTER[화면 이름](dir, from)    그 화면이 보이기 직전에 할 일
 // 고르기·숫자판 같은 부품은 js/common.js 가 알려 주고(pick · step · key), 화면 이동은 js/app.js(window.Nov)가 맡는다
+// 상품 자료는 js/products.js(NovData), 상품 목록 · 상세 · 차트 기간은 js/market.js 가 맡는다
 (function () {
   'use strict';
 
   var ACT = {};
   var ENTER = {};
+  var D = window.NovData;
 
   function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function one(sel, root) { return (root || document).querySelector(sel); }
@@ -86,22 +88,25 @@
       to.appendChild(c);
     });
   }
-  // 상품 카드(box)에 적힌 값으로 관심 화면의 줄을 만든다. '(합성)' 은 처음부터 있던 줄처럼 뺀다.
-  // 다만 빼면 이름이 같아지는 다른 상품이 있으면(목록의 'EQUIS 미국S&P500 배당귀족커버드콜') 살려 적는다
+  // 상품 카드(box)에 적힌 값으로 관심 화면의 줄을 만든다. 카드가 없는 상세 화면에서는 상품 자료를 쓴다. '(합성)' 은 처음부터 있던 줄처럼 뺀다.
+  // 다만 빼면 이름이 같아지는 다른 상품이 상품 자료에 있으면('EQUIS 미국S&P500 배당귀족커버드콜') 살려 적는다
   function favRow(key, box) {
     var li = favRow0.cloneNode(true);
+    var p = D.byName(key);
     var name = key.replace('(합성)', '');
-    if (name !== key && one('[data-fav="' + name + '"]')) name = key;
+    if (name !== key && D.byName(name)) name = key;
     var brand = BRAND[key.split(' ')[0]];
     var worded = brand.sp && name.indexOf('S&P500') >= 0; // 그림 안에 상표 이름이 적혀 있다 → 글에서는 뺀다
-    var logo = one('img', li), change = one('.product-change, .pick-info > .t-12m', box), to = one('.wt-chg', li);
+    var logo = one('img', li), change = box && one('.product-change, .pick-info > .t-12m', box), to = one('.wt-chg', li);
     li.setAttribute('data-item', key);
     logo.src = 'assets/' + (worded ? brand.sp : brand.dot);
     one('.wt-name', li).textContent = worded ? name.slice(name.indexOf(' ') + 1) : name;
-    copyChips(box, one('.chip-row', li));
-    to.textContent = change.textContent;
-    look(to, change.classList.contains('is-down'), 'is-down', 'is-up');
-    one('.wt-price', li).textContent = one('.product-price, .pick-price', box).textContent;
+    one('.product-link', li).setAttribute('href', D.link(p));
+    if (box) copyChips(box, one('.chip-row', li));
+    else one('.chip-row', li).innerHTML = p.tags.map(function (t) { return '<span class="chip t-11s">' + t.replace('&', '&amp;') + '</span>'; }).join('');
+    to.textContent = box ? change.textContent : D.change(p);
+    look(to, box ? change.classList.contains('is-down') : p.p[1] < 0, 'is-down', 'is-up');
+    one('.wt-price', li).textContent = box ? one('.product-price, .pick-price', box).textContent : won(p.p[0]);
     return li;
   }
   // 관심 화면의 줄로 홈 카드를 만든다
@@ -115,7 +120,8 @@
     logo.setAttribute('width', brand.w);
     logo.setAttribute('height', brand.h);
     logo.alt = word;
-    one('.watch-top p', li).textContent = one('.wt-name', row).textContent.replace(word + ' ', '');
+    one('.product-link', li).textContent = one('.wt-name', row).textContent.replace(word + ' ', '');
+    one('.product-link', li).setAttribute('href', one('.product-link', row).getAttribute('href'));
     copyChips(row, one('.chip-row', li));
     to.textContent = (down ? '-' : '+') + change.textContent.match(/[\d.]+%/)[0];
     look(to, down, 'is-down', 'is-up');
@@ -144,6 +150,7 @@
       });
     });
   }
+  function favsChanged(added) { document.dispatchEvent(new CustomEvent('favs', { detail: { added: added || '' } })); }
   all('[data-item]', favList).forEach(function (row) {
     FAVS.push(row.getAttribute('data-item'));
     addFav(row.getAttribute('data-item'), row);
@@ -158,10 +165,11 @@
     var place = all('[data-fav]', favHome).indexOf(b);
     if (at >= 0) FAVS.splice(at, 1);
     else {
-      if (box) addFav(key, favRow(key, box));
+      if (box || !FAV_ROW[key]) addFav(key, favRow(key, box));
       FAVS.unshift(key);
     }
     drawFavs();
+    favsChanged(at < 0 && key);
     // 홈 카드의 하트를 끄면 그 카드가 사라진다 → 그 자리에 온 하트로 포커스를 옮긴다
     if (place >= 0) (all('[data-fav]', favHome)[place] || one('.section-title a')).focus({ preventScroll: true });
   });
@@ -424,37 +432,84 @@
 
   /* ── 구매 · 판매 주문 (b 구매, s 판매) ── */
   var CASH = 123350;
-  var PRICE = 7560;
+  var HAVE = ['core-noble-cc', 'nova-noble', 'equis-noble-ccs', 'core-chip-2x', 'metu', 'core-consumer', 'nova-agg-bond']; // 가진 상품(내 투자). 모두 1주씩
+  var GOODS;  // 주문하는 상품
+  var PRICE;  // 그 상품의 지금 가격
+  var LOW, HIGH; // 고를 수 있는 가격: 호가표의 맨 아래와 맨 위
   var ORDER;
 
-  function resetOrder() {
+  function resetOrder(p) {
+    GOODS = p;
+    PRICE = p.p[0];
     ORDER = { b: { price: PRICE, qty: 5, market: false }, s: { price: PRICE, qty: 1, market: false } };
+    drawGoods();
     drawOrder('b');
     drawOrder('s');
+  }
+  // 상품이 바뀌면 함께 바뀌는 것: 이름 · 지금 가격 · 호가 · 오늘 흐름
+  function drawGoods() {
+    var p = GOODS, up = p.p[1] >= 0, rows = D.ladder(p), step = D.tick(PRICE);
+    HIGH = rows[0].price;
+    LOW = rows[rows.length - 1].price;
+    bind('g-name', p.n);
+    bind('g-name2', D.twoLines(p));
+    all('[data-now]').forEach(function (el) {
+      el.innerHTML = '<em class="t-14s c-title">' + won(PRICE) + ' </em>(' + D.today(p) + ')';
+      look(el, up, 'is-up', 'is-down');
+    });
+    all('[data-book]').forEach(function (book) {
+      book.innerHTML = rows.map(function (r) {
+        return '<li><button type="button" data-price="' + r.price + '" aria-pressed="false"><b class="t-14s c-title">' + num(r.price) + '</b>' +
+          '<span class="t-11m' + (r.rate > 0 ? ' is-up' : r.rate < 0 ? ' is-down' : '') + '">(' + (r.rate > 0 ? '+' : '') + r.rate.toFixed(2) + '%)</span>' +
+          '<span class="book-vol t-12m ' + (r.sell ? 'is-down' : 'is-up') + '" style="--w:' + r.w + 'px">' + num(r.qty) + '</span></button></li>';
+      }).join('');
+    });
+    all('[data-flow]').forEach(function (el) {
+      el.innerHTML = '어제보다 <em class="' + (up ? 'is-up' : 'is-down') + '">' + won(Math.abs(p.p[1])) + '</em> ' + (up ? '올랐어요' : '내렸어요');
+      el.parentNode.querySelector('.flow').src = p === D.list[0] ? 'assets/img/chart-order.svg' : D.picture(D.mini(p, 208, 84), 208, 84);
+    });
+    ['b', 's'].forEach(function (k) {
+      all('[data-stepper="' + k + '-price"] [data-step]').forEach(function (b, j) { b.setAttribute('aria-label', '가격 ' + won(step) + (j ? ' 올리기' : ' 내리기')); });
+    });
+    all('.seg a[href^="#/order-"]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').split('?')[0] + (p === D.list[0] ? '' : '?p=' + p.id)); });
   }
   function drawOrder(k) {
     var o = ORDER[k];
     var box = one('[data-order="' + k + '"]');
-    var max = k === 'b' ? Math.floor(CASH / o.price) : 1; // 가진 돈으로 살 수 있는 만큼 · 가진 1주
-    o.qty = clamp(o.qty, 1, max);
+    var have = HAVE.indexOf(GOODS.id) >= 0 ? 1 : 0;
+    var max = k === 'b' ? Math.floor(CASH / o.price) : have; // 가진 돈으로 살 수 있는 만큼 · 가진 만큼
+    o.qty = max ? clamp(o.qty, 1, max) : k === 'b' ? 1 : 0;
     var total = o.price * o.qty;
     var gap = o.price - PRICE;
     bind(k + '-price', won(o.price));
     bind(k + '-tag', gap ? '현재가 ' + (gap > 0 ? '+' : '-') + won(Math.abs(gap)) : '현재가');
     bind(k + '-qty', o.qty + '주');
-    bind(k + '-unit', k === 's' ? '가진 1주를 모두 팔아요' : '1주에 ' + won(o.price));
+    bind(k + '-unit', k === 'b' ? '1주에 ' + won(o.price) : have ? '가진 1주를 모두 팔아요' : '아직 가진 게 없어요');
     bind(k + '-total', won(total));
-    bind(k + '-left', won(k === 'b' ? CASH - total : CASH + total));
+    bind(k + '-left', won(k === 'b' ? Math.abs(CASH - total) : CASH + total));
+    need(k + '-ok', max > 0);
+    if (k === 'b') {
+      bind('b-left-t', max ? '구매 후 남는 현금' : '모자란 돈');
+      one('[data-bind="b-left"]', box).classList.toggle('is-up', !max);
+      bind('b-go', max ? '구매하기' : won(total - CASH) + '이 모자라요');
+    } else {
+      bind('s-have', have + '주');
+      bind('s-go', have ? '판매하기' : '판매할 상품이 없어요');
+    }
     bind(k + '-pay', o.market ? '시장가(지금 ' + won(o.price) + ')' : won(o.price));
     all('[data-price]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-price')) === o.price)); });
     all('[data-pay] button', box).forEach(function (b, j) { b.setAttribute('aria-pressed', String(o.market === (j === 1))); });
     function step(key, by) { return one('[data-stepper="' + k + '-' + key + '"] [data-step="' + by + '"]', box); }
-    step('price', -1).disabled = o.market || o.price <= 7500;
-    step('price', 1).disabled = o.market || o.price >= 7610;
+    step('price', -1).disabled = o.market || o.price <= LOW;
+    step('price', 1).disabled = o.market || o.price >= HIGH;
+    step('qty', -1).disabled = !max;
     step('qty', 1).disabled = o.qty >= max;
   }
-  // 구매 ↔ 판매 탭을 오갈 때는 그대로 두고, 새로 들어올 때만 처음 값으로
-  ENTER['order-buy'] = ENTER['order-sell'] = function (dir) { if (dir === 'push' || !ORDER) resetOrder(); };
+  // 구매 ↔ 판매 탭을 오갈 때는 그대로 두고, 새로 들어오거나 다른 상품일 때만 처음 값으로
+  ENTER['order-buy'] = ENTER['order-sell'] = function (dir) {
+    var p = D.byId[window.Nov.item()] || D.list[0];
+    if (dir === 'push' || !ORDER || p !== GOODS) resetOrder(p);
+  };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-price]');
     if (!b) return;
@@ -469,7 +524,7 @@
     drawOrder(k);
   }
   function stepOrder(k, what, by) {
-    if (what === 'price') ORDER[k].price = clamp(ORDER[k].price + by * 10, 7500, 7610);
+    if (what === 'price') ORDER[k].price = clamp(ORDER[k].price + by * D.tick(PRICE), LOW, HIGH);
     else ORDER[k].qty += by;
     drawOrder(k);
   }
@@ -481,8 +536,8 @@
 
   // 주문 내역에서 산 주문 하나 보기
   var BOUGHT = {
-    core: { day: '3월 3일(화)', time: '오전 9:05', name: 'CoRE 미국S&P500\n배당귀족커버드콜(합성)', paid: 7280, now: 7560, bar: 183 },
-    nova: { day: '3월 16일(월)', time: '오전 9:21', name: 'NOVA 미국S&P500\n배당귀족', paid: 3480, now: 3540, bar: 187 }
+    core: { p: 'core-noble-cc', day: '3월 3일(화)', time: '오전 9:05', name: 'CoRE 미국S&P500\n배당귀족커버드콜(합성)', paid: 7280, now: 7560, bar: 183 },
+    nova: { p: 'nova-noble', day: '3월 16일(월)', time: '오전 9:21', name: 'NOVA 미국S&P500\n배당귀족', paid: 3480, now: 3540, bar: 187 }
   };
   ACT['view-buy'] = function (v) {
     var o = BOUGHT[v];
@@ -497,6 +552,7 @@
     bind('o-now', won(o.now));
     bind('o-when', o.day + ' ' + o.time);
     bind('o-one', won(o.paid));
+    one('[data-o-link]').setAttribute('href', D.link(D.byId[o.p]));
     window.Nov.go('order-buy-view');
   };
 
@@ -1049,6 +1105,7 @@
     list.insertBefore(li, list.firstChild);
     all('li', list).slice(6).forEach(function (old) { old.remove(); });
     box.hidden = false;
+    document.dispatchEvent(new CustomEvent('find', { detail: { q: term } })); // js/market.js 가 목록을 거른다
   }
   ACT.unterm = function (v, el) {
     el.closest('li').remove();
@@ -1060,52 +1117,6 @@
     if (e.target.closest('[data-clear-recent]')) {
       all('[data-recent] li').forEach(function (li) { li.remove(); });
       one('[data-recent]').hidden = true;
-    }
-  });
-
-  /* ── 상품 필터 ── */
-  var X = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8"/></svg>';
-  function filterChip(opt) { // 고른 항목 ↔ 아래 칩
-    var name = read(opt);
-    var chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'pill pill--x';
-    chip.setAttribute('aria-pressed', 'true');
-    chip.setAttribute('aria-label', name + ' 지우기');
-    chip.innerHTML = X;
-    chip.insertBefore(document.createTextNode(name), chip.firstChild);
-    chip._opt = opt;
-    return chip;
-  }
-  function drawFilter() {
-    var box = one('[data-flt-chips]');
-    all('.flt-cats [role="tab"]').forEach(function (tab) {
-      one('i', tab).hidden = !one('[aria-checked="true"]', document.getElementById(tab.getAttribute('aria-controls')));
-    });
-    bind('flt-n', Math.round(60 * Math.pow(0.737, box.children.length)) + '개');
-  }
-  function pickFilter(opt) {
-    var box = one('[data-flt-chips]');
-    all('[data-chip]', box).forEach(function (c) { // 처음부터 놓여 있던 칩도 제 항목과 잇는다
-      c._opt = all('.flt-opt').filter(function (o) { return read(o) === c.getAttribute('data-chip'); })[0];
-      c.removeAttribute('data-chip');
-    });
-    if (!opt) return;
-    if (checked(opt)) box.appendChild(filterChip(opt));
-    else Array.prototype.slice.call(box.children).forEach(function (c) { if (c._opt === opt) c.remove(); });
-    drawFilter();
-  }
-  document.addEventListener('click', function (e) {
-    var chip = e.target.closest('[data-flt-chips] button');
-    if (chip) {
-      pickFilter();
-      chip._opt.setAttribute('aria-checked', 'false');
-      chip.remove();
-      drawFilter();
-    } else if (e.target.closest('[data-reset]')) {
-      all('.flt-opt').forEach(function (o) { o.setAttribute('aria-checked', 'false'); });
-      one('[data-flt-chips]').textContent = '';
-      drawFilter();
     }
   });
 
@@ -1519,7 +1530,7 @@
         page.push(['t', read(one('.fold-t', b))], ['p', read(document.getElementById(b.getAttribute('aria-controls')))]);
       });
     } else {
-      page.push(['s', 'CoRE 미국S&P500배당귀족커버드콜(합성)'], ['p', '이 파일은 화면을 보여 드리려고 만든 예시 문서예요.'], ['p', '실제 문서는 운용사 홈페이지와 금융감독원 전자공시에서 볼 수 있어요.']);
+      page.push(['s', (D.byId[window.Nov.item()] || D.list[0]).n], ['p', '이 파일은 화면을 보여 드리려고 만든 예시 문서예요.'], ['p', '실제 문서는 운용사 홈페이지와 금융감독원 전자공시에서 볼 수 있어요.']);
     }
     savePdf(name, page);
   };
@@ -1612,7 +1623,6 @@
     else if (has('[data-pay]')) setMarket(has('[data-pay]').getAttribute('data-pay'), el === el.parentNode.lastElementChild);
     else if (has('[data-send-to]')) { sendTo = el.getAttribute('data-v'); drawMoney('s'); }
     else if (has('[data-picks]')) drawPicks(has('[data-picks]').getAttribute('data-picks'));
-    else if (has('.flt-pane')) pickFilter(el);
     else if (has('.nw-holds')) { setKind(el.getAttribute('data-v')); drawNews(); }
     else if (has('[data-call]')) drawCall();
     else if (has('[data-check]')) drawLeave();
@@ -1626,7 +1636,8 @@
   });
   document.addEventListener('step', function (e) {
     var key = e.detail.key.split('-');
-    if (key[0] === 'qt') stepQuiet(key[1], e.detail.by); else stepOrder(key[0], key[1], e.detail.by);
+    if (key[0] === 'qt') stepQuiet(key[1], e.detail.by);
+    else if (key[0] === 'b' || key[0] === 's') stepOrder(key[0], key[1], e.detail.by);
   });
   document.addEventListener('key', function (e) {
     var who = e.detail.who;
@@ -1663,10 +1674,17 @@
     if (!form.matches('[data-ai-form], [data-chat-form], [data-search]')) return;
     e.preventDefault();
     if (!text) return;
-    if (form.hasAttribute('data-search')) { input.blur(); search(text); window.Nov.go('list'); return; }
+    if (form.hasAttribute('data-search')) { input.blur(); window.Nov.go('list'); search(text); return; }
     input.value = '';
     if (form.hasAttribute('data-ai-form')) ask(text); else chat(text);
   });
+
+  // js/market.js 가 함께 쓰는 것
+  window.Nov.act = ACT;
+  window.Nov.enter = ENTER;
+  window.Nov.bind = bind;
+  window.Nov.look = look;
+  window.Nov.favs = function () { return FAVS; };
 
   // 이 파일이 화면보다 늦게 실행됐으면 지금 화면을 맞춰 놓는다
   if (window.Nov) enter(window.Nov.current(), null, '');

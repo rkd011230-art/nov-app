@@ -49,9 +49,9 @@ const T = {
     for (let i = 0; i < 40 && !(await c.ev('!!window.Nov')); i++) await wait(100);
     await wait(80);
   },
-  async settle() { // 화면이 밀리거나 창이 닫히는 동안 기다린다
+  async settle() { // 화면이 밀리거나 창이 열리고 닫히는 동안 기다린다(시트가 올라오는 중에 자리를 재면 빗나간다)
     for (let i = 0; i < 60; i++) {
-      if (!(await c.ev(`!!(window.Nov && Nov.moving()) || !!document.querySelector('dialog.is-closing')`))) break;
+      if (!(await c.ev(`!!(window.Nov && Nov.moving()) || [...document.querySelectorAll('dialog[open]')].some((d) => d.classList.contains('is-closing') || d.getAnimations().some((a) => a.playState === 'running'))`))) break;
       await wait(40);
     }
     await wait(30);

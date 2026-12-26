@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 518">
+<circle id="Ellipse 176" cx="16" cy="16" r="16" fill="#4E5967"/>
+<g id="discover_tune">
+<clipPath id="mask0_0_4"><path d="M6 7H26V27H6Z"/></clipPath>
+<g clip-path="url(#mask0_0_4)">
+<path id="discover_tune_2" d="M17.042 13.4583V12.2083H19.542V8.875H20.792V12.2083H23.292V13.4583H20.167H17.042ZM19.542 23.4583V15.5417H20.792V23.4583H19.542ZM12.042 23.4583V20.125H9.54199V18.875H15.792V20.125H13.292V23.4583H12.042ZM12.042 16.7917V8.875H13.292V16.7917H12.042Z" fill="#F1F7FD"/>
+</g>
+</g>
+</g>
+</svg>
