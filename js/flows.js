@@ -165,7 +165,8 @@
     var place = all('[data-fav]', favHome).indexOf(b);
     if (at >= 0) FAVS.splice(at, 1);
     else {
-      if (box || !FAV_ROW[key]) addFav(key, favRow(key, box));
+      // 한 번 있던 줄은 그대로 돌아온다(카드로 다시 만들면 '미국나스닥100…' 앞에 NOVA 가 붙어 360 에서 등락과 겹쳤다)
+      if (!FAV_ROW[key]) addFav(key, favRow(key, box));
       FAVS.unshift(key);
     }
     drawFavs();
