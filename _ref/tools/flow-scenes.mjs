@@ -127,8 +127,6 @@ export const SCENES = {
     const rows = (...want) => T.eq(`[...document.querySelectorAll('.wt-list > li')].map(e=>e.dataset.item)`, want, '관심 화면의 줄');
     const cards = (...want) => T.eq(`[...document.querySelectorAll('.watch-list [data-fav]')].map(e=>e.dataset.fav)`, want, '홈 관심목록');
     const same = (name, on) => T.eq(`[...new Set([...document.querySelectorAll('[data-fav]')].filter(e=>e.dataset.fav===${JSON.stringify(name)}).map(e=>e.getAttribute('aria-pressed')))]`, [String(on)], `${name} 하트가 모두 ${on ? '켜짐' : '꺼짐'}`);
-    // 360 에서는 관심 화면 오른쪽 추천 카드가 화면 밖으로 넘쳐 하트가 반만 보인다 → 보이는 쪽을 누른다
-    const press = async (name) => { await T.settle(); const p = await T.c.ev(`(()=>{const e=__find(${JSON.stringify(heart(name))});e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const b=e.getBoundingClientRect();return [Math.min(b.left+b.width/2,innerWidth-6),b.top+b.height/2]})()`); await T.c.press(p[0], p[1]); await T.wait(30); await T.settle(); };
     // 켜진 하트 = 관심 목록에 있는 상품
     const match = () => T.eq(`(()=>{const f=new Set([...document.querySelectorAll('.wt-list > li')].map(e=>e.dataset.item));return [...document.querySelectorAll('[data-fav]')].filter(e=>(e.getAttribute('aria-pressed')==='true')!==f.has(e.dataset.fav)).length})()`, 0, '목록과 어긋난 하트');
     await T.open(); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(CORE, KOSPI, NASDAQ); await match(); await same(CORE, true); await same(EQ, false); // 처음 값
@@ -136,7 +134,7 @@ export const SCENES = {
     await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.tap(heart(EQ)); await T.at('list'); await same(EQ, true); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, CORE, KOSPI); await match();
     await T.back(); await T.at('home'); await T.has('30,500원'); await T.shot('fav-home'); await T.tap('관심목록'); await T.at('watch'); await T.has('30,500원', '미국S&P500 배당귀족커버드콜'); await T.shot('fav-watch');
     // 관심 화면의 추천 카드에서 끄면 줄이 빠지고, 다시 켜면 돌아온다
-    await press(EQ); await same(EQ, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await press(EQ); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.has('5,430원'); await press(EQ); await match();
+    await T.tap(heart(EQ)); await same(EQ, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await T.tap(heart(EQ)); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.has('5,430원'); await T.tap(heart(EQ)); await match();
     // 상세의 하트 = 관심 목록 첫 줄
     await T.tap('.wt-row a'); await T.at('detail'); await T.tap(heart(CORE)); await same(CORE, false); await rows(KOSPI, NASDAQ, KOREA, BANK); await cards(KOSPI, NASDAQ, KOREA); await T.tap(heart(CORE)); await same(CORE, true); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK);
     // 테마 시트의 카드도 같은 하트다
@@ -239,6 +237,14 @@ export const SCENES = {
     const seen = `Math.round(document.querySelector('[data-screen="home"]').scrollTop)`, side = `Math.round(document.querySelector('.news').scrollLeft)`;
     await T.c.ev(`document.querySelector('.news-card--3').scrollIntoView({block:'center',inline:'center',behavior:'instant'})`); await T.wait(100); await T.tap('저축식 투자의 시작!'); await T.at('basics'); await T.stack('home', 'basics'); const y = await T.c.ev(seen), x = await T.c.ev(side);
     await T.back(); await T.at('home'); await T.eq(`[${seen},${side},${y} > 0,${x} > 0]`, [y, x, true, true], '보던 자리로 돌아옴');
+  },
+  async 관심_카드_폭(T) {
+    const width = await T.c.ev('innerWidth'), height = await T.c.ev('innerHeight');
+    for (const w of [320, 360, 375, 384, 393, 440]) {
+      await T.c.size(w, height); await T.open('watch'); // 360 아래에서는 화면이 360 폭으로 놓인다
+      await T.eq(`(()=>{const s=document.querySelector('[data-screen="watch"]').getBoundingClientRect(),c=[...document.querySelectorAll('.wt-picks .pick-card')].map(e=>e.getBoundingClientRect()),h=[...document.querySelectorAll('.wt-picks .fav')].map(e=>e.getBoundingClientRect());return [c.length,Math.abs(c[0].width-c[1].width)<1,Math.max(...c.map(b=>b.right))<=Math.max(s.width,360)-15.5,h.every((b,i)=>b.left>=c[i].left&&b.right<=c[i].right)]})()`, [4, true, true, true], `${w}: 카드 넷·같은 폭·화면 안·하트가 카드 안`);
+    }
+    await T.c.size(width, height);
   },
   async 내부자_자리(T) {
     // 일곱 장 모두, 접어도 펼쳐도 같은 자리
