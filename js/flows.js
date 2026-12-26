@@ -75,7 +75,7 @@
     CoRE: { dot: 'news/logo-c.svg', sp: 'watch/logo-1.svg', word: 'icons/logo-core.svg', w: 49, h: 14.2197 },
     NOVA: { dot: 'news/logo-n.svg', sp: 'watch/logo-3.svg', word: 'icons/logo-nova.svg', w: 54.0002, h: 13.0273 },
     EQUIS: { dot: 'news/logo-e.svg', sp: 'watch/logo-4.svg', word: 'icons/logo-equis.svg', w: 56.5641, h: 14.2179 },
-    METU: { dot: 'news/metu.png', word: 'news/metu.png', w: 16, h: 16 }
+    METU: { dot: 'news/logo-m.svg', word: 'news/logo-m.svg', w: 16, h: 16 } // 글자 로고가 없어 홈 카드에도 동그라미를 쓴다
   };
 
   function copyChips(from, to) {
@@ -97,7 +97,6 @@
     var logo = one('img', li), change = one('.product-change, .pick-info > .t-12m', box), to = one('.wt-chg', li);
     li.setAttribute('data-item', key);
     logo.src = 'assets/' + (worded ? brand.sp : brand.dot);
-    logo.classList.toggle('wt-metu', brand === BRAND.METU);
     one('.wt-name', li).textContent = worded ? name.slice(name.indexOf(' ') + 1) : name;
     copyChips(box, one('.chip-row', li));
     to.textContent = change.textContent;

@@ -271,6 +271,16 @@ export const SCENES = {
     await T.open('order-sell'); await T.has('7,560원 (+2.23%)');
     await T.open('invest'); await T.eq(`[...document.querySelectorAll('.wallet-card')].filter((e) => e.textContent.includes('커버드콜(합성)')).map((e) => e.querySelector('b').textContent)`, ['7,560원'], '내 투자의 EQUIS (합성)');
   },
+  async 로고(T) {
+    // 다른 회사의 로고는 쓰지 않는다: 있는 자리마다 새 그림이 깨지지 않고 제 크기로 보인다
+    const pics = (sel) => `[...document.querySelectorAll('${sel}')].map((i) => [i.getAttribute('src').replace('assets/', ''), i.complete && i.naturalWidth > 0, i.offsetWidth, i.offsetHeight].join(' '))`;
+    const loaded = async (sel) => { await T.c.ev(`document.querySelector('${sel}').scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })`); for (let i = 0; i < 40 && !(await T.c.ev(`[...document.querySelectorAll('${sel}')].every((e) => e.complete)`)); i++) await T.wait(50); };
+    // METU: 뉴스의 칩과 묶음 제목, 관심에 넣었을 때의 줄과 홈 카드
+    await T.open('news'); await loaded('.nw-hold[data-v="METU"] img'); await T.eq(pics('.nw-hold[data-v="METU"] img'), ['news/logo-m.svg true 28 28'], 'METU 칩'); await T.eq(pics('.nw-group[data-kind="METU"] .nw-ghead img'), ['news/logo-m-20.svg true 20 20'], 'METU 묶음 제목'); await T.shot('logo-news');
+    await T.open(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"][data-v="1"]'); await T.at('invest + dlg-theme'); await T.wait(400); for (let i = 0; i < 2; i++) await T.c.ev(`document.querySelector('[data-fav="METU"]').click()`); // 뒤에 있는 카드라 한 번은 앞으로 나오고, 한 번 더 눌러야 하트다
+    await T.back(); await T.at('home'); await T.c.ev(`Nov.tab('watch')`); await T.settle(); await loaded('.wt-row[data-item="METU"] img'); await T.eq(pics('.wt-row[data-item="METU"] img'), ['news/logo-m.svg true 40 40'], 'METU 관심 줄'); await T.shot('logo-watch');
+    await T.c.ev(`Nov.tab('home')`); await T.settle(); await loaded('.watch-list .logo-box--metu img'); await T.eq(pics('.watch-list .logo-box--metu img'), ['news/logo-m.svg true 16 16'], 'METU 홈 카드'); await T.shot('logo-home');
+  },
   async 홈_그래프(T) {
     // 추천 카드 넷 모두 바닥에 그래프가 있다: 카드 폭 전체·높이 63·바닥에 붙음·모서리 밖은 잘림. 관심 화면과 같은 그림
     const graphs = `[...document.querySelectorAll('[data-screen="home"] .pick-card')].map((c) => { const i = c.querySelector('.pick-spark'), a = c.getBoundingClientRect(), b = i.getBoundingClientRect(); return [c.querySelector('.chip--rank').textContent, i.src.split('/').pop(), i.complete && i.naturalWidth > 0, Math.abs(b.left - a.left) < 0.1, Math.abs(b.width - a.width) < 0.1, b.height, Math.abs(b.bottom - a.bottom) < 0.1, getComputedStyle(c).overflow]; })`;

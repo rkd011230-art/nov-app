@@ -51,7 +51,6 @@
 .wt-chg { position: absolute; right: 2px; top: 2px; white-space: nowrap; }
 .wt-price { position: absolute; right: 0; top: 19px; font-size: 18px; line-height: 23px; font-weight: 500; color: #000; white-space: nowrap; }
 
-.wt-metu { border-radius: 50%; object-fit: cover; } /* METU 그림만 네모라서 둥글게 자른다 */
 .wt .fav-none { margin-top: 18px; }
 
 .wt-section { margin: 50px 16px 0; color: var(--text-title); }
