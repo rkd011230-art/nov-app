@@ -24,10 +24,10 @@
 .wt-tag-val { left: 16px; top: 36px; font-size: 18px; line-height: 23px; font-weight: 500; color: var(--text-ondark); }
 .wt-tag > img { left: 0; }
 
-/* 필터 칩 줄 (211~309, 칩은 52 아래). 스크롤하면 화면 위에 붙는다 */
+/* 필터 칩 줄 (211~309, 칩은 52 아래)과 고른 조건 줄. 스크롤하면 화면 위에 붙는다 */
 .wt-bar {
   position: sticky; top: max(var(--top-shift), -44px); z-index: 2;
-  height: 98px; margin-top: -25px; padding-top: 52px; background: var(--bg);
+  margin-top: -25px; padding: 52px 0 14px; background: var(--bg);
 }
 .wt-topics {
   display: flex; align-items: center; height: 32px; padding: 0 16px;
@@ -42,9 +42,8 @@
 .wt-topic[aria-pressed="true"] { background: var(--text-badge); color: var(--text-ondark); }
 
 /* 관심 종목 목록 (줄 간격 59) */
-.wt-list { margin: 18px 16px 0; }
+.wt-list { display: flex; flex-direction: column; gap: 19px; margin: 18px 16px 0; }
 .wt-row { position: relative; height: 40px; }
-.wt-row + .wt-row { margin-top: 19px; }
 .wt-row .product-link > img { position: absolute; left: 0; top: 0; }
 .wt-name { position: absolute; left: 52px; top: 0; color: #000; white-space: nowrap; }
 .wt-row .chip-row { position: absolute; left: 52px; top: 21px; }
@@ -53,6 +52,8 @@
 
 .wt-metu { border-radius: 50%; object-fit: cover; } /* METU 그림만 네모라서 둥글게 자른다 */
 .wt .fav-none { margin-top: 18px; }
+.wt-none { margin-top: 20px; text-align: center; }
+.wt-conds { margin: 8px 0 -8px; } /* 칩 줄 아래 8, 목록까지 24 */
 
 .wt-section { margin: 50px 16px 0; color: var(--text-title); }
 

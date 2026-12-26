@@ -83,6 +83,15 @@
 }
 .sort-chip[aria-pressed="true"] { background: var(--text-badge); color: var(--text-ondark); }
 
+/* 고른 조건 줄(관심 화면도 함께 쓴다) · 찾은 결과 한 줄 · 하나도 없을 때 */
+.conds { display: flex; gap: 8px; margin-top: 12px; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.conds::-webkit-scrollbar { display: none; }
+.conds > * { flex: none; }
+.list-found { margin: 12px var(--gutter) -2px; }
+.list-none { position: absolute; left: 0; right: 0; top: calc(400px + var(--top-shift)); text-align: center; }
+.list-none button, .wt-none button { position: relative; margin-top: 8px; }
+.list-none button::after, .wt-none button::after { content: ""; position: absolute; inset: -12px -20px; }
+
 /* ── 상품 카드 (2열, 열마다 쌓기) ──────────────── */
 .products {
   display: grid;
@@ -108,6 +117,7 @@
 .product-change { margin-top: 2px; }
 .product .chip-row { margin-top: 8px; }
 .product-warn { width: 16px; height: 16px; }
+.product-why { margin: 6px 0 -1px; color: var(--brand); white-space: nowrap; } /* 정렬한 까닭 */
 .product-chart {
   position: absolute;
   left: 0; bottom: 0;

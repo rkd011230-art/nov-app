@@ -189,6 +189,7 @@ button.card { text-align: left; }
 .step { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--chip); }
 .step::before, .step--plus::after { content: ""; position: absolute; left: 10px; top: 15.2px; width: 12px; height: 1.6px; border-radius: 1px; background: var(--text-title); }
 .step--plus::after { transform: rotate(90deg); }
+[data-stepper="span"] .step { top: 11px; } /* 작은 글 말고 달 이름 줄에 맞춘다 */
 
 /* 다섯 단계 */
 .lv5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }

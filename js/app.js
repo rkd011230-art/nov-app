@@ -1,5 +1,6 @@
 // Nov · 화면 전환 (한 페이지 앱)
 // 주소: #/ 홈, #/list 상품 목록, #/detail 상품 상세 … (index.html 의 data-screen). 없는 화면으로 가는 링크는 아무 일도 하지 않는다.
+// 상품마다 다른 화면(상세 · 구매 · 판매)은 뒤에 상품을 붙인다: #/detail?p=core-bio. 안 붙이면 기준 상품이다. 어느 상품인지는 Nov.item() 으로 읽는다.
 // 앞으로 가기는 새 화면이 오른쪽에서 밀려 들어오고, 뒤로(버튼·브라우저·안드로이드 뒤로)는 반대로 나간다.
 // 탭바(data-tab: 홈·뉴스·관심·AI)는 밀지 않고 바로 바꾸고, 기록을 [홈, 탭] 으로 정리한다 → 뒤로 = 탭에서 홈, 홈에서 앱 나가기.
 //
@@ -24,18 +25,30 @@
   var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 아래에서 '길(way)' 은 주소에서 #/ 를 뺀 것(detail?p=core-bio), '이름(name)' 은 ? 앞(detail)이다. 기록에는 길을 적고 화면은 이름으로 찾는다
   var current = null;
+  var way = '';         // 지금 길
   var index = 0;        // 앱 안에서 쌓인 기록 깊이 (history.state.i)
-  var stack = [];       // 기록 칸마다 어떤 화면인지 (history.state.s)
+  var stack = [];       // 기록 칸마다 어떤 길인지 (history.state.s)
+  var tops = {};        // 길마다 보던 스크롤 자리
   var busy = null;      // 진행 중인 전환 정리 함수
 
-  function nameFromHash(hash) {
-    var name = String(hash || '').replace(/^#\/?/, '').split(/[?#]/)[0];
-    return name === '' ? 'home' : name;
+  function wayFromHash(hash) {
+    var to = String(hash || '').replace(/^#\/?/, '').split('#')[0];
+    return to === '' || to.charAt(0) === '?' ? 'home' : to;
   }
 
-  function hashFor(name) {
-    return name === 'home' ? '#/' : '#/' + name;
+  function nameOfWay(to) { return String(to).split('?')[0]; }
+  function screenOf(to) { return screens[nameOfWay(to)]; }
+
+  // 기록에서 그 화면이 있는 가장 가까운 칸 (from 칸부터 앞으로)
+  function seek(to, from) {
+    for (var j = from; j >= 0; j--) if (nameOfWay(stack[j]) === nameOfWay(to)) return j;
+    return -1;
+  }
+
+  function hashFor(to) {
+    return to === 'home' ? '#/' : '#/' + to;
   }
 
   function nameOf(el) {
@@ -55,26 +68,31 @@
     el.style.zIndex = '';
   }
 
-  // 새 화면(.screen--sub)은 숨을 때 display:none 이라 스크롤 자리를 잃는다 → 적어 두었다가, 뒤로 올 때만 되돌린다
+  // 새 화면(.screen--sub)은 숨을 때 display:none 이라 스크롤 자리를 잃고, 상품 상세(data-fresh)는 상품마다 내용이 다르다
+  // → 자리를 적어 두었다가, 뒤로 올 때만 되돌린다
   function placeScroll(el, dir) {
-    if (!el.classList.contains('screen--sub')) return;
-    el.scrollTop = dir === 'pop' ? el._top || 0 : 0;
+    if (!el.classList.contains('screen--sub') && !el.hasAttribute('data-fresh')) return;
+    el.scrollTop = dir === 'pop' ? tops[way] || 0 : 0;
   }
 
   // dir: 'push'(앞으로) | 'pop'(뒤로) | null(애니메이션 없이)
-  function show(name, dir) {
-    var next = screens[name];
-    if (!next || next === current) return;
+  function show(to, dir) {
+    var next = screenOf(to);
+    if (!next || to === way) return;
     if (busy) busy();
     closeAll();
 
+    var name = nameOfWay(to);
     var prev = current;
+    if (prev) tops[way] = prev.scrollTop;
     current = next;
-    if (prev) prev._top = prev.scrollTop;
-    activate(next);
+    way = to;
+    if (prev !== next) activate(next);
     placeScroll(next, dir);
-    // 화면이 보이기 직전에 알린다 → js/flows.js 가 숫자·고른 것을 맞춰 놓는다
+    // 화면이 보이기 직전에 알린다 → js/flows.js · js/market.js 가 숫자·고른 것을 맞춰 놓는다
     next.dispatchEvent(new CustomEvent('screen:show', { bubbles: true, detail: { name: name, dir: dir, from: nameOf(prev) } }));
+    if (next.hasAttribute('data-fresh')) placeScroll(next, dir); // 내용이 다 그려진 뒤라야 그 자리까지 내려간다
+    if (prev === next) { focusScreen(next); return; } // 같은 화면에서 상품만 바뀜
     // iPhone 은 누르는 그 순간에 포커스해야 키보드가 올라오므로 전환 애니메이션 전에 미리 준다
     var autofocus = dir && next.querySelector('[data-autofocus]');
     if (autofocus) { try { autofocus.focus({ preventScroll: true }); } catch (e) {} }
@@ -129,20 +147,20 @@
     history[how]({ i: index, s: stack }, '', hashFor(stack[index]));
   }
 
-  function push(name) {
-    if (!screens[name] || screens[name] === current || pending) return;
+  function push(to) {
+    if (!screenOf(to) || to === way || pending) return;
     index += 1;
-    stack = stack.slice(0, index).concat(name);
+    stack = stack.slice(0, index).concat(to);
     save('pushState');
-    show(name, 'push');
+    show(to, 'push');
   }
 
   // 지금 자리에 바꿔 끼움
-  function replace(name, dir) {
-    if (!screens[name] || pending) return;
-    stack = stack.slice(0, index).concat(name);
+  function replace(to, dir) {
+    if (!screenOf(to) || pending) return;
+    stack = stack.slice(0, index).concat(to);
     save('replaceState');
-    show(name, dir === undefined ? 'push' : dir);
+    show(to, dir === undefined ? 'push' : dir);
   }
 
   // 기록 n칸을 되감은 뒤(popstate 에서) 이어서 할 일
@@ -154,34 +172,34 @@
     history.go(-n);
   }
 
-  function unwind(name) {
-    if (!screens[name]) return;
-    var j = stack.lastIndexOf(name, index - 1);
-    if (index > 0 && j >= 0) rewind(index - j, function () { show(name, 'pop'); });
-    else replace(name, 'pop');
+  function unwind(to) {
+    if (!screenOf(to)) return;
+    var j = seek(to, index - 1);
+    if (j >= 0) rewind(index - j, function () { show(stack[index], 'pop'); });
+    else replace(to, 'pop');
   }
 
-  // 흐름을 마침: from(첫 화면)까지 되감고 그 자리에 name 을 놓는다
-  function finish(name, from) {
-    if (!screens[name]) return;
+  // 흐름을 마침: from(첫 화면)까지 되감고 그 자리에 to 를 놓는다
+  function finish(to, from) {
+    if (!screenOf(to)) return;
     var j = index;
     if (from && from.slice(-1) === '*') {
       var head = from.slice(0, -1);
       while (j > 0 && stack[j - 1].indexOf(head) === 0) j -= 1;
     } else if (from) {
-      j = stack.lastIndexOf(from, index);
+      j = seek(from, index);
       if (j < 0) j = index;
     }
     // 바로 앞이 이미 그 화면이면 거기로 돌아간다 (문의 내역 → 새로 문의하기 → 문의 내역)
-    if (j > 0 && stack[j - 1] === name) { rewind(index - j + 1, function () { show(name, 'pop'); }); return; }
-    rewind(index - j, function () { replace(name, 'push'); });
+    if (j > 0 && stack[j - 1] === to) { rewind(index - j + 1, function () { show(to, 'pop'); }); return; }
+    rewind(index - j, function () { replace(to, 'push'); });
   }
 
-  function goBack(name) {
+  function goBack(to) {
     if (pending) return;
     if (index > 0) { history.back(); return; }
     // 앱 안 기록이 없으면(목록 주소로 바로 들어온 경우) 홈(또는 링크가 적어 둔 화면)으로 바꿔 끼운다
-    replace(screens[name] ? name : 'home', 'pop');
+    replace(screenOf(to) ? to : 'home', 'pop');
   }
 
   // 앱 안 링크(#/...) 가로채기
@@ -192,13 +210,13 @@
     e.preventDefault();
     if (a.getAttribute('aria-disabled') === 'true') return;
 
-    var name = nameFromHash(a.getAttribute('href'));
-    if (a.hasAttribute('data-back')) { goBack(name); return; }
-    if (a.hasAttribute('data-tab')) { goTab(name); return; }
-    if (a.hasAttribute('data-replace')) { replace(name); return; }
-    if (a.hasAttribute('data-swap')) { replace(name, null); return; }
-    if (a.hasAttribute('data-unwind')) { unwind(name); return; }
-    push(name);
+    var to = wayFromHash(a.getAttribute('href'));
+    if (a.hasAttribute('data-back')) { goBack(to); return; }
+    if (a.hasAttribute('data-tab')) { goTab(to); return; }
+    if (a.hasAttribute('data-replace')) { replace(to); return; }
+    if (a.hasAttribute('data-swap')) { replace(to, null); return; }
+    if (a.hasAttribute('data-unwind')) { unwind(to); return; }
+    push(to);
   });
 
   // 탭 이동: 지금 탭을 또 누르면 맨 위로. 앱 안 기록이 쌓여 있으면 맨 처음으로 되감은 뒤(popstate 에서) 정리한다
@@ -224,29 +242,29 @@
   }
 
   window.addEventListener('popstate', function (e) {
-    var name = nameFromHash(location.hash);
-    if (!screens[name]) name = 'home';
+    var to = wayFromHash(location.hash);
+    if (!screenOf(to)) to = 'home';
     var st = e.state;
     if (pending) {
       var then = pending;
       pending = null;
       index = st && typeof st.i === 'number' ? st.i : 0;
-      stack = st && st.s ? st.s : [name];
+      stack = st && st.s ? st.s : [to];
       then();
       return;
     }
     if (!st || typeof st.i !== 'number') {
       // 주소창에서 #/… 를 직접 고친 경우: 새 칸으로 친다
       index += 1;
-      stack = stack.slice(0, index).concat(name);
+      stack = stack.slice(0, index).concat(to);
       save('replaceState');
-      show(name, 'push');
+      show(to, 'push');
       return;
     }
     var dir = st.i < index ? 'pop' : 'push';
     index = st.i;
-    stack = st.s || [name];
-    show(name, dir);
+    stack = st.s || [to];
+    show(to, dir);
   });
 
   /* ── 창: 가운데 확인 창(.dlg) · 아래 시트(.sheet) ── */
@@ -330,18 +348,21 @@
     close: closeDialog,
     closeAll: closeAll,
     current: function () { return nameOf(current); },
-    stack: function () { return stack.slice(0, index + 1); },
+    item: function () { return (way.match(/[?&]p=([\w-]+)/) || [])[1] || ''; }, // 지금 화면이 보여 주는 상품
+    stack: function () { return stack.slice(0, index + 1).map(nameOfWay); },
     moving: function () { return !!(busy || pending); }
   };
 
   // 첫 화면. 새로고침이면 쌓여 있던 기록을 이어 쓴다
-  var start = nameFromHash(location.hash);
-  if (!screens[start]) start = 'home';
+  var start = wayFromHash(location.hash);
+  if (!screenOf(start)) start = 'home';
   var old = history.state;
   if (old && old.s && old.s[old.i] === start) { index = old.i; stack = old.s; } else { index = 0; stack = [start]; }
   save('replaceState');
-  Object.keys(screens).forEach(function (k) { if (k !== start) deactivate(screens[k]); });
+  Object.keys(screens).forEach(function (k) { if (k !== nameOfWay(start)) deactivate(screens[k]); });
   show(start, null);
+  // 상품 상세를 바로 열었으면 js/market.js 가 그 상품으로 그릴 때까지 가려 둔다(기준 상품이 잠깐 비치지 않게)
+  if (window.Nov.item() && current.querySelector('.detail')) current.querySelector('.detail').style.visibility = 'hidden';
 
   // 새 화면의 그림은 보일 때 받게(loading=lazy) 해 두었다 → 한가할 때 미리 받아 두면 넘길 때 비지 않는다
   function preload() {

@@ -1,5 +1,5 @@
 // 링크 시험: 화면마다 보이는 링크를 하나씩 진짜로 눌러 본다
-//   맞는 화면으로 가는지 · 다른 것에 가려지지 않았는지 · 기록이 맞는지 · 뒤로 가면 보던 자리인지
+//   맞는 화면(과 ?p= 상품)으로 가는지 · 다른 것에 가려지지 않았는지 · 기록이 맞는지 · 뒤로 가면 보던 자리인지
 //   npm run build && npm run start   (다른 창에서)
 //   node _ref/tools/crawl.mjs [--w=360] [--url=주소] [--part=0/4] [화면…]
 // 회원 탈퇴(leave)의 '자산 정리하러 가기'는 다녀오면 없어지는 것이 맞다 → '사라진 링크' 1건은 정상
@@ -64,10 +64,11 @@ for (const name of list) {
     taps++;
     await c.press(p.x, p.y);
     await idle();
-    const after = await c.ev(`({ name: Nov.current(), stack: Nov.stack().join(' > ') })`);
-    if (after.name !== p.to) say(name, `[${p.label}] → ${p.to} 인데 ${after.name}`);
+    const after = await c.ev(`({ name: Nov.current(), item: Nov.item(), stack: Nov.stack().join(' > ') })`);
+    const [to, item = ''] = p.to.split('?p=');
+    if (after.name !== to || after.item !== item) say(name, `[${p.label}] → ${p.to} 인데 ${after.name} ${after.item}`);
     if (p.keeps || after.name === name) { await reset(name); continue; }
-    if (after.stack !== `${name} > ${p.to}`) say(name, `[${p.label}] 기록 ${after.stack}`);
+    if (after.stack !== `${name} > ${to}`) say(name, `[${p.label}] 기록 ${after.stack}`);
     await c.ev('history.back()');
     await idle();
     const back = await c.ev(`({ name: Nov.current(), scroll: __now().scrollTop })`);

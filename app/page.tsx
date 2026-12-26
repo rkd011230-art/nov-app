@@ -12,9 +12,12 @@ export default function Home() {
   return (
     <>
       <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: body }} />
-      <Script src="/js/common.js" strategy="afterInteractive" />
-      <Script src="/js/app.js" strategy="afterInteractive" />
-      <Script src="/js/flows.js" strategy="afterInteractive" />
+      {/* async={false}: 적힌 순서대로 실행한다. 빼면 먼저 받은 파일부터 돌아서, 통신이 느릴 때 앞 파일을 못 찾고 멈춘다 */}
+      <Script src="/js/common.js" strategy="afterInteractive" async={false} />
+      <Script src="/js/app.js" strategy="afterInteractive" async={false} />
+      <Script src="/js/products.js" strategy="afterInteractive" async={false} />
+      <Script src="/js/flows.js" strategy="afterInteractive" async={false} />
+      <Script src="/js/market.js" strategy="afterInteractive" async={false} />
     </>
   );
 }
