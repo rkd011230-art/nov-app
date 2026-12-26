@@ -59,7 +59,7 @@
           <p class="ov-pill ov-pill--52 t-13m"><span>52%</span></p>
           <p class="ov-pill ov-pill--12 t-13m">12%</p>
 
-          <a class="btn btn--primary ov-invest t-16m" href="#/point-invest">투자하기</a>
+          <a class="btn btn--primary ov-invest t-16m" href="#/point-invest" data-need="points">투자하기</a>
           <button class="ov-handle" type="button" aria-label="투자 개요 접기" data-fold-home></button>
         </header>
         <!-- 홈 B: 투자 개요를 접은 상태 · Figma 360 1945:7126 / 393 1964:7346 -->
@@ -1613,7 +1613,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
         <h1 class="sub-title">포인트 분석</h1>
-        <p class="sub-desc">잔돈과 포인트가 이렇게 모였어요.</p>
+        <p class="sub-desc"><span data-points="some">잔돈과 포인트가 이렇게 모였어요.</span><span data-points="none" hidden>모인 포인트를 모두 투자했어요.</span></p>
         <div class="donut mt-30 ml-0 mr-0" role="img" aria-label="52%, 36%, 12%">
           <svg width="172" height="172" viewBox="0 0 172 172" fill="none" stroke-width="22" stroke-linecap="round" aria-hidden="true"><path d="M100.3 12.38A75 75 0 0 1 91.01 160.83" stroke="#2b8eff"/><path d="M62.61 157.26A75 75 0 0 1 25.15 42.15" stroke="#7db8ff"/><path d="M46.01 22.55A75 75 0 0 1 71.66 12.38" stroke="#cae3ff"/></svg>
           <span class="donut-tag t-13m y-94" style="left:calc(50% + 69px)">52%</span>
@@ -1708,7 +1708,7 @@
             <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">결제하고 남은 잔돈</span><span class="t-12m is-up ml-auto">+160</span></div>
           </div>
         </div>
-        <div class="foot pt-24"><a class="btn btn--primary t-14m f1" href="#/point-invest">포인트 투자하기</a></div>
+        <div class="foot pt-24"><a class="btn btn--primary t-14m f1" href="#/point-invest" data-need="points">포인트 투자하기</a></div>
       </div>
     </section>
     <!-- @end points -->

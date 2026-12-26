@@ -538,6 +538,7 @@
     bind('pt-b', won(s[1]));
     bind('pt-c', num(s[2]) + 'P');
     all('[data-points]').forEach(function (el) { el.hidden = (el.getAttribute('data-points') === 'some') !== (points > 0); });
+    need('points', points > 0);
   }
   function drawPoints(n) {
     var s = split(n);
@@ -597,7 +598,6 @@
   var showPoints = showMoney('p', function () { return points; });
   ENTER['point-invest'] = function (dir) {
     showPoints(dir);
-    need('points', points > 0);
     bind('p-desc', points ? '노브 AI가 성향에 맞게 나눠 담아요.' : '모인 포인트를 모두 투자했어요.\n포인트가 쌓이면 다시 투자할 수 있어요.');
   };
   ENTER['point-amount'] = typeOn('p');

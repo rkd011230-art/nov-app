@@ -225,11 +225,24 @@ export const SCENES = {
     // 넣을 수 있는 금액도 남은 포인트까지
     await amount(''); await T.has('모인 포인트 11,340원까지 넣을 수 있어요.'); await T.tap('2만 원'); await T.has('11,340원으로 바꾸기'); for (const d of '99999') await T.tap(`[data-key="${d}"]`); await T.has('11,340원으로 바꾸기', '모인 포인트 전부'); await T.tap('11,340원으로 바꾸기'); await T.tap('11,340원 투자하기'); await T.at('point-done'); await T.stack('home', 'points', 'point-done');
     // 다 투자하면 더 누를 수 없다
-    await T.back(); await T.at('points'); await T.has('0원', '0P'); await saved('0원'); await T.shot('points-none'); await T.tap('포인트 투자하기'); await T.at('point-invest'); await T.has('모인 포인트를 모두 투자했어요.', '포인트가 쌓이면 다시 투자할 수 있어요.', '0원 투자하기'); await T.not('노브 AI가 성향에', '모인 포인트 전부', '남는 포인트'); await T.shot('invest-none');
+    await T.back(); await T.at('points'); await T.has('0원', '0P'); await saved('0원'); await T.shot('points-none'); await T.c.ev(`Nov.go('point-invest')`); await T.at('point-invest'); await T.has('모인 포인트를 모두 투자했어요.', '포인트가 쌓이면 다시 투자할 수 있어요.', '0원 투자하기'); await T.not('노브 AI가 성향에', '모인 포인트 전부', '남는 포인트'); await T.shot('invest-none');
     await T.eq(`document.querySelector('[data-act="pay-points"]').disabled`, true, '0원이면 못 누름'); await T.tap('0원 투자하기'); await T.at('point-invest'); await T.tap('투자할 금액 바꾸기'); await T.at('point-invest');
     await T.back(); await T.back(); await home('0원'); await T.has('모인 포인트를 모두 투자했어요.'); await T.not('포인트가 모였어요.'); await T.shot('points-none-home');
     await T.tap('투자 개요 접기'); await T.wait(500); await T.eq(`[...document.querySelectorAll('.ovm-greet')].filter(e=>!e.hidden).map(e=>e.textContent)`, ['모인 포인트를 모두 투자했어요!'], '접은 홈의 글');
     await T.open(); await home('21,340원'); await T.tap('투자하기'); await T.has('노브 AI가 성향에 맞게 나눠 담아요.', '21,340원 투자하기'); await T.eq(`document.querySelector('[data-act="pay-points"]').disabled`, false, '새로고침하면 처음 값');
+  },
+  async 포인트_버튼(T) {
+    // 모인 포인트가 0원이면 홈과 포인트 분석의 버튼도 꺼지고, 조금이라도 남으면 켜져 있다
+    const button = { home: '.ov-invest', points: '[data-screen="points"] .foot .btn' };
+    const on = async (name, want) => { await T.at(name); await T.eq(`(()=>{const b=document.querySelector('${button[name]}');return [b.getAttribute('aria-disabled')!=='true',getComputedStyle(b).opacity]})()`, [want, want ? '1' : '0.4'], `${name} 버튼 켜짐`); };
+    const both = async (want) => { await on('home', want); await T.tap('지금 투자가능한 포인트'); await on('points', want); await T[want ? 'has' : 'not']('잔돈과 포인트가 이렇게 모였어요.'); await T[want ? 'not' : 'has']('모인 포인트를 모두 투자했어요.'); };
+    const invest = async (n) => { await T.at('point-invest'); if (n) { await T.tap('투자할 금액 바꾸기'); await T.tap('1만 원'); await T.tap('10,000원으로 바꾸기'); } await T.tap('[data-act="pay-points"]'); await T.at('point-done'); await T.tap('처음으로 돌아가기'); };
+    await T.open(); await both(true); await T.back(); await T.tap('투자하기'); await invest(10000);
+    await both(true); await T.tap('포인트 투자하기'); await invest();
+    // 꺼진 버튼은 눌러도 그 자리
+    await both(false); await T.tap('포인트 투자하기'); await T.at('points'); await T.stack('home', 'points'); await T.shot('points-off');
+    await T.back(); await T.tap('투자하기'); await T.at('home'); await T.stack('home'); await T.shot('home-off');
+    await T.open(); await both(true);
   },
   async 홈_뉴스_카드(T) {
     await T.open(); await T.has('호르무즈 해협 개방,', '반도체 랠리'); await T.eq(`(()=>{const c=document.querySelector('.news-card--1').getBoundingClientRect(),i=document.querySelector('.news-card--1 img'),b=i.getBoundingClientRect();return [i.naturalWidth,b.left-c.left,b.top-c.top,b.width,b.height].map(Math.round)})()`, [348, 67, 70, 116, 116], '1번 카드 그림');
