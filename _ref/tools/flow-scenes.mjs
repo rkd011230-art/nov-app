@@ -256,6 +256,8 @@ export const SCENES = {
     await T.eq(`[...document.querySelectorAll('.ins-card')].filter(k=>{k.scrollIntoView({block:'center',behavior:'instant'});const b=k.getBoundingClientRect();const e=document.elementsFromPoint(b.left+38,b.top+56).filter(x=>x.matches('.ins-logo'));return getComputedStyle(k.querySelector('.ins-logo')).zIndex!=='1'||!e.length}).length`, 0, '줄이 로고 뒤로 들어감');
   },
   async 분배금과_금액(T) {
+    // 위쪽 분배율은 표의 최근 12번(예정 포함)을 더한 값
+    await T.open('detail'); await T.eq(`(()=>{const m=[...document.querySelectorAll('#pay-rows > li:not(.dt-year)')].slice(0,12).map(e=>Math.round(parseFloat(e.lastElementChild.textContent)*10));return [m.length,(m.reduce((s,x)=>s+x,0)/10).toFixed(1)+'%',document.querySelector('.dt-stats dd').textContent]})()`, [12, '15.4%', '15.4%'], '위쪽 분배율 = 최근 12번의 합');
     await T.open('detail'); await T.has('5월 8일까지 구매하면', '1주당 약 110원을 받아요.'); await T.tap('.dt-pay-more button');
     await T.eq(`(()=>{const r=[...document.querySelectorAll('#pay-rows > li')].filter(e=>e.getClientRects().length).map(e=>[e.classList.contains('dt-year'),Math.round(parseFloat(e.lastElementChild.textContent)*10)]),y=r.findIndex((x,i)=>i&&x[0]);return [r.length,r[0][1],r.slice(1,y).reduce((s,x)=>s+x[1],0)]})()`, [14, 74, 74], '줄 수·2026년·달의 합');
     // 110원 ÷ 7,560원 = 1.5%, 3월 150원 = 2.0%: 분배금 내역 화면과 맞다
