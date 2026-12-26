@@ -1,5 +1,5 @@
 /* 102 내부자 거래 인사이트 — Figma 360 `1893:4585` / 393 `1979:8824`
-   카드는 늘어나고 등락·화살표는 오른쪽 고정. 맨 위 등 그림은 가운데·스크롤 고정. 화면 높이 1118 */
+   카드 안 자리는 두 시안, 접힘·펼침이 모두 같다. 카드만 늘어나고 등락·화살표는 오른쪽 고정. 맨 위 등 그림은 가운데·스크롤 고정. 화면 높이 1118 */
 
 .ins { background: var(--brand-surface); padding-bottom: calc(131px + var(--safe-bottom)); }
 .ins-lamp { position: sticky; top: 0; z-index: 3; height: 0; pointer-events: none; }
@@ -18,32 +18,28 @@
 .ins-card { position: relative; height: 76px; border-radius: 8px; background: #fff; }
 .ins-card.is-open { height: 266px; }
 .ins-card > * { position: absolute; }
-.ins-logo { left: 12.53px; top: 16px; }
-.ins-logo--40 { left: 14.53px; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.1)); }
+.ins-logo { left: 16px; top: 16px; z-index: 1; border-radius: 50%; } /* z-index: 타임라인의 회색 줄이 로고 뒤로 들어간다 */
+.ins-logo--shadow { box-shadow: 0 0 4px rgba(0, 0, 0, 0.1); } /* 삼성전자·카카오는 시안에 그림자가 없다 */
 .ins-name { left: 72px; top: 17px; display: flex; align-items: center; gap: 4px; }
-.ins-card.is-open .ins-name { left: 68.53px; }
 .ins-name b { font-size: 16px; line-height: 24px; font-weight: 600; color: #000; white-space: nowrap; }
 .ins-tag { height: 17px; padding: 0 4px; border-radius: 4px; font-size: 11px; line-height: 17px; font-weight: 600; letter-spacing: var(--ls-s); white-space: nowrap; }
 .ins-tag--hot { background: #fdefee; color: #e76856; }
 .ins-tag--watch { background: #fcf5db; color: #df9b1f; }
 .ins-tag--calm { background: #e6f3fc; color: #128af0; }
-.ins-role { left: 65.4px; top: 39px; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; white-space: nowrap; }
-.ins-card.is-open .ins-role { left: 68.53px; }
-.ins-val { right: 52.94px; top: 29px; font-size: 16px; line-height: 24px; font-weight: 600; color: #000; white-space: nowrap; }
-.ins-card.is-open .ins-val { right: 39.44px; top: 28px; }
-.ins-toggle { right: 10.89px; top: 23px; width: 29px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.ins-role { left: 72px; top: 39px; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; white-space: nowrap; }
+.ins-val { right: 50px; top: 29px; font-size: 16px; line-height: 24px; font-weight: 600; color: #000; white-space: nowrap; }
+.ins-toggle { right: 12px; top: 23px; width: 32px; height: 32px; }
 .ins-toggle img { rotate: 90deg; }
-.ins-card.is-open .ins-toggle { right: 1.44px; top: 22px; width: 32px; }
 .ins-card.is-open .ins-toggle img { rotate: -90deg; }
 
-/* 펼친 카드의 거래 타임라인 */
+/* 펼친 카드의 거래 타임라인. 줄(폭 2)·점(폭 16)·로고(폭 44)의 가운데가 모두 왼쪽에서 38 */
 .ins-timeline { left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
 .ins-card:not(.is-open) .ins-timeline { display: none; }
 .ins-timeline > * { position: absolute; }
-.ins-line { left: 23.93px; top: 52px; width: 2px; height: 190px; background: #e6ecf2; }
-.ins-line--done { left: 28.69px; top: 156px; height: 86px; background: #1429a0; }
-.ins-dot { left: 26.53px; top: 150px; width: 16px; height: 16px; border-radius: 50%; background: #ccd4ff; }
+.ins-line { left: 37px; top: 52px; width: 2px; height: 190px; background: #e6ecf2; }
+.ins-line--done { z-index: 1; top: 156px; height: 86px; background: #1429a0; }
+.ins-dot { left: 30px; top: 150px; width: 16px; height: 16px; border-radius: 50%; background: #ccd4ff; }
 .ins-dot::after { content: ""; position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #1429a0; }
 .ins-date { left: 53px; display: flex; gap: 8px; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; white-space: nowrap; }
-.ins-soon { height: 15px; margin-top: -1px; padding: 0 4px; border-radius: 4px; background: #d9d9d9; font-size: 11px; line-height: 15px; font-weight: 600; color: #686868; }
+.ins-soon { width: 25px; height: 15px; margin-top: -1px; padding-left: 4px; border-radius: 4px; background: #d9d9d9; font-size: 11px; line-height: 15px; font-weight: 600; color: #686868; }
 .ins-what { left: 53px; font-size: 14px; line-height: 20px; font-weight: 500; color: #000; white-space: nowrap; }

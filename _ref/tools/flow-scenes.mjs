@@ -216,6 +216,15 @@ export const SCENES = {
     const four = '[data-fav="NOVA 200인버스2X"]', on = `[...new Set([...document.querySelectorAll('${four}')].map(e=>e.getAttribute('aria-pressed')))]`;
     await T.open('watch'); await T.tap('.wt-picks [data-fav="CoRE 미국S&P500"]'); await T.eq(`document.querySelectorAll('.wt-picks ${four}').length`, 1, '관심의 인기 4위'); await T.c.ev(`document.querySelector('.wt-picks ${four}').click()`); await T.eq(on, ['true'], '홈의 하트도 켜짐'); await T.eq(`document.querySelector('.wt-row').innerText.replace(/\\s+/g,' ').includes('NOVA 200인버스2X')`, true, '맨 위 줄'); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.tap('.picks [data-fav="NOVA 200인버스2X"]'); await T.eq(on, ['false'], '홈에서 끄면 관심도 꺼짐');
   },
+  async 내부자_자리(T) {
+    // 일곱 장 모두, 접어도 펼쳐도 같은 자리
+    const at = `(()=>[...new Set([...document.querySelectorAll('.ins-card')].map(k=>{const b=k.getBoundingClientRect(),r=(s)=>k.querySelector(s).getBoundingClientRect(),l=r('.ins-logo'),n=r('.ins-name'),p=r('.ins-role'),v=r('.ins-val'),t=r('.ins-toggle');return [l.left-b.left,l.top-b.top,l.width,l.height,n.left-b.left,n.top-b.top,p.left-b.left,p.top-b.top,b.right-v.right,v.top-b.top,b.right-t.right,t.top-b.top,t.width,t.height].map(x=>Math.round(x*10)/10).join(' ')}))])()`;
+    const want = ['16 16 44 44 72 17 72 39 50 29 12 23 32 32'], clear = `[...document.querySelectorAll('.ins-card')].filter(k=>k.querySelector('.ins-val').getBoundingClientRect().left-k.querySelector('.ins-name').getBoundingClientRect().right<4).length`;
+    await T.open('insider'); await T.eq(at, want, '로고·이름·직책·등락률·화살표'); await T.eq(clear, 0, '이름과 등락률이 겹치는 카드');
+    for (let i = 0; i < 6; i++) await T.tap('펼치기'); await T.eq(`document.querySelectorAll('.ins-card.is-open').length`, 7, '모두 펼침'); await T.eq(at, want, '펼쳐도 같은 자리'); await T.eq(clear, 0, '펼쳐도 안 겹침');
+    await T.eq(`[...new Set([...document.querySelectorAll('.ins-card')].map(k=>{const m=(s)=>{const b=k.querySelector(s).getBoundingClientRect();return b.left+b.width/2-k.getBoundingClientRect().left};return ['.ins-logo','.ins-line','.ins-line--done','.ins-dot'].map(m).join(' ')}))]`, ['38 38 38 38'], '로고·줄·점이 한 세로선');
+    await T.eq(`[...document.querySelectorAll('.ins-card')].filter(k=>{k.scrollIntoView({block:'center',behavior:'instant'});const b=k.getBoundingClientRect();const e=document.elementsFromPoint(b.left+38,b.top+56).filter(x=>x.matches('.ins-logo'));return getComputedStyle(k.querySelector('.ins-logo')).zIndex!=='1'||!e.length}).length`, 0, '줄이 로고 뒤로 들어감');
+  },
   async 누르는_자리(T) {
     // 글자 가운데에서 위·아래로 벗어난 곳을 눌러도 눌린다 (보이는 크기는 그대로)
     const near = async (what, dx, dy, nth = 0) => {
