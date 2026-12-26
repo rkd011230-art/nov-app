@@ -135,7 +135,7 @@ export const SCENES = {
     await T.back(); await T.at('home'); await T.has('30,500원'); await T.shot('fav-home'); await T.tap('관심목록'); await T.at('watch'); await T.has('30,500원', '미국S&P500 배당귀족커버드콜'); await T.shot('fav-watch');
     // 관심 화면의 추천 카드에서 켜고 끄면 같은 상품의 하트가 모두 따라 움직인다. (합성)은 이름을 살려 적어 목록의 EQUIS 와 구별된다
     const named = (...want) => T.eq(`[...document.querySelectorAll('.wt-list > li')].slice(0, ${want.length}).map((e) => e.querySelector('.wt-name').textContent)`, want, '줄에 적힌 이름');
-    await T.tap(heart(EQ)); await same(EQ, true); await same(PLAIN, true); await rows(EQ, PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, PLAIN, CORE); await named('미국S&P500 배당귀족커버드콜(합성)', '미국S&P500 배당귀족커버드콜', '미국S&P500 배당귀족커버드콜'); await T.has('5,430원'); await match(); await T.shot('fav-both-watch');
+    await T.tap(heart(EQ)); await same(EQ, true); await same(PLAIN, true); await rows(EQ, PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, PLAIN, CORE); await named('미국S&P500 배당귀족커버드콜(합성)', '미국S&P500 배당귀족커버드콜', '미국S&P500 배당귀족커버드콜'); await T.has('7,560원'); await match(); await T.shot('fav-both-watch');
     await T.eq(`[...document.querySelectorAll('.wt-row')].filter((e) => e.querySelector('.wt-name').getBoundingClientRect().right + 4 > e.querySelector('.wt-chg').getBoundingClientRect().left).length`, 0, '이름과 등락이 겹치지 않음'); await T.eq(`[...document.querySelectorAll('.watch-list .watch-top p')].map((e) => e.textContent)[0]`, '미국S&P500 배당귀족커버드콜(합성)', '홈 카드의 이름');
     await T.tap(heart(EQ)); await same(EQ, false); await same(PLAIN, true); await rows(PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await match();
     await T.c.ev(`Nov.go('list')`); await T.settle(); await T.tap(heart(PLAIN)); await same(PLAIN, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await match(); await T.back(); await T.at('watch');
@@ -256,6 +256,20 @@ export const SCENES = {
     const seen = `Math.round(document.querySelector('[data-screen="home"]').scrollTop)`, side = `Math.round(document.querySelector('.news').scrollLeft)`;
     await T.c.ev(`document.querySelector('.news-card--3').scrollIntoView({block:'center',inline:'center',behavior:'instant'})`); await T.wait(100); await T.tap('저축식 투자의 시작!'); await T.at('basics'); await T.stack('home', 'basics'); const y = await T.c.ev(seen), x = await T.c.ev(side);
     await T.back(); await T.at('home'); await T.eq(`[${seen},${side},${y} > 0,${x} > 0]`, [y, x, true, true], '보던 자리로 돌아옴');
+  },
+  async 같은_가격(T) {
+    // 같은 상품(data-fav 가 같은 것)은 어느 화면에서나 가격도 등락도 같다. 홈 카드는 % 만 적는다
+    const CORE = 'CoRE 미국S&P500 배당귀족커버드콜(합성)', EQ = 'EQUIS 미국S&P500 배당귀족커버드콜(합성)';
+    const box = '.product, .pick-card, .watch-card, .wt-row', price = '.product-price, .pick-price, .wt-price, .watch-price .t-20s';
+    const all = (name) => `[...new Set([...document.querySelectorAll('[data-fav], [data-item]')].filter((e) => (e.dataset.fav || e.dataset.item) === ${JSON.stringify(name)}).map((e) => e.closest('${box}')).filter(Boolean).map((b) => b.querySelector('${price}').textContent + ' ' + b.innerHTML.match(/([\\d.]+%)/)[1]))]`;
+    await T.open(); await T.eq(all(CORE), ['7,560원 2.23%'], 'CoRE (합성) 홈·관심'); await T.eq(all(EQ), ['7,560원 1.1%'], 'EQUIS (합성) 홈·관심·내 투자');
+    await T.eq(`document.querySelectorAll('[data-fav="${EQ}"]').length`, 3, 'EQUIS (합성) 이 있는 곳: 홈·관심·내 투자');
+    // 다른 상품도 두 화면에 있으면 값이 하나다
+    await T.eq(`[...new Set([...document.querySelectorAll('[data-fav]')].map((e) => e.dataset.fav))].filter((n) => new Set([...document.querySelectorAll('[data-fav]')].filter((e) => e.dataset.fav === n).map((e) => e.closest('${box}')).filter(Boolean).map((b) => b.querySelector('${price}').textContent)).size > 1)`, [], '가격이 둘인 상품');
+    await T.has('+2.23%', '+82 (1.1%)'); await T.tap('관심목록'); await T.at('watch'); await T.has('+250 (2.23%)', '+82 (1.1%)'); await T.not('5,430원');
+    await T.tap('.wt-row a'); await T.at('detail'); await T.has('7,560원', '250원 (+2.23%)'); await T.tap('구매하기'); await T.at('order-buy'); await T.has('7,560원 (+2.23%)', '1주에 7,560원', '어제보다 250원 올랐어요');
+    await T.open('order-sell'); await T.has('7,560원 (+2.23%)');
+    await T.open('invest'); await T.eq(`[...document.querySelectorAll('.wallet-card')].filter((e) => e.textContent.includes('커버드콜(합성)')).map((e) => e.querySelector('b').textContent)`, ['7,560원'], '내 투자의 EQUIS (합성)');
   },
   async 관심_카드_폭(T) {
     const width = await T.c.ev('innerWidth'), height = await T.c.ev('innerHeight');
