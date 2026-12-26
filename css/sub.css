@@ -1,4 +1,4 @@
-/* Nov · 새 화면(110~245)이 함께 쓰는 모양
+/* Nov · 새 화면(110~260)이 함께 쓰는 모양
    바탕 #f1f7fd · 흰 카드(둥글기 16, 안쪽 20) · 선 #dbe0e9. 글자·버튼·칩은 base.css 의 것을 그대로 쓴다 */
 :root { --text-sub: #83878b; --line: #dbe0e9; }
 [hidden] { display: none !important; }
@@ -113,7 +113,8 @@ button.card { text-align: left; }
 /* 걸러서 앞줄이 숨으면, 남은 첫 줄의 선도 지운다 */
 .rows > li:nth-child(1 of :not([hidden]))::before { display: none; }
 .ln-58 { --l: 58px; }
-/* 여러 개 고르는 줄: 고르면 진하게 */
+/* 고르는 줄(#bank-list 는 여러 개, .rows--one 은 하나): 고르면 진하게 */
+.rows--one [aria-checked="true"] .t-16m { font-weight: 600; color: var(--text-title); }
 #bank-list .row [class^="t-16"] { font-weight: 500; color: var(--text-body); }
 #bank-list [aria-checked="true"] [class^="t-16"] { font-weight: 600; color: var(--text-title); }
 .row { display: block; width: 100%; padding: 12px 16px 12px 20px; text-align: left; }
@@ -121,6 +122,8 @@ button.card { text-align: left; }
 /* 칩 고르기 · 토글 · 고르기 원 */
 .pill { height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); color: var(--text-badge); font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
 .pill--g { background: var(--chip); }
+.topics { gap: 8px; }
+.topics .pill[aria-pressed="true"] { background: #30353f; } /* 뉴스의 주제 칩과 같은 색 */
 .pill--x { display: inline-flex; align-items: center; gap: 6px; }
 .pill--x path { stroke: #9aa4b0; stroke-width: 1.3; stroke-linecap: round; }
 .pill--x[aria-pressed="true"] path { stroke: var(--text-ondark); }
@@ -282,6 +285,7 @@ button.card { text-align: left; }
 /* 상품 카드 두 장 */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pair .product, .deck .product { min-width: 0; }
+.pair--223 .product { min-height: 223px; }
 
 /* 맨 위 큰 그림 카드 */
 .lead { position: relative; display: block; padding: 20px; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #b1b9f7 0%, #fff 53.8%); }
@@ -324,7 +328,7 @@ button.card { text-align: left; }
 
 /* 포인트 내역: 보이는 줄 사이에만 선 */
 /* 거르기: 앞 묶음이 숨어도 첫 묶음 제목은 늘 같은 자리에 온다 */
-#order-list { --first: 32px; }
+#order-list, #use-list { --first: 32px; }
 #cal-list { --first: 24px; }
 [data-group]:nth-child(1 of :not([hidden])) > :first-child { margin-top: var(--first, 48px); }
 .logs > li:not([hidden]) ~ li:not([hidden]) { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); }
@@ -400,6 +404,17 @@ button.card { text-align: left; }
 .idx-ev::after { content: ""; grid-row: 2; width: 1px; height: 15px; background: #c9ced6; }
 .idx-ev i { grid-row: 3; width: 10px; height: 10px; border: 2px solid var(--up); border-radius: 50%; background: #fff; }
 .idx-base { position: absolute; left: 28px; top: 116px; }
+/* 내린 지수(코스닥·S&P500): 어제 값은 위로, 까닭은 점 아래로 */
+.idx-ev--dn i { grid-row: 1; border-color: var(--down); }
+.idx-ev--dn em { grid-row: 3; }
+.idx-base--top { top: 1px; }
+.ratio { display: flex; gap: 2px; height: 12px; }
+.ratio i { flex: 1 1 0; border-radius: 2px; }
+.ratio i:first-child { border-radius: 6px 2px 2px 6px; }
+.ratio i:last-child { border-radius: 2px 6px 6px 2px; }
+.ratio-keys { display: flex; gap: 10px; white-space: nowrap; }
+.ratio-keys span { display: flex; align-items: center; gap: 4px; }
+.ratio-keys i { width: 8px; height: 8px; border-radius: 50%; }
 .idx-period { margin: 23px 31px 0 28px !important; }
 .idx-period span { display: block; }
 .sub--index { background: linear-gradient(180deg, #fff calc(500px + var(--top-shift)), var(--brand-surface) 0); }
@@ -532,6 +547,9 @@ button.card { text-align: left; }
 .go--open { transform: rotate(90deg); }
 .go--up { transform: rotate(-90deg); }
 .art--dim { opacity: 0.4; }
+.logo--t.logo { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: #f3f4f6; box-shadow: none; color: var(--text-title); } /* 로고가 없는 회사 */
+.logo--g { width: 44px; height: 44px; overflow: hidden; }
+.logo--g img { margin: -2.5px; }
 .logo { border-radius: 50%; object-fit: cover; box-shadow: 0 0 4px rgba(0, 0, 0, 0.1); }
 
 /* ── 창 ── 가운데 뜨는 확인 창(.dlg)과 아래에서 올라오는 시트(.sheet). <dialog> 를 js/app.js 가 열고 닫는다 */
@@ -571,7 +589,7 @@ a.ai-band, a.nw-mkt { display: block; }
 .mt-15 { margin-top: 15px; } .mt-16 { margin-top: 16px; } .mt-17 { margin-top: 17px; } .mt-18 { margin-top: 18px; } .mt-19 { margin-top: 19px; }
 .mt-20 { margin-top: 20px; } .mt-21 { margin-top: 21px; } .mt-22 { margin-top: 22px; } .mt-23 { margin-top: 23px; } .mt-24 { margin-top: 24px; }
 .mt-25 { margin-top: 25px; } .mt-26 { margin-top: 26px; } .mt-27 { margin-top: 27px; } .mt-28 { margin-top: 28px; } .mt-30 { margin-top: 30px; }
-.mt-32 { margin-top: 32px; } .mt-34 { margin-top: 34px; } .mt-35 { margin-top: 35px; } .mt-37 { margin-top: 37px; } .mt-38 { margin-top: 38px; }
+.mt-32 { margin-top: 32px; } .mt-34 { margin-top: 34px; } .mt-35 { margin-top: 35px; } .mt-36 { margin-top: 36px; } .mt-37 { margin-top: 37px; } .mt-38 { margin-top: 38px; }
 .mt-40 { margin-top: 40px; } .mt-43 { margin-top: 43px; } .mt-48 { margin-top: 48px; } .mt-51 { margin-top: 51px; } .mt-52 { margin-top: 52px; }
 .mt-64 { margin-top: 64px; } .mt-78 { margin-top: 78px; }
 .mr-0 { margin-right: 0; } .mr-1 { margin-right: 1px; } .mr-2 { margin-right: 2px; } .mr-4 { margin-right: 4px; } .mr-5 { margin-right: 5px; }

@@ -67,16 +67,19 @@
 .ai-days-prev, .ai-days-next { top: 83px; width: 14px; height: 14px; }
 .ai-days-prev { left: 16px; }
 .ai-days-next { right: calc(14.31px + var(--k1) * 0.0512); rotate: 180deg; }
+.ai-days-prev::after, .ai-days-next::after { content: ""; position: absolute; inset: -16px; }
+.ai-days-prev[disabled], .ai-days-next[disabled] { opacity: 0.25; cursor: default; }
 
 /* 일정 목록 */
-.ai-events { left: 0; right: 0; top: 144px; }
+.ai-events { --n: 3; left: 0; right: 0; top: 144px; }
 .ai-events::before {
-  content: ""; position: absolute; left: calc(8.33px + var(--k1) * 0.2021); top: 0; width: 2px; height: 146px; background: #e6ecf2;
+  content: ""; position: absolute; left: calc(8.33px + var(--k1) * 0.2021); top: 0; width: 2px; height: calc(var(--n) * 54px - 16px); background: #e6ecf2;
 }
 .ai-events li { position: relative; height: 54px; padding-left: calc(73.08px + var(--k1) * 0.0885); }
 .ai-events li > :first-child { position: absolute; left: calc(25.08px + var(--k1) * 0.0885); top: 0; }
 .ai-events .t-16m { color: var(--text-body); white-space: nowrap; }
 .ai-ev-date { margin-top: -3px; color: #83878b; white-space: nowrap; }
+.ai-ev-art { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--text-title); }
 .ai-google { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
 .ai-google img { position: absolute; left: -2.22px; top: -2.22px; width: 44.44px; height: 44.44px; }
 

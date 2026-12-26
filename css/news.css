@@ -79,13 +79,19 @@
 .nw-metu--20 img { left: -1.11px; top: -1.11px; width: 22.43px; height: 22.22px; }
 
 /* 주제 칩 */
-.nw-topics { display: flex; align-items: center; margin: 12px 16px 0; }
-.nw-filter { flex: none; width: 32px; height: 32px; }
+.nw-topics { display: flex; align-items: center; margin-top: 12px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.nw-topics::-webkit-scrollbar { display: none; }
+.nw-filter { flex: none; width: 32px; height: 32px; margin-right: 4px; }
 .nw-topic {
   flex: none; height: 32px; margin-left: 8px; padding: 0 12px; border-radius: 999px;
   background: var(--card); color: var(--text-badge); white-space: nowrap;
 }
-.nw-topic--14 { margin-left: 12px; padding: 0 14px; }
+.nw-topic--14 { padding: 0 14px; }
+.nw-topic[aria-pressed="true"] { background: #30353f; color: var(--text-ondark); }
+/* 고른 종목에 그 주제 소식이 없을 때: 칩 줄 아래 72 */
+.nw-none { padding: 72px 16px 0; text-align: center; }
+.nw-none p { color: #83878b; word-break: keep-all; }
+.nw-none button { margin-top: 8px; color: var(--brand); }
 
 /* ── 종목별 뉴스 묶음 ─────────────────────── */
 .nw-group { margin-top: 20px; }

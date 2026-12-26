@@ -111,6 +111,41 @@ export const SCENES = {
     }
     await T.tap('.nw-hold', 0); await T.eq(on, '전체'); await T.eq(`document.querySelectorAll('#news-list > .nw-group:not([hidden])').length`, 6, '전체로 되돌림');
   },
+  async 뉴스_주제(T) {
+    const shown = `[...document.querySelectorAll('#news-list > .nw-group:not([hidden])')].map((g) => g.dataset.kind).join('|')`, rows = `[...document.querySelectorAll('#news-list li')].filter((e) => e.getClientRects().length).length`, on = `[...document.querySelectorAll('.nw-topic[aria-pressed="true"]')].map((b) => b.textContent).join('|')`, subs = `[...document.querySelectorAll('.nw-gsub')].map((e) => e.textContent).join('|')`;
+    await T.open('news'); await T.eq(rows, 15, '처음 기사 수'); const before = await T.c.ev(subs);
+    await T.tap('금리'); await T.eq(on, '금리'); await T.eq(shown, '미국S&P500배당귀족|종합채권(A-이상)액티브'); await T.eq(rows, 3, '금리 기사'); await T.has('금리 소식 1개', '금리 소식 2개');
+    await T.tap('.nw-hold', 2); await T.eq(shown, ''); await T.has('METU에는 금리 소식이 아직 없어요.'); await T.tap('금리 소식 모두 보기'); await T.eq(rows, 3, '모두 보기'); await T.eq(`document.querySelector('.nw-hold--all').getAttribute('aria-pressed')`, 'true', '전체로');
+    await T.tap('호르무즈 해협'); await T.eq(shown, '반도체TOP10레버리지|미국소비트렌드액티브|종합채권(A-이상)액티브', '반도체가 맨 위'); await T.has('호르무즈 해협 23일 만에 열려'); await T.tap('관세'); await T.eq(rows, 3, '관세 기사'); await T.tap('관세'); await T.eq(on, ''); await T.eq(rows, 15, '다시 누르면 풀림'); await T.eq(subs, before, '묶음 설명도 처음으로'); await T.not('관세 걱정에');
+    await T.tap('.nw-hold', 3); await T.tap('주제 더 보기'); await T.at('news + dlg-topic'); await T.eq(`document.querySelector('[data-act="topic-go"]').disabled`, true, '안 고르면 못 누름'); await T.tap('호르무즈 해협'); await T.has('호르무즈 소식 3개 보기'); await T.tap('반도체'); await T.has('반도체 소식 3개 보기'); await T.tap('반도체 소식 3개 보기'); await T.at('news'); await T.eq(on, '반도체', '없던 칩이 생김'); await T.eq(rows, 3, '버튼에 적힌 개수대로'); await T.tap('.nw-topic[aria-pressed="true"]'); await T.eq(`document.querySelectorAll('.nw-topics [data-more]:not([hidden])').length`, 0, '풀면 사라짐');
+    await T.tap('배당귀족 편입'); await T.at('briefing'); await T.back(); await T.tap('금리'); await T.tap('주제 더 보기'); await T.eq(`document.querySelector('#dlg-topic [aria-pressed="true"]').textContent`, '금리', '고른 것을 이어받음'); await T.tap('전체 보기'); await T.at('news'); await T.eq(rows, 15, '전체 보기');
+    await T.tap('금리'); await T.c.ev(`Nov.go('help')`); await T.settle(); await T.tap('분배금은 언제 들어오나요?'); await T.at('help-answer'); await T.back(); await T.back(); await T.at('news'); await T.eq(rows, 3, '다른 화면에 다녀와도 그대로');
+  },
+  async 지수_상세(T) {
+    await T.open('news'); await T.tap('a[href="#/index-kosdaq"]'); await T.at('index-kosdaq'); await T.has('어제보다 -19.16 (-1.6%)', '알테오젠', '바이오 28%'); await T.tap('CoRE 코스닥150'); await T.at('detail'); await T.back(); await T.at('index-kosdaq'); await T.tap('1년'); await T.eq(`[...document.querySelectorAll('[data-screen="index-kosdaq"] .idx-period [aria-pressed="true"]')].map((b) => b.textContent.trim()).join()`, '1년'); await T.back(); await T.at('news');
+    await T.tap('a[href="#/index-sp500"]'); await T.at('index-sp500'); await T.has('밤 10시 30분에 열려요', '캐터필러'); await T.back(); await T.at('news'); await T.stack('news');
+  },
+  async 캘린더_넘기기(T) {
+    const days = `[...document.querySelectorAll('.ai-days-track > span')].slice(1, 8).map((e) => e.lastChild.textContent).join()`, events = `[...document.querySelectorAll('.ai-events')].filter((e) => !e.hidden).map((e) => e.innerText).join('')`, whole = `document.querySelector('.ai-days-track').innerHTML`;
+    await T.open('ai'); const first = await T.c.ev(whole), list = await T.c.ev(events); await T.tap('다음 날짜'); await T.eq(days, '1,2,3,4,5,6,7'); await T.has('미국 4월 CPI 발표'); await T.tap('이전 날짜'); await T.eq(whole, first, '처음 주로 돌아오면 그대로'); await T.eq(events, list, '일정도 그대로'); await T.tap('이전 날짜'); await T.eq(days, '18,19,20,21,22,23,24'); await T.has('SK하이닉스 실적발표'); await T.eq(`document.querySelector('.ai-days-prev').disabled`, true, '앞은 여기까지');
+    for (let i = 0; i < 4; i++) { await T.tap('다음 날짜'); await T.eq(`[...document.querySelectorAll('.ai-events')].filter((e) => !e.hidden).length`, 1, '일정 목록 하나'); } await T.eq(days, '15,16,17,18,19,20,21'); await T.has('엔비디아 실적발표', '한국은행 금리 결정'); await T.eq(`document.querySelector('.ai-days-next').disabled`, true, '뒤는 여기까지');
+  },
+  async 펼치기(T) {
+    await T.open('insider'); for (let i = 0; i < 6; i++) await T.tap('펼치기'); await T.eq(`[...document.querySelectorAll('.ins-timeline')].filter((e) => e.getClientRects().length).length`, 7, '일곱 장 모두'); await T.has('3만 5천원에 8,400만원만큼 판매예정이에요.', '44,100원에 700만원만큼 구매했어요.'); await T.tap('접기', 6); await T.not('44,100원에 700만원만큼 구매했어요.');
+    const more = `[data-toggle-rows="dt-shares"]`, top = `Math.round(document.querySelector('${more}').getBoundingClientRect().top)`;
+    await T.open('detail'); await T.tap(more); await T.has('그 밖 62곳', '8,800원'); await T.eq(`[...document.querySelectorAll('.dt-shares li > p:last-child')].reduce((n, p) => n + Number(p.textContent.replace(/[\\d.]+%/, '').replace(/\\D/g, '')), 0)`, 10000, '나눠 담은 돈의 합'); await T.eq(`document.querySelector('${more}').innerText.trim()`, '접기'); await T.c.ev(`document.querySelector('${more}').scrollIntoView({ block: 'center' })`); await T.wait(60); const was = await T.c.ev(top); await T.tap(more); await T.wait(120); await T.eq(`Math.abs(${top} - ${was}) <= 1`, true, '접어도 버튼이 제자리'); await T.not('그 밖 62곳'); await T.eq(`document.querySelector('${more}').innerText.trim()`, '더보기');
+  },
+  async 기사_원문(T) {
+    await T.open('article'); await T.tap('원문 보기'); await T.at('article + dlg-source'); await T.has('한국경제에서 볼까요?'); await T.eq(`(() => { const a = document.querySelector('#dlg-source a'); return [a.target, a.rel, new URL(a.href).hostname].join(); })()`, '_blank,noopener noreferrer,www.hankyung.com', '새 창으로 신문사'); await T.tap('닫기'); await T.at('article');
+  },
+  async 전화_상담(T) {
+    await T.open('help'); await T.tap('전화 상담'); await T.at('call'); await T.has('지금 바로 · 10분 안'); await T.tap('내일 오전 10시'); await T.not('10분 안'); await T.tap('바꾸기'); await T.at('fix-info'); await T.back(); await T.at('call'); await T.eq(`document.querySelector('[data-call] [aria-checked="true"]').innerText.trim()`, '내일 오전 10시', '다녀와도 고른 때 그대로'); await T.tap('전화 요청하기'); await T.at('call-done'); await T.stack('help', 'call-done'); await T.has('내일 오전 10시에 상담원이 전화드려요.', '고객센터'); await T.tap('확인'); await T.at('help');
+    await T.open('privacy-officer'); await T.tap('전화 상담'); await T.at('call'); await T.tap('전화 요청하기'); await T.at('call-done'); await T.has('10분 안에 상담원이 전화드려요.', '개인정보 담당자'); await T.back(); await T.at('privacy-officer');
+  },
+  async 정보_내역(T) {
+    const rows = `[...document.querySelectorAll('#use-list li')].filter((e) => !e.hidden).length`;
+    await T.open('privacy'); await T.tap('내 정보를 쓴 내역'); await T.at('privacy-log'); await T.eq(rows, 10); await T.tap('증권사에 전함'); await T.eq(rows, 4); await T.eq(`document.querySelector('#use-list [data-count]').textContent`, '4번', '건수'); await T.tap('노브가 씀'); await T.eq(rows, 6); await T.tap('정보 이용 멈추기'); await T.at('stop'); await T.back(); await T.at('privacy-log'); await T.eq(rows, 6, '거른 채로');
+  },
   async 검색_필터(T) {
     await T.open('news'); await T.tap('.nw-search'); await T.at('search'); await T.type('[data-search] input', '전고체'); await T.enter(); await T.at('list'); await T.eq(`document.getElementById('q').value`, '전고체', '검색어가 목록으로'); await T.back(); await T.at('search'); await T.has('전고체'); await T.eq(`document.querySelector('[data-recent] li a').textContent`, '전고체', '최근 검색 맨 앞'); await T.shot('search'); await T.tap('전고체 지우기'); await T.not('전고체'); await T.tap('전체 삭제'); await T.eq(`document.querySelector('[data-recent]').hidden`, true, '최근 검색 비움'); await T.shot('search0');
     await T.tap('가스터빈'); await T.at('list'); await T.tap('필터'); await T.at('list + dlg-filter'); await T.has('24개 상품 보기'); await T.tap('카테고리'); await T.tap('배당'); await T.has('18개 상품 보기'); await T.shot('filter'); await T.tap('주식 지우기'); await T.has('24개 상품 보기'); await T.tap('자산'); await T.eq(`[...document.querySelectorAll('#flt-1 [aria-checked="true"]')].length`, 0, '칩을 지우면 고른 것도 풀림'); await T.tap('초기화'); await T.has('60개 상품 보기'); await T.eq(`[...document.querySelectorAll('.flt-cats i')].filter(i=>!i.hidden).length`, 0, '점도 모두 사라짐'); await T.shot('filter0'); await T.tap('상품 보기'); await T.at('list');
