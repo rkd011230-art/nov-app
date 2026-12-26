@@ -216,6 +216,13 @@ export const SCENES = {
     const four = '[data-fav="NOVA 200인버스2X"]', on = `[...new Set([...document.querySelectorAll('${four}')].map(e=>e.getAttribute('aria-pressed')))]`;
     await T.open('watch'); await T.tap('.wt-picks [data-fav="CoRE 미국S&P500"]'); await T.eq(`document.querySelectorAll('.wt-picks ${four}').length`, 1, '관심의 인기 4위'); await T.c.ev(`document.querySelector('.wt-picks ${four}').click()`); await T.eq(on, ['true'], '홈의 하트도 켜짐'); await T.eq(`document.querySelector('.wt-row').innerText.replace(/\\s+/g,' ').includes('NOVA 200인버스2X')`, true, '맨 위 줄'); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.tap('.picks [data-fav="NOVA 200인버스2X"]'); await T.eq(on, ['false'], '홈에서 끄면 관심도 꺼짐');
   },
+  async 홈_뉴스_카드(T) {
+    await T.open(); await T.has('호르무즈 해협 개방,', '반도체 랠리'); await T.eq(`(()=>{const c=document.querySelector('.news-card--1').getBoundingClientRect(),i=document.querySelector('.news-card--1 img'),b=i.getBoundingClientRect();return [i.naturalWidth,b.left-c.left,b.top-c.top,b.width,b.height].map(Math.round)})()`, [348, 67, 70, 116, 116], '1번 카드 그림');
+    await T.tap('호르무즈 해협 개방'); await T.at('briefing'); await T.back(); await T.at('home');
+    const seen = `Math.round(document.querySelector('[data-screen="home"]').scrollTop)`, side = `Math.round(document.querySelector('.news').scrollLeft)`;
+    await T.c.ev(`document.querySelector('.news-card--3').scrollIntoView({block:'center',inline:'center',behavior:'instant'})`); await T.wait(100); await T.tap('저축식 투자의 시작!'); await T.at('basics'); await T.stack('home', 'basics'); const y = await T.c.ev(seen), x = await T.c.ev(side);
+    await T.back(); await T.at('home'); await T.eq(`[${seen},${side},${y} > 0,${x} > 0]`, [y, x, true, true], '보던 자리로 돌아옴');
+  },
   async 내부자_자리(T) {
     // 일곱 장 모두, 접어도 펼쳐도 같은 자리
     const at = `(()=>[...new Set([...document.querySelectorAll('.ins-card')].map(k=>{const b=k.getBoundingClientRect(),r=(s)=>k.querySelector(s).getBoundingClientRect(),l=r('.ins-logo'),n=r('.ins-name'),p=r('.ins-role'),v=r('.ins-val'),t=r('.ins-toggle');return [l.left-b.left,l.top-b.top,l.width,l.height,n.left-b.left,n.top-b.top,p.left-b.left,p.top-b.top,b.right-v.right,v.top-b.top,b.right-t.right,t.top-b.top,t.width,t.height].map(x=>Math.round(x*10)/10).join(' ')}))])()`;
@@ -224,6 +231,13 @@ export const SCENES = {
     for (let i = 0; i < 6; i++) await T.tap('펼치기'); await T.eq(`document.querySelectorAll('.ins-card.is-open').length`, 7, '모두 펼침'); await T.eq(at, want, '펼쳐도 같은 자리'); await T.eq(clear, 0, '펼쳐도 안 겹침');
     await T.eq(`[...new Set([...document.querySelectorAll('.ins-card')].map(k=>{const m=(s)=>{const b=k.querySelector(s).getBoundingClientRect();return b.left+b.width/2-k.getBoundingClientRect().left};return ['.ins-logo','.ins-line','.ins-line--done','.ins-dot'].map(m).join(' ')}))]`, ['38 38 38 38'], '로고·줄·점이 한 세로선');
     await T.eq(`[...document.querySelectorAll('.ins-card')].filter(k=>{k.scrollIntoView({block:'center',behavior:'instant'});const b=k.getBoundingClientRect();const e=document.elementsFromPoint(b.left+38,b.top+56).filter(x=>x.matches('.ins-logo'));return getComputedStyle(k.querySelector('.ins-logo')).zIndex!=='1'||!e.length}).length`, 0, '줄이 로고 뒤로 들어감');
+  },
+  async 분배금과_금액(T) {
+    await T.open('detail'); await T.has('5월 8일까지 구매하면', '1주당 약 110원을 받아요.'); await T.tap('.dt-pay-more button');
+    await T.eq(`(()=>{const r=[...document.querySelectorAll('#pay-rows > li')].filter(e=>e.getClientRects().length).map(e=>[e.classList.contains('dt-year'),Math.round(parseFloat(e.lastElementChild.textContent)*10)]),y=r.findIndex((x,i)=>i&&x[0]);return [r.length,r[0][1],r.slice(1,y).reduce((s,x)=>s+x[1],0)]})()`, [14, 74, 74], '줄 수·2026년·달의 합');
+    // 110원 ÷ 7,560원 = 1.5%, 3월 150원 = 2.0%: 분배금 내역 화면과 맞다
+    await T.open('dividends'); await T.has('110원', '150원');
+    await T.open('ai'); await T.has('총 4,600만원 구매'); await T.eq(`(()=>{const r=(s)=>document.querySelector(s).getBoundingClientRect();return [r('.ai-ins-buy').left-r('.ai-ins-role').right>=7,r('.ai-ins-help').left-r('.ai-ins-buy').right>=8]})()`, [true, true], '직책·금액·물음표 사이');
   },
   async 누르는_자리(T) {
     // 글자 가운데에서 위·아래로 벗어난 곳을 눌러도 눌린다 (보이는 크기는 그대로)

@@ -61,10 +61,10 @@
     'pay big':        ['.dt-pay-big', null, 2678, null, 52],
     'pay desc':       ['.dt-pay-desc', null, 2740, null, 40],
     'pay 2026':       ['.dt-pay-table li', 16, 2830, 328, 21],
-    'pay 11월':       ['.dt-pay-table li:nth-child(2)', 16, 2875, 328, 21],
+    'pay 5월':        ['.dt-pay-table li:nth-child(2)', 16, 2875, 328, 21],
     'pay chip':       ['.dt-pay-chip', 52, 2876, 55, 20],
-    'pay 10월':       ['.dt-pay-table li:nth-child(3)', 16, 2912, 328, 21],
-    'pay 9월':        ['.dt-pay-table li:nth-child(4)', 16, 2949, 328, 21],
+    'pay 4월':        ['.dt-pay-table li:nth-child(3)', 16, 2912, 328, 21],
+    'pay 3월':        ['.dt-pay-table li:nth-child(4)', 16, 2949, 328, 21],
     'pay more':       ['.dt-pay-more', 0, 2999, 360, 52],
     'pay more btn':   ['.dt-pay-more button', 144, 3009, 80, 32],
     'inv title':      ['.dt-inv-title h2', 16, 3131, null, 25],
@@ -111,9 +111,9 @@
       var btn = S.querySelector('[data-toggle-rows]'), ul = d.getElementById('pay-rows');
       var h0 = ul.getBoundingClientRect().height; btn.click();
       var h1 = ul.getBoundingClientRect().height;
-      // 펼침 Figma 360 `1955:6922`: 8월 2986, 2025년 3290, 12월 3335, 더보기 3385
+      // 펼침 Figma 360 `1955:6922`: 2월 2986, 2025년 3068, 6월 3335, 더보기 3385
       var top = function (el) { return Math.round((el.getBoundingClientRect().top - app.top) * 100) / 100; };
-      r.push('open rows: 8월 ' + top(ul.children[4]) + ' / 2025년 ' + top(ul.children[12]) + ' / 12월 ' + top(ul.children[13]) + ' / 더보기 ' + top(S.querySelector('.dt-pay-more')) + '  (Figma 2986 / 3290 / 3335 / 3385)');
+      r.push('open rows: 2월 ' + top(ul.children[4]) + ' / 2025년 ' + top(ul.children[6]) + ' / 6월 ' + top(ul.children[13]) + ' / 더보기 ' + top(S.querySelector('.dt-pay-more')) + '  (Figma 2986 / 3068 / 3335 / 3385)');
       r.push('toggle: open=' + ul.classList.contains('is-open') + ' aria=' + btn.getAttribute('aria-expanded') + ' label=' + btn.querySelector('span').textContent + ' h ' + Math.round(h0) + '->' + Math.round(h1));
       btn.click();
       r.push('toggle back: open=' + ul.classList.contains('is-open') + ' label=' + btn.querySelector('span').textContent);
