@@ -267,14 +267,57 @@ export const SCENES = {
     const CORE = 'CoRE 미국S&P500 배당귀족커버드콜(합성)', EQ = 'EQUIS 미국S&P500 배당귀족커버드콜(합성)';
     const box = '.product, .pick-card, .watch-card, .wt-row', price = '.product-price, .pick-price, .wt-price, .watch-price .t-20s';
     const all = (name) => `[...new Set([...document.querySelectorAll('[data-fav], [data-item]')].filter((e) => (e.dataset.fav || e.dataset.item) === ${JSON.stringify(name)}).map((e) => e.closest('${box}')).filter(Boolean).map((b) => b.querySelector('${price}').textContent + ' ' + b.innerHTML.match(/([\\d.]+%)/)[1]))]`;
-    await T.open(); await T.eq(all(CORE), ['7,560원 2.23%'], 'CoRE (합성) 홈·관심'); await T.eq(all(EQ), ['7,560원 1.1%'], 'EQUIS (합성) 홈·관심·내 투자');
-    await T.eq(`document.querySelectorAll('[data-fav="${EQ}"]').length`, 3, 'EQUIS (합성) 이 있는 곳: 홈·관심·내 투자');
+    await T.open(); await T.eq(all(CORE), ['7,560원 2.23%'], 'CoRE (합성) 홈·관심·목록'); await T.eq(all(EQ), ['7,560원 1.1%'], 'EQUIS (합성) 홈·관심·목록·내 투자');
+    await T.eq(`document.querySelectorAll('[data-fav="${EQ}"]').length`, 4, 'EQUIS (합성) 이 있는 곳: 홈·관심·목록·내 투자');
     // 다른 상품도 두 화면에 있으면 값이 하나다
     await T.eq(`[...new Set([...document.querySelectorAll('[data-fav]')].map((e) => e.dataset.fav))].filter((n) => new Set([...document.querySelectorAll('[data-fav]')].filter((e) => e.dataset.fav === n).map((e) => e.closest('${box}')).filter(Boolean).map((b) => b.querySelector('${price}').textContent)).size > 1)`, [], '가격이 둘인 상품');
     await T.has('+2.23%', '+82 (1.1%)'); await T.tap('관심목록'); await T.at('watch'); await T.has('+250 (2.23%)', '+82 (1.1%)'); await T.not('5,430원');
     await T.tap('.wt-row a'); await T.at('detail'); await T.has('7,560원', '250원 (+2.23%)'); await T.tap('구매하기'); await T.at('order-buy'); await T.has('7,560원 (+2.23%)', '1주에 7,560원', '어제보다 250원 올랐어요');
     await T.open('order-sell'); await T.has('7,560원 (+2.23%)');
     await T.open('invest'); await T.eq(`[...document.querySelectorAll('.wallet-card')].filter((e) => e.textContent.includes('커버드콜(합성)')).map((e) => e.querySelector('b').textContent)`, ['7,560원'], '내 투자의 EQUIS (합성)');
+  },
+  async 상품_자료와_화면(T) {
+    // 화면에 적힌 가격·오른 돈·%·오르내림 색 = 누르면 열리는 상품의 js/products.js 값. 홈 관심목록 카드는 % 만 적는다. 다른 것이 있으면 그 자리를 돌려준다
+    await T.open(); await T.c.ev(`window.__differ = (root, sel) => [...root.querySelectorAll(sel)].filter((b) => !b.hidden).map((b) => {
+      const D = NovData, bare = (s) => s.replace(/\\s/g, ''), link = b.querySelector('.product-link'), id = link.getAttribute('href').split('?p=')[1], p = id ? D.byId[id] : D.list[0];
+      const price = b.querySelector('.product-price, .pick-price, .wt-price, .watch-price .t-20s').textContent, move = b.querySelector('.product-change, .pick-info > .t-12m, .wt-chg, .watch-price .t-13m');
+      const up = p.p[1] >= 0, probe = document.body.appendChild(document.createElement('i')); probe.className = up ? 'is-up' : 'is-down'; const color = getComputedStyle(probe).color; probe.remove();
+      const bad = [];
+      if (D.byName(b.dataset.item || b.querySelector('[data-fav]').dataset.fav) !== p || !bare(p.n).includes(bare(link.textContent))) bad.push('다른 상품이 열림');
+      if (price !== D.won(p.p[0])) bad.push(price + ' ≠ ' + D.won(p.p[0]));
+      if (move.textContent.trim() !== (b.matches('.watch-card') ? D.today(p) : D.change(p))) bad.push(move.textContent + ' ≠ ' + D.change(p));
+      if (move.classList.contains('is-up') !== up || move.classList.contains('is-down') === up || (root === document && getComputedStyle(move).color !== color)) bad.push('색');
+      return bad.length ? p.id + ': ' + bad.join(' · ') : '';
+    }).filter(Boolean); 1`);
+    const PLACES = [['home', '.watch-card', 3, '홈 관심목록'], ['home', '.pick-card', 4, '홈 추천'], ['watch', '.wt-row', 5, '관심 화면의 줄'], ['watch', '.pick-card', 4, '관심 추천'], ['list', '.product', 10, '목록']];
+    // index.html 에 적힌 그대로(js 가 다시 그리기 전)와 지금 화면
+    await T.c.ev(`fetch('/').then((r) => r.text()).then((t) => { window.__written = new DOMParser().parseFromString(t, 'text/html'); return 1; })`);
+    for (const [screen, box, n, label] of PLACES) {
+      const sel = `[data-screen="${screen}"] ${box}`;
+      await T.eq(`__written.querySelectorAll('${sel}').length`, n, `${label}: 적힌 수`); await T.eq(`__differ(__written, '${sel}')`, [], `${label}: 적힌 값`); await T.eq(`__differ(document, '${sel}')`, [], `${label}: 화면 값`);
+    }
+    await T.eq(`__differ(document, '[data-screen="list"] .product')`, [], '목록 31개');
+    // 진짜로 눌러 열린 상세의 이름·가격
+    for (const [screen, box, , label] of PLACES) {
+      await T.c.ev(`Nov.go('${screen}')`); await T.settle(); const last = `[...document.querySelectorAll('[data-screen="${screen}"] ${box}')].filter((e) => !e.hidden)[1]`, want = await T.c.ev(`((b) => [NovData.byName(b.dataset.item || b.querySelector('[data-fav]').dataset.fav).n, b.querySelector('.product-price, .pick-price, .wt-price, .watch-price .t-20s').textContent])(${last})`);
+      await T.tap(`[data-screen="${screen}"] ${box} .product-link`, 1); await T.at('detail'); await T.eq(`[document.querySelector('.dt-name').textContent, document.querySelector('.dt-price').textContent]`, want, `${label}: 눌러 열린 상세`); await T.back();
+    }
+    // 하트를 껐다 켜거나 새로 켜도 값이 같고, 이름과 등락이 겹치지 않는다(4 넘게 떨어짐)
+    const CORE = 'CoRE 미국S&P500 배당귀족커버드콜(합성)', WEEK = 'CoRE 미국S&P500위클리커버드콜', heart = (name) => `[data-fav="${name}"]`;
+    const seen = `[...document.querySelectorAll('.wt-row')].filter((e) => e.getClientRects().length)`, left = (e) => `${e}.getBoundingClientRect().left`;
+    const sound = async (n, label) => {
+      await T.at('watch'); await T.eq(`${seen}.length`, n, `${label}: 보이는 줄`);
+      await T.eq(`${seen}.filter((e) => e.querySelector('.wt-name').getBoundingClientRect().right + 4 > ${left(`e.querySelector('.wt-chg')`)}).map((e) => e.dataset.item)`, [], `${label}: 이름과 등락이 겹친 줄`);
+      await T.eq(`__differ(document, '.wt-row').concat(__differ(document, '.watch-card'))`, [], `${label}: 줄과 홈 카드의 값`);
+    };
+    // 목록에서 이름이 비슷한 두 상품을 함께 켠다: 서로 다른 이름으로 보인다
+    await T.at('list'); await T.tap(heart(CORE)); await T.eq(`document.querySelector('.wt-row').dataset.item`, 'NOVA 코스피고배당', 'CoRE (합성)을 끔'); await T.tap(heart(CORE)); await T.tap(heart(WEEK)); await T.shot('fav-week-list');
+    await T.eq(`[...document.querySelectorAll('.wt-row')].slice(0, 2).map((e) => [e.dataset.item, e.querySelector('.wt-name').textContent])`, [[WEEK, '미국S&P500위클리커버드콜'], [CORE, '미국S&P500 배당귀족커버드콜']], '함께 켠 두 줄');
+    await T.c.ev(`Nov.go('watch')`); await T.settle(); await sound(6, '둘을 함께 켬'); await T.shot('fav-week-watch');
+    await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.eq(`[...document.querySelectorAll('.watch-card .product-link')].slice(0, 2).map((e) => e.textContent)`, ['미국S&P500위클리커버드콜', '미국S&P500 배당귀족커버드콜'], '홈 카드의 이름'); await T.shot('fav-week-home');
+    // 31개를 모두 껐다가 켠다. 하나 켤 때마다 맨 앞에 오는 홈 카드의 이름과 가격도 본다
+    await T.eq(`(() => { const all = [...document.querySelectorAll('[data-screen="list"] [data-fav]')], near = []; all.filter((b) => b.getAttribute('aria-pressed') === 'true').forEach((b) => b.click()); all.forEach((b) => { b.click(); const e = document.querySelector('.watch-card'), r = document.createRange(); r.selectNodeContents(e.querySelector('.product-link')); if (r.getBoundingClientRect().right + 4 > ${left(`e.querySelector('.watch-price')`)}) near.push(b.dataset.fav); }); return near; })()`, [], '홈 카드의 이름과 가격이 겹친 상품');
+    await T.c.ev(`Nov.tab('watch')`); await T.settle(); await sound(31, '모두 켬'); await T.shot('fav-all-watch');
   },
   async 로고(T) {
     // 다른 회사의 로고는 쓰지 않는다: 있는 자리마다 새 그림이 깨지지 않고 제 크기로 보인다
@@ -285,6 +328,7 @@ export const SCENES = {
     await T.open(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"][data-v="1"]'); await T.at('invest + dlg-theme'); await T.wait(400); for (let i = 0; i < 2; i++) await T.c.ev(`document.querySelector('#dlg-theme [data-fav="METU"]').click()`); // 뒤에 있는 카드라 한 번은 앞으로 나오고, 한 번 더 눌러야 하트다
     await T.back(); await T.at('home'); await T.c.ev(`Nov.tab('watch')`); await T.settle(); await loaded('.wt-row[data-item="METU"] img'); await T.eq(pics('.wt-row[data-item="METU"] img'), ['news/logo-m.svg true 40 40'], 'METU 관심 줄'); await T.shot('logo-watch');
     await T.c.ev(`Nov.tab('home')`); await T.settle(); await loaded('.watch-list .logo-box--metu img'); await T.eq(pics('.watch-list .logo-box--metu img'), ['news/logo-m.svg true 16 16'], 'METU 홈 카드'); await T.shot('logo-home');
+    await T.open('detail?p=metu'); await loaded('.dt-info-logo'); await T.eq(pics('.dt-info-logo'), ['news/logo-m.svg true 28 28'], 'METU 상세'); await T.shot('logo-detail');
     // AI: 은행 칩, 캘린더의 모든 주. 일정마다 그 상품의 로고다
     await T.open('ai'); await T.tap('이전 날짜'); const week = [];
     for (let i = 0; i < 5; i++) { await loaded('.ai-events:not([hidden]) img'); week.push(...await T.c.ev(`[...document.querySelectorAll('.ai-events:not([hidden]) li')].filter((e) => e.innerText.includes('분배금')).map((e) => { const i = e.querySelector('img'); return [e.innerText.includes('위클리') ? '위클리' : 'S&P500', i.getAttribute('src').replace('assets/', ''), i.complete && i.naturalWidth > 0, i.offsetWidth].join(' '); })`)); if (i === 1) await T.shot('logo-ai'); if (i < 4) await T.tap('다음 날짜'); }
@@ -328,7 +372,6 @@ export const SCENES = {
     // 위쪽 분배율은 표의 최근 12번(예정 포함)을 더한 값
     await T.open('detail'); await T.eq(`(()=>{const m=[...document.querySelectorAll('#pay-rows > li:not(.dt-year)')].slice(0,12).map(e=>Math.round(parseFloat(e.lastElementChild.textContent)*10));return [m.length,(m.reduce((s,x)=>s+x,0)/10).toFixed(1)+'%',document.querySelector('.dt-stats dd').textContent]})()`, [12, '15.4%', '15.4%'], '위쪽 분배율 = 최근 12번의 합');
     await T.open('detail'); await T.has('5월 8일까지 구매하면', '1주당 약 110원을 받아요.'); await T.tap('.dt-pay-more button');
-    await T.open('detail?p=metu'); await loaded('.dt-info-logo'); await T.eq(pics('.dt-info-logo'), ['news/logo-m.svg true 28 28'], 'METU 상세'); await T.shot('logo-detail');
     await T.eq(`(()=>{const r=[...document.querySelectorAll('#pay-rows > li')].filter(e=>e.getClientRects().length).map(e=>[e.classList.contains('dt-year'),Math.round(parseFloat(e.lastElementChild.textContent)*10)]),y=r.findIndex((x,i)=>i&&x[0]);return [r.length,r[0][1],r.slice(1,y).reduce((s,x)=>s+x[1],0)]})()`, [14, 74, 74], '줄 수·2026년·달의 합');
     // 110원 ÷ 7,560원 = 1.5%, 3월 150원 = 2.0%: 분배금 내역 화면과 맞다
     await T.open('dividends'); await T.has('110원', '150원');
