@@ -86,10 +86,12 @@
       to.appendChild(c);
     });
   }
-  // 상품 카드(box)에 적힌 값으로 관심 화면의 줄을 만든다. '(합성)' 은 처음부터 있던 줄처럼 뺀다
+  // 상품 카드(box)에 적힌 값으로 관심 화면의 줄을 만든다. '(합성)' 은 처음부터 있던 줄처럼 뺀다.
+  // 다만 빼면 이름이 같아지는 다른 상품이 있으면(목록의 'EQUIS 미국S&P500 배당귀족커버드콜') 살려 적는다
   function favRow(key, box) {
     var li = favRow0.cloneNode(true);
     var name = key.replace('(합성)', '');
+    if (name !== key && one('[data-fav="' + name + '"]')) name = key;
     var brand = BRAND[key.split(' ')[0]];
     var worded = brand.sp && name.indexOf('S&P500') >= 0; // 그림 안에 상표 이름이 적혀 있다 → 글에서는 뺀다
     var logo = one('img', li), change = one('.product-change, .pick-info > .t-12m', box), to = one('.wt-chg', li);

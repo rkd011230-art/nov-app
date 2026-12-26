@@ -122,19 +122,23 @@ export const SCENES = {
     await T.open('home'); await T.c.ev(`Nov.go('menu')`); await T.settle(); await T.c.ev(`Nov.go('me')`); await T.settle(); await T.tap('회원 탈퇴'); await T.at('leave'); await T.has('아직 자산이 남아 있어요', '21,340원'); await T.tap('위 내용을 모두 확인했어요'); await T.eq(`document.querySelector('[data-open="dlg-leave"]').disabled`, true, '자산이 있으면 탈퇴 못 함'); await T.tap('자산 정리하러 가기'); await T.at('invest'); await T.back(); await T.at('leave'); await T.has('자산을 모두 정리했어요', '이제 탈퇴할 수 있어요.', '0원'); await T.shot('leave-ok'); await T.tap('[data-open="dlg-leave"]'); await T.at('leave + dlg-leave'); await T.tap('탈퇴하기'); await T.at('leave-done'); await T.stack('home', 'leave-done'); await T.tap('확인'); await T.at('home'); await T.stack('home');
   },
   async 관심_하트(T) {
-    const CORE = 'CoRE 미국S&P500 배당귀족커버드콜(합성)', EQ = 'EQUIS 미국S&P500 배당귀족커버드콜(합성)', KOSPI = 'NOVA 코스피고배당', NASDAQ = 'NOVA 미국나스닥100타겟데일리커버드콜', KOREA = 'EQUIS 코리아고배당', BANK = 'CoRE 금융지주플러스고배당';
+    const CORE = 'CoRE 미국S&P500 배당귀족커버드콜(합성)', EQ = 'EQUIS 미국S&P500 배당귀족커버드콜(합성)', PLAIN = 'EQUIS 미국S&P500 배당귀족커버드콜', KOSPI = 'NOVA 코스피고배당', NASDAQ = 'NOVA 미국나스닥100타겟데일리커버드콜', KOREA = 'EQUIS 코리아고배당', BANK = 'CoRE 금융지주플러스고배당';
     const heart = (name) => `[data-fav="${name}"]`;
     const rows = (...want) => T.eq(`[...document.querySelectorAll('.wt-list > li')].map(e=>e.dataset.item)`, want, '관심 화면의 줄');
     const cards = (...want) => T.eq(`[...document.querySelectorAll('.watch-list [data-fav]')].map(e=>e.dataset.fav)`, want, '홈 관심목록');
     const same = (name, on) => T.eq(`[...new Set([...document.querySelectorAll('[data-fav]')].filter(e=>e.dataset.fav===${JSON.stringify(name)}).map(e=>e.getAttribute('aria-pressed')))]`, [String(on)], `${name} 하트가 모두 ${on ? '켜짐' : '꺼짐'}`);
     // 켜진 하트 = 관심 목록에 있는 상품
     const match = () => T.eq(`(()=>{const f=new Set([...document.querySelectorAll('.wt-list > li')].map(e=>e.dataset.item));return [...document.querySelectorAll('[data-fav]')].filter(e=>(e.getAttribute('aria-pressed')==='true')!==f.has(e.dataset.fav)).length})()`, 0, '목록과 어긋난 하트');
-    await T.open(); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(CORE, KOSPI, NASDAQ); await match(); await same(CORE, true); await same(EQ, false); // 처음 값
-    // 상품 목록에서 켜면 맨 위에 생기고, 같은 상품의 하트가 모두 켜진다
-    await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.tap(heart(EQ)); await T.at('list'); await same(EQ, true); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, CORE, KOSPI); await match();
+    await T.open(); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(CORE, KOSPI, NASDAQ); await match(); await same(CORE, true); await same(EQ, false); await same(PLAIN, false); // 처음 값
+    // 상품 목록에서 켜면 맨 위에 생긴다. 목록의 EQUIS 는 이름에 (합성)이 없는 다른 상품이라 (합성) 하트는 그대로다
+    await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.tap(heart(PLAIN)); await T.at('list'); await same(PLAIN, true); await same(EQ, false); await rows(PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(PLAIN, CORE, KOSPI); await match();
     await T.back(); await T.at('home'); await T.has('30,500원'); await T.shot('fav-home'); await T.tap('관심목록'); await T.at('watch'); await T.has('30,500원', '미국S&P500 배당귀족커버드콜'); await T.shot('fav-watch');
-    // 관심 화면의 추천 카드에서 끄면 줄이 빠지고, 다시 켜면 돌아온다
-    await T.tap(heart(EQ)); await same(EQ, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await T.tap(heart(EQ)); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.has('5,430원'); await T.tap(heart(EQ)); await match();
+    // 관심 화면의 추천 카드에서 켜고 끄면 같은 상품의 하트가 모두 따라 움직인다. (합성)은 이름을 살려 적어 목록의 EQUIS 와 구별된다
+    const named = (...want) => T.eq(`[...document.querySelectorAll('.wt-list > li')].slice(0, ${want.length}).map((e) => e.querySelector('.wt-name').textContent)`, want, '줄에 적힌 이름');
+    await T.tap(heart(EQ)); await same(EQ, true); await same(PLAIN, true); await rows(EQ, PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, PLAIN, CORE); await named('미국S&P500 배당귀족커버드콜(합성)', '미국S&P500 배당귀족커버드콜', '미국S&P500 배당귀족커버드콜'); await T.has('5,430원'); await match(); await T.shot('fav-both-watch');
+    await T.eq(`[...document.querySelectorAll('.wt-row')].filter((e) => e.querySelector('.wt-name').getBoundingClientRect().right + 4 > e.querySelector('.wt-chg').getBoundingClientRect().left).length`, 0, '이름과 등락이 겹치지 않음'); await T.eq(`[...document.querySelectorAll('.watch-list .watch-top p')].map((e) => e.textContent)[0]`, '미국S&P500 배당귀족커버드콜(합성)', '홈 카드의 이름');
+    await T.tap(heart(EQ)); await same(EQ, false); await same(PLAIN, true); await rows(PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await match();
+    await T.c.ev(`Nov.go('list')`); await T.settle(); await T.tap(heart(PLAIN)); await same(PLAIN, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await match(); await T.back(); await T.at('watch');
     // 상세의 하트 = 관심 목록 첫 줄
     await T.tap('.wt-row a'); await T.at('detail'); await T.tap(heart(CORE)); await same(CORE, false); await rows(KOSPI, NASDAQ, KOREA, BANK); await cards(KOSPI, NASDAQ, KOREA); await T.tap(heart(CORE)); await same(CORE, true); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK);
     // 테마 시트의 카드도 같은 하트다
