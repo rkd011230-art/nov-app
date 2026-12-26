@@ -271,6 +271,22 @@ export const SCENES = {
     await T.open('order-sell'); await T.has('7,560원 (+2.23%)');
     await T.open('invest'); await T.eq(`[...document.querySelectorAll('.wallet-card')].filter((e) => e.textContent.includes('커버드콜(합성)')).map((e) => e.querySelector('b').textContent)`, ['7,560원'], '내 투자의 EQUIS (합성)');
   },
+  async 홈_그래프(T) {
+    // 추천 카드 넷 모두 바닥에 그래프가 있다: 카드 폭 전체·높이 63·바닥에 붙음·모서리 밖은 잘림. 관심 화면과 같은 그림
+    const graphs = `[...document.querySelectorAll('[data-screen="home"] .pick-card')].map((c) => { const i = c.querySelector('.pick-spark'), a = c.getBoundingClientRect(), b = i.getBoundingClientRect(); return [c.querySelector('.chip--rank').textContent, i.src.split('/').pop(), i.complete && i.naturalWidth > 0, Math.abs(b.left - a.left) < 0.1, Math.abs(b.width - a.width) < 0.1, b.height, Math.abs(b.bottom - a.bottom) < 0.1, getComputedStyle(c).overflow]; })`;
+    const card = (n) => [`인기 ${n}위`, `card-${n}.svg`, true, true, true, 63, true, 'hidden'];
+    const look = async (label) => {
+      await T.c.ev(`document.querySelector('[data-screen="home"] .picks').scrollIntoView({ block: 'end', behavior: 'instant' })`);
+      for (let i = 0; i < 40 && !(await T.c.ev(`[...document.querySelectorAll('.pick-spark')].every((e) => e.complete)`)); i++) await T.wait(50);
+      await T.eq(graphs, [card(1), card(3), card(2), card(4)], label);
+      // 칩 글자가 그래프 선에 가리지 않게 칩은 그래프보다 위에서 끝난다
+      await T.eq(`[...document.querySelectorAll('[data-screen="home"] .pick-card')].filter((c) => c.querySelector('.chip-row').getBoundingClientRect().bottom > c.querySelector('.pick-spark').getBoundingClientRect().top + 8).length`, 0, `${label}: 칩과 겹침`);
+    };
+    await T.open(); await look('펼침'); await T.shot('home-graph');
+    await T.tap('.ov-handle'); await T.eq(`document.querySelector('.home').classList.contains('is-folded')`, true, '접힘'); await look('접힘'); await T.shot('homeb-graph');
+    // 관심 화면의 카드도 순위마다 같은 그림을 쓴다
+    await T.eq(`[...document.querySelectorAll('.wt-picks .pick-card')].map((c) => c.querySelector('.chip--rank').textContent + ' ' + c.querySelector('.wt-spark').getAttribute('src').split('/').pop())`, ['인기 1위 card-1.svg', '인기 3위 card-3.svg', '인기 2위 card-2.svg', '인기 4위 card-4.svg'], '관심 화면의 그림');
+  },
   async 관심_카드_폭(T) {
     const width = await T.c.ev('innerWidth'), height = await T.c.ev('innerHeight');
     for (const w of [320, 360, 375, 384, 393, 440]) {

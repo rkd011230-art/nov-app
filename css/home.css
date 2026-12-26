@@ -244,6 +244,7 @@
 .pick-card {
   position: relative;
   border-radius: 16px;
+  overflow: hidden; /* 바닥에 붙은 그래프가 둥근 모서리 밖으로 나오지 않게 */
   background: var(--card);
   padding: 16px 10px 63px 16px;
 }
@@ -255,8 +256,8 @@
 
 .pick-spark {
   position: absolute;
-  left: 0; top: 165px;
-  width: calc(100% + 1px); height: 58px;
+  left: 0; bottom: 0;
+  width: 100%; height: 63px;
   pointer-events: none;
 }
 

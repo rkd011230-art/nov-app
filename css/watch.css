@@ -58,6 +58,6 @@
 
 /* 추천 카드: 홈 .picks 와 같은 틀, 글자 영역 오른쪽 45 */
 .wt-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; } /* 1fr 만 쓰면 한 줄로 붙은 긴 이름이 칸을 넓혀 384px 아래에서 오른쪽 카드가 화면 밖으로 나간다 */
-.wt-picks .pick-card { overflow: hidden; padding-right: 45px; }
+.wt-picks .pick-card { padding-right: 45px; }
 .wt-pick-name { font-size: 14px; line-height: 18px; font-weight: 500; white-space: nowrap; }
 .wt-spark { position: absolute; left: 0; width: 100%; height: 63px; pointer-events: none; }
