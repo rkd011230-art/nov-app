@@ -280,6 +280,11 @@ export const SCENES = {
     await T.open(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"][data-v="1"]'); await T.at('invest + dlg-theme'); await T.wait(400); for (let i = 0; i < 2; i++) await T.c.ev(`document.querySelector('[data-fav="METU"]').click()`); // 뒤에 있는 카드라 한 번은 앞으로 나오고, 한 번 더 눌러야 하트다
     await T.back(); await T.at('home'); await T.c.ev(`Nov.tab('watch')`); await T.settle(); await loaded('.wt-row[data-item="METU"] img'); await T.eq(pics('.wt-row[data-item="METU"] img'), ['news/logo-m.svg true 40 40'], 'METU 관심 줄'); await T.shot('logo-watch');
     await T.c.ev(`Nov.tab('home')`); await T.settle(); await loaded('.watch-list .logo-box--metu img'); await T.eq(pics('.watch-list .logo-box--metu img'), ['news/logo-m.svg true 16 16'], 'METU 홈 카드'); await T.shot('logo-home');
+    // AI: 은행 칩, 캘린더의 모든 주. 일정마다 그 상품의 로고다
+    await T.open('ai'); await T.tap('이전 날짜'); const week = [];
+    for (let i = 0; i < 5; i++) { await loaded('.ai-events:not([hidden]) img'); week.push(...await T.c.ev(`[...document.querySelectorAll('.ai-events:not([hidden]) li')].filter((e) => e.innerText.includes('분배금')).map((e) => { const i = e.querySelector('img'); return [e.innerText.includes('위클리') ? '위클리' : 'S&P500', i.getAttribute('src').replace('assets/', ''), i.complete && i.naturalWidth > 0, i.offsetWidth].join(' '); })`)); if (i === 1) await T.shot('logo-ai'); if (i < 4) await T.tap('다음 날짜'); }
+    await T.eq(JSON.stringify(week), ['S&P500 watch/logo-1.svg true 40', ...Array(3).fill(['S&P500 watch/logo-1.svg true 40', '위클리 watch/logo-6.svg true 40']).flat()], 'AI 캘린더 다섯 주');
+    await loaded('.ai-chip img'); await T.eq(pics('.ai-chip img'), ['ai/chip-power.png true 28 28', 'news/logo-c.svg true 28 28'], '리밸런싱 칩');
   },
   async 홈_그래프(T) {
     // 추천 카드 넷 모두 바닥에 그래프가 있다: 카드 폭 전체·높이 63·바닥에 붙음·모서리 밖은 잘림. 관심 화면과 같은 그림
