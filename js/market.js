@@ -183,7 +183,7 @@
     var kept = shown === BASE && key === '1일';
     img.src = kept ? 'assets/detail/chart-main.svg' : D.picture(c, 358, 142);
     img.alt = (key === '1일' ? '오늘' : '최근 ' + label(key)) + ' 가격 그래프';
-    text.textContent = kept ? '250원 (+2.23%)' : c.text;
+    text.textContent = c.text;
     text.classList.toggle('is-down', !c.up);
   }
 
