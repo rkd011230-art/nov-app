@@ -102,6 +102,15 @@ export const SCENES = {
   async 탈퇴(T) {
     await T.open('home'); await T.c.ev(`Nov.go('menu')`); await T.settle(); await T.c.ev(`Nov.go('me')`); await T.settle(); await T.tap('회원 탈퇴'); await T.at('leave'); await T.has('아직 자산이 남아 있어요', '21,340원'); await T.tap('위 내용을 모두 확인했어요'); await T.eq(`document.querySelector('[data-open="dlg-leave"]').disabled`, true, '자산이 있으면 탈퇴 못 함'); await T.tap('자산 정리하러 가기'); await T.at('invest'); await T.back(); await T.at('leave'); await T.has('자산을 모두 정리했어요', '이제 탈퇴할 수 있어요.', '0원'); await T.shot('leave-ok'); await T.tap('[data-open="dlg-leave"]'); await T.at('leave + dlg-leave'); await T.tap('탈퇴하기'); await T.at('leave-done'); await T.stack('home', 'leave-done'); await T.tap('확인'); await T.at('home'); await T.stack('home');
   },
+  async 뉴스_보유종목(T) {
+    const shown = `[...document.querySelectorAll('#news-list > .nw-group:not([hidden])')].map((g) => g.dataset.kind).join('|')`, on = `[...document.querySelectorAll('.nw-hold[aria-pressed="true"]')].map((b) => b.textContent.trim()).join('|')`;
+    await T.open('news'); await T.eq(`document.querySelectorAll('#news-list > .nw-group:not([hidden])').length`, 6, '처음엔 여섯 묶음');
+    for (let i = 1; i <= 6; i++) {
+      const name = await T.c.ev(`document.querySelectorAll('.nw-hold')[${i}].textContent.trim()`);
+      await T.tap('.nw-hold', i); await T.eq(on, name, '그 칩만 켜짐'); await T.eq(shown, name, '그 종목 뉴스만');
+    }
+    await T.tap('.nw-hold', 0); await T.eq(on, '전체'); await T.eq(`document.querySelectorAll('#news-list > .nw-group:not([hidden])').length`, 6, '전체로 되돌림');
+  },
   async 검색_필터(T) {
     await T.open('news'); await T.tap('.nw-search'); await T.at('search'); await T.type('[data-search] input', '전고체'); await T.enter(); await T.at('list'); await T.eq(`document.getElementById('q').value`, '전고체', '검색어가 목록으로'); await T.back(); await T.at('search'); await T.has('전고체'); await T.eq(`document.querySelector('[data-recent] li a').textContent`, '전고체', '최근 검색 맨 앞'); await T.shot('search'); await T.tap('전고체 지우기'); await T.not('전고체'); await T.tap('전체 삭제'); await T.eq(`document.querySelector('[data-recent]').hidden`, true, '최근 검색 비움'); await T.shot('search0');
     await T.tap('가스터빈'); await T.at('list'); await T.tap('필터'); await T.at('list + dlg-filter'); await T.has('24개 상품 보기'); await T.tap('카테고리'); await T.tap('배당'); await T.has('18개 상품 보기'); await T.shot('filter'); await T.tap('주식 지우기'); await T.has('24개 상품 보기'); await T.tap('자산'); await T.eq(`[...document.querySelectorAll('#flt-1 [aria-checked="true"]')].length`, 0, '칩을 지우면 고른 것도 풀림'); await T.tap('초기화'); await T.has('60개 상품 보기'); await T.eq(`[...document.querySelectorAll('.flt-cats i')].filter(i=>!i.hidden).length`, 0, '점도 모두 사라짐'); await T.shot('filter0'); await T.tap('상품 보기'); await T.at('list');

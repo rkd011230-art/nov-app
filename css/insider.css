@@ -31,8 +31,6 @@
 .ins-card.is-open .ins-role { left: 68.53px; }
 .ins-val { right: 52.94px; top: 29px; font-size: 16px; line-height: 24px; font-weight: 600; color: #000; white-space: nowrap; }
 .ins-card.is-open .ins-val { right: 39.44px; top: 28px; }
-.ins-up2 { color: var(--up-dark); }
-.ins-down2 { color: #004ee0; }
 .ins-toggle { right: 10.89px; top: 23px; width: 29px; height: 32px; display: flex; align-items: center; justify-content: center; }
 .ins-toggle img { rotate: 90deg; }
 .ins-card.is-open .ins-toggle { right: 1.44px; top: 22px; width: 32px; }

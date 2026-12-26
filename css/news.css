@@ -89,7 +89,8 @@
 
 /* ── 종목별 뉴스 묶음 ─────────────────────── */
 .nw-group { margin-top: 20px; }
-.nw-topics + .nw-group { margin-top: 24px; }
+.nw-group:nth-child(1 of :not([hidden])) { margin-top: 24px; } /* 보유 종목 칩으로 걸러도 맨 위 묶음은 24 */
+#news-list { min-height: calc(100vh - 312px); min-height: calc(100svh - 312px); } /* 짧은 종목만 남아도 칩 줄이 손가락 밑에서 밀리지 않게 */
 .nw-ghead { position: relative; margin: 0 16px; padding-left: 26px; }
 .nw-ghead > img, .nw-ghead > .nw-metu { position: absolute; left: 0; top: 3px; }
 .nw-ghead h3 { height: 26px; padding-top: 3px; color: #30353f; white-space: nowrap; }
