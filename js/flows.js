@@ -501,9 +501,10 @@
 
   /* ── 금액 넣기: 포인트 투자(p) · 송금(s) ── */
   // 금액 화면에서는 draft 만 바뀌고, '바꾸기' 를 눌러야 now 가 된다. 그냥 뒤로 가면 원래 금액 그대로
-  var POINTS = 21340;
+  // 모인 포인트는 이 값 하나. 홈·포인트 분석·포인트 내역·금액 넣기가 모두 이것을 보고, 투자하면 그만큼 준다(새로고침하면 처음 값)
+  var points = 21340;
   var MONEY = {
-    p: { max: POINTS, now: POINTS, draft: 0, typing: false, fresh: true },
+    p: { max: points, now: points, draft: 0, typing: false, fresh: true },
     s: { max: CASH, now: 50000, draft: 0, typing: false, fresh: true }
   };
   var TO = {
@@ -522,18 +523,32 @@
     });
     all('[data-amount-ok="' + k + '"]').forEach(function (b) { b.setAttribute('aria-disabled', String(!n)); });
   }
-  // 적극투자형 기준: 고배당 52% · 반도체·AI 36% · 나머지 소비·채권 (10원 단위)
+  // 52% · 36% · 나머지, 10원 단위. 투자할 돈(고배당 | 반도체·AI | 소비·채권, 적극투자형 기준)과
+  // 모인 포인트(송금 잔돈 | 결제 잔돈 | 카드 포인트)를 같은 비율로 나눈다. 투자해도 도넛의 %는 그대로다
+  function split(n) {
+    var a = Math.min(n, Math.round(n * 0.052) * 10);
+    var b = Math.min(n - a, Math.round(n * 0.036) * 10);
+    return [a, b, n - a - b];
+  }
+  function drawSaved() {
+    var s = split(points);
+    MONEY.p.max = points;
+    bind('pt', won(points));
+    bind('pt-a', won(s[0]));
+    bind('pt-b', won(s[1]));
+    bind('pt-c', num(s[2]) + 'P');
+    all('[data-points]').forEach(function (el) { el.hidden = (el.getAttribute('data-points') === 'some') !== (points > 0); });
+  }
   function drawPoints(n) {
-    var a = Math.round(n * 0.052) * 10;
-    var b = Math.round(n * 0.036) * 10;
+    var s = split(n);
     bind('p-amt', won(n));
     bind('p-num', num(n));
-    bind('p-of', n === POINTS ? '모인 포인트 전부' : '남는 포인트 ' + won(POINTS - n));
-    bind('p-a', won(a));
-    bind('p-b', won(b));
-    bind('p-c', won(n - a - b));
-    bind('p-after', won(21340 + n));
-    bind('p-left', won(POINTS - n));
+    bind('p-of', !points ? '' : n === points ? '모인 포인트 전부' : '남는 포인트 ' + won(points - n));
+    bind('p-a', won(s[0]));
+    bind('p-b', won(s[1]));
+    bind('p-c', won(s[2]));
+    bind('p-after', won(21340 + n)); // 내 투자는 체결된 돈만 센다. 신청만 한 포인트는 아직 안 들어 있다
+    bind('p-left', won(points - n));
   }
   // 보내고 남는 돈의 1,000원 아래는 잔돈으로 모은다
   function drawSend(n) {
@@ -567,7 +582,7 @@
   function showMoney(k, first) {
     return function (dir) {
       MONEY[k].typing = false;
-      if (dir === 'push') MONEY[k].now = first;
+      if (dir === 'push') MONEY[k].now = first();
       drawMoney(k);
     };
   }
@@ -579,9 +594,14 @@
       drawMoney(k);
     };
   }
-  ENTER['point-invest'] = showMoney('p', POINTS);
+  var showPoints = showMoney('p', function () { return points; });
+  ENTER['point-invest'] = function (dir) {
+    showPoints(dir);
+    need('points', points > 0);
+    bind('p-desc', points ? '노브 AI가 성향에 맞게 나눠 담아요.' : '모인 포인트를 모두 투자했어요.\n포인트가 쌓이면 다시 투자할 수 있어요.');
+  };
   ENTER['point-amount'] = typeOn('p');
-  ENTER.send = showMoney('s', 50000);
+  ENTER.send = showMoney('s', function () { return 50000; });
   ENTER['send-amount'] = typeOn('s');
   document.addEventListener('click', function (e) {
     var chip = e.target.closest('[data-amounts] [data-v]');
@@ -600,7 +620,13 @@
       drawMoney(ok.getAttribute('data-amount-ok'));
     }
   });
-  ACT['pay-points'] = function () { certified(function () { window.Nov.finish('point-done', 'point-invest'); }); };
+  ACT['pay-points'] = function () {
+    certified(function () {
+      points -= MONEY.p.now;
+      drawSaved();
+      window.Nov.finish('point-done', 'point-invest');
+    });
+  };
   ACT.send = function () { certified(function () { window.Nov.finish('send-done', 'send'); }); };
 
   /* ── 마이데이터: 연결된 곳 ── */
@@ -1464,7 +1490,7 @@
       ['가입 정보', [['성명', ME.name], ['생년월일', ME.birth], ['전화번호', ME.phone], ['주소', ME.addr]].concat(ME.mail ? [['이메일', ME.mail]] : [], ME.job ? [['직업', ME.job]] : [])],
       ['투자 성향 설문', [['투자 유형', '적극투자형']].concat(rows('[data-doc]', function (r) { return read(r.previousElementSibling); }, function (r) { return a[r.getAttribute('data-doc')].t; }))],
       ['투자와 주문 내역', [['내 투자', '21,340원'], ['4월 14일 분배금', '110원'], ['4월 8일 판매 · CoRE 반도체TOP10레버리지 2주', '12,400원'], ['3월 16일 구매 · NOVA 미국S&P500배당귀족 1주', '3,480원'], ['3월 3일 구매 · CoRE 미국S&P500배당귀족커버드콜(합성) 1주', '7,280원']]],
-      ['포인트와 잔돈', [['모인 포인트', won(POINTS)]].concat(rows('#log-list li', function (r) { return read(one('.t-16s, .t-16m, .t-14s, .t-14m', r)); }, function (r) { return '+' + num(Number(r.getAttribute('data-n'))) + '원'; }))],
+      ['포인트와 잔돈', [['모인 포인트', won(points)]].concat(rows('#log-list li', function (r) { return read(one('.t-16s, .t-16m, .t-14s, .t-14m', r)); }, function (r) { return '+' + num(Number(r.getAttribute('data-n'))) + '원'; }))],
       ['연결한 곳에서 불러온 정보', LINKS.map(function (k) { return [BANKS[k].name + ' · ' + BANKS[k].acct, BANKS[k].no]; })]
     ];
     return (FILE.list.length ? FILE.list : [0, 1, 2, 3]).map(function (k) { return book[k]; });

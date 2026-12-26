@@ -216,6 +216,23 @@ export const SCENES = {
     const four = '[data-fav="NOVA 200인버스2X"]', on = `[...new Set([...document.querySelectorAll('${four}')].map(e=>e.getAttribute('aria-pressed')))]`;
     await T.open('watch'); await T.tap('.wt-picks [data-fav="CoRE 미국S&P500"]'); await T.eq(`document.querySelectorAll('.wt-picks ${four}').length`, 1, '관심의 인기 4위'); await T.c.ev(`document.querySelector('.wt-picks ${four}').click()`); await T.eq(on, ['true'], '홈의 하트도 켜짐'); await T.eq(`document.querySelector('.wt-row').innerText.replace(/\\s+/g,' ').includes('NOVA 200인버스2X')`, true, '맨 위 줄'); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.tap('.picks [data-fav="NOVA 200인버스2X"]'); await T.eq(on, ['false'], '홈에서 끄면 관심도 꺼짐');
   },
+  async 포인트_남은값(T) {
+    // 투자하면 모인 포인트가 줄고, 그 값을 보는 화면이 모두 같은 금액을 보인다. '내 투자' 는 체결 전이라 그대로
+    const saved = async (total) => { await T.eq(`[...new Set([...document.querySelectorAll('[data-bind="pt"]')].map(e=>e.textContent))]`, [total], '모인 포인트가 모두 같음'); await T.eq(`(()=>{const n=(k)=>+document.querySelector('[data-bind="'+k+'"]').textContent.replace(/\\D/g,'');return n('pt-a')+n('pt-b')+n('pt-c')===n('pt')})()`, true, '세 갈래의 합'); };
+    const home = async (total) => { await T.at('home'); await T.eq(`[document.querySelector('.ov-amount').textContent,document.querySelector('.sum-amount').textContent]`, [total, '21,340원'], '홈의 포인트와 내 투자'); await saved(total); };
+    const amount = async (n) => { await T.tap('투자할 금액 바꾸기'); await T.at('point-amount'); for (const d of n) await T.tap(`[data-key="${d}"]`); };
+    await T.open(); await home('21,340원'); await T.has('투자 가능한 포인트가 모였어요.');
+    await T.tap('투자하기'); await amount('15'); await T.has('10원', '5원', '0원'); await T.tap('1만 원'); await T.tap('10,000원으로 바꾸기'); await T.tap('10,000원 투자하기'); await T.at('point-done'); await T.has('남은 포인트', '11,340원'); await T.tap('처음으로 돌아가기'); await home('11,340원'); await T.has('투자 가능한 포인트가 모였어요.'); await T.shot('points-part-home');
+    await T.tap('지금 투자가능한 포인트'); await T.at('points'); await T.has('11,340원', '5,900원', '4,080원', '1,360P'); await T.shot('points-part'); await T.tap('포인트 투자하기'); await T.has('모인 포인트 전부', '11,340원 투자하기', '32,680원');
+    // 넣을 수 있는 금액도 남은 포인트까지
+    await amount(''); await T.has('모인 포인트 11,340원까지 넣을 수 있어요.'); await T.tap('2만 원'); await T.has('11,340원으로 바꾸기'); for (const d of '99999') await T.tap(`[data-key="${d}"]`); await T.has('11,340원으로 바꾸기', '모인 포인트 전부'); await T.tap('11,340원으로 바꾸기'); await T.tap('11,340원 투자하기'); await T.at('point-done'); await T.stack('home', 'points', 'point-done');
+    // 다 투자하면 더 누를 수 없다
+    await T.back(); await T.at('points'); await T.has('0원', '0P'); await saved('0원'); await T.shot('points-none'); await T.tap('포인트 투자하기'); await T.at('point-invest'); await T.has('모인 포인트를 모두 투자했어요.', '포인트가 쌓이면 다시 투자할 수 있어요.', '0원 투자하기'); await T.not('노브 AI가 성향에', '모인 포인트 전부', '남는 포인트'); await T.shot('invest-none');
+    await T.eq(`document.querySelector('[data-act="pay-points"]').disabled`, true, '0원이면 못 누름'); await T.tap('0원 투자하기'); await T.at('point-invest'); await T.tap('투자할 금액 바꾸기'); await T.at('point-invest');
+    await T.back(); await T.back(); await home('0원'); await T.has('모인 포인트를 모두 투자했어요.'); await T.not('포인트가 모였어요.'); await T.shot('points-none-home');
+    await T.tap('투자 개요 접기'); await T.wait(500); await T.eq(`[...document.querySelectorAll('.ovm-greet')].filter(e=>!e.hidden).map(e=>e.textContent)`, ['모인 포인트를 모두 투자했어요!'], '접은 홈의 글');
+    await T.open(); await home('21,340원'); await T.tap('투자하기'); await T.has('노브 AI가 성향에 맞게 나눠 담아요.', '21,340원 투자하기'); await T.eq(`document.querySelector('[data-act="pay-points"]').disabled`, false, '새로고침하면 처음 값');
+  },
   async 홈_뉴스_카드(T) {
     await T.open(); await T.has('호르무즈 해협 개방,', '반도체 랠리'); await T.eq(`(()=>{const c=document.querySelector('.news-card--1').getBoundingClientRect(),i=document.querySelector('.news-card--1 img'),b=i.getBoundingClientRect();return [i.naturalWidth,b.left-c.left,b.top-c.top,b.width,b.height].map(Math.round)})()`, [348, 67, 70, 116, 116], '1번 카드 그림');
     await T.tap('호르무즈 해협 개방'); await T.at('briefing'); await T.back(); await T.at('home');

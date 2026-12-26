@@ -40,7 +40,7 @@
             <img src="assets/icons/menu.svg" width="24" height="24" alt="">
           </a>
 
-          <h1 class="ov-greet t-18s">용선님, 투자 가능한 <br><em>포인트</em>가 모였어요.</h1>
+          <h1 class="ov-greet t-18s"><span data-points="some">용선님, 투자 가능한 <br><em>포인트</em>가 모였어요.</span><span data-points="none" hidden>용선님, 모인 <em>포인트</em>를 <br>모두 투자했어요.</span></h1>
 
           <button class="ov-refresh" type="button" aria-label="포인트 새로고침" data-refresh>
             <img src="assets/icons/refresh-23.svg" width="23" height="23" alt="">
@@ -50,7 +50,7 @@
             <span>지금 투자가능한 포인트</span>
             <img src="assets/icons/chevron-12.svg" width="12" height="12" alt="">
           </a>
-          <p class="ov-amount t-28m">21,340원</p>
+          <p class="ov-amount t-28m" data-bind="pt">21,340원</p>
 
           <img class="ov-arc ov-arc--52" src="assets/icons/arc-52.svg" width="101" height="98" alt="">
           <img class="ov-arc ov-arc--36" src="assets/icons/arc-36.svg" width="35" height="27" alt="">
@@ -67,7 +67,7 @@
           <button class="ovm-open" type="button" aria-label="투자 개요 펼치기" data-fold-home>
             <span class="ov-profile ovm-profile"><img src="assets/img/profile.png" alt=""></span>
             <span class="ovm-name t-13m">강용선님</span>
-            <span class="ovm-greet t-16s"><em>투자가능한 포인트</em>가 모였어요!</span>
+            <span class="ovm-greet t-16s" data-points="some"><em>투자가능한 포인트</em>가 모였어요!</span><span class="ovm-greet t-16s" data-points="none" hidden><em>모인 포인트</em>를 모두 투자했어요!</span>
           </button>
           <a class="icon-btn icon-btn--44 ovm-menu" href="#/menu" aria-label="메뉴"><img src="assets/icons/menu.svg" width="24" height="24" alt=""></a>
         </header>
@@ -1619,27 +1619,27 @@
           <span class="donut-tag t-13m y-94" style="left:calc(50% + 69px)">52%</span>
           <span class="donut-tag t-13m y-115" style="left:calc(50% - 103px)">36%</span>
           <span class="donut-tag t-13m" style="left:calc(50% - 59px);top:-12px">12%</span>
-          <p class="donut-mid"><span class="t-12m c-sub">모인 포인트</span><span class="t-20s c-title">21,340원</span><span class="t-12m is-up">오늘 +380</span></p>
+          <p class="donut-mid"><span class="t-12m c-sub">모인 포인트</span><span class="t-20s c-title" data-bind="pt">21,340원</span><span class="t-12m is-up">오늘 +380</span></p>
         </div>
         <div class="card mt-28 pt-17 pr-16 pb-16 pl-16">
           <div class="row-x">
             <i class="bx mt-7 rd-half h-12 w-12" style="background:#2b8eff"></i>
             <span class="t-16m ml-8 mt-1">송금 후 잔돈</span>
-            <span class="t-18m c-title ml-auto" style="line-height:23.4px">11,100원</span>
+            <span class="t-18m c-title ml-auto" style="line-height:23.4px" data-bind="pt-a">11,100원</span>
           </div>
           <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">보내고 남은 잔돈</span><span class="t-12m is-up ml-auto">+200</span></div>
           <hr class="ln mt-9">
           <div class="row-x mt-9">
             <i class="bx mt-7 bg-b2 rd-half h-12 w-12"></i>
             <span class="t-16m ml-8 mt-1">결제 후 잔돈</span>
-            <span class="t-18m c-title ml-auto" style="line-height:23.4px">7,680원</span>
+            <span class="t-18m c-title ml-auto" style="line-height:23.4px" data-bind="pt-b">7,680원</span>
           </div>
           <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">결제하고 남은 잔돈</span><span class="t-12m is-up ml-auto">+160</span></div>
           <hr class="ln mt-9">
           <div class="row-x mt-9">
             <i class="bx mt-7 bg-b3 rd-half h-12 w-12"></i>
             <span class="t-16m ml-8 mt-1">카드 포인트</span>
-            <span class="t-18m c-title ml-auto" style="line-height:23.4px">2,560P</span>
+            <span class="t-18m c-title ml-auto" style="line-height:23.4px" data-bind="pt-c">2,560P</span>
           </div>
           <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">카드사에서 쌓인 포인트</span><span class="t-12m is-up ml-auto">+20</span></div>
           <a class="btn btn--full btn--secondary t-14m mt-18" href="#/link-account">내 자산 추가하기</a>
@@ -1685,7 +1685,7 @@
             <div class="row-x">
               <i class="bx mt-7 bg-b3 rd-half h-12 w-12"></i>
               <span class="t-16m ml-8 mt-1">카드 포인트</span>
-              <span class="t-18m c-title ml-auto" style="line-height:23.4px">2,560P</span>
+              <span class="t-18m c-title ml-auto" style="line-height:23.4px" data-bind="pt-c">2,560P</span>
             </div>
             <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">카드사에서 쌓인 포인트</span><span class="t-12m is-up ml-auto">+20</span></div>
           </div>
@@ -1695,7 +1695,7 @@
             <div class="row-x">
               <i class="bx mt-7 rd-half h-12 w-12" style="background:#2b8eff"></i>
               <span class="t-16m ml-8 mt-1">송금 후 잔돈</span>
-              <span class="t-18m c-title ml-auto" style="line-height:23.4px">11,100원</span>
+              <span class="t-18m c-title ml-auto" style="line-height:23.4px" data-bind="pt-a">11,100원</span>
             </div>
             <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">보내고 남은 잔돈</span><span class="t-12m is-up ml-auto">+200</span></div>
           </div>
@@ -1703,7 +1703,7 @@
             <div class="row-x">
               <i class="bx mt-7 bg-b2 rd-half h-12 w-12"></i>
               <span class="t-16m ml-8 mt-1">결제 후 잔돈</span>
-              <span class="t-18m c-title ml-auto" style="line-height:23.4px">7,680원</span>
+              <span class="t-18m c-title ml-auto" style="line-height:23.4px" data-bind="pt-b">7,680원</span>
             </div>
             <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">결제하고 남은 잔돈</span><span class="t-12m is-up ml-auto">+160</span></div>
           </div>
@@ -1719,8 +1719,8 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
         <h1 class="sub-title">포인트 투자하기</h1>
-        <p class="sub-desc">노브 AI가 성향에 맞게 나눠 담아요.</p>
-        <a class="row-x mt-28 fit" href="#/point-amount" aria-label="투자할 금액 바꾸기">
+        <p class="sub-desc" data-bind="p-desc">노브 AI가 성향에 맞게 나눠 담아요.</p>
+        <a class="row-x mt-28 fit" href="#/point-amount" aria-label="투자할 금액 바꾸기" data-need="points">
           <span class="t-28m c-title" data-bind="p-amt">21,340원</span>
           <span class="t-14m c-sub ml-8 mt-11" data-bind="p-of">모인 포인트 전부</span>
         </a>
@@ -1755,7 +1755,7 @@
           <div class="row-x mt-13 ai-c"><span class="t-14m c-sub">투자 뒤 내 투자</span><span class="t-16s c-title ml-auto" data-bind="p-after">42,680원</span></div>
         </div>
         <p class="t-12m c-sub mt-12 one">장이 열려 있을 때 나눠 담고, 체결되면 알려드려요.<br>투자한 돈은 가격에 따라 원금보다 줄어들 수 있어요.</p>
-        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-act="pay-points"><span><span data-bind="p-amt">21,340원</span> 투자하기</span></button></div>
+        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-act="pay-points" data-need="points"><span><span data-bind="p-amt">21,340원</span> 투자하기</span></button></div>
       </div>
     </section>
     <!-- @end point-invest -->
@@ -1766,7 +1766,7 @@
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
         <h1 class="sub-title">얼마를 투자할까요?</h1>
-        <p class="sub-desc">모인 포인트 21,340원까지 넣을 수 있어요.</p>
+        <p class="sub-desc">모인 포인트 <span data-bind="pt">21,340원</span>까지 넣을 수 있어요.</p>
         <div class="row-x mt-28 fit" aria-live="polite">
           <span class="t-28m c-title" data-bind="p-num">10,000</span>
           <i class="caret ml-3 mt-4"></i>
@@ -1864,7 +1864,7 @@
         </div>
         <div class="card mt-16 pt-16 pr-16 pb-16 pl-16">
           <p class="t-13m c-sub one">모인 포인트</p>
-          <div class="row-x mt-2"><span class="t-24s c-title">21,340원</span><span class="t-13m is-up ml-auto mt-8">오늘 +380</span></div>
+          <div class="row-x mt-2"><span class="t-24s c-title" data-bind="pt">21,340원</span><span class="t-13m is-up ml-auto mt-8">오늘 +380</span></div>
           <div class="row-x mt-19 jc-b">
             <i class="bx mt-23 bg-b3 rd-4 h-29 w-20"></i>
             <i class="bx mt-34 bg-b3 rd-4 h-18 w-20"></i>
@@ -6783,7 +6783,7 @@
           <div class="card mt-8 pt-16 pr-14 pb-22 pl-16">
             <div class="row-x">
               <b class="num t-13s mt-1">2</b>
-              <div class="ml-10 fit"><p class="t-16s c-title one">홈에서 모인 돈을 확인해요</p><p class="t-13m c-sub mt-6 one">지금 모인 포인트는<br><em class="t-13s c-brand">21,340원</em>이에요</p></div>
+              <div class="ml-10 fit"><p class="t-16s c-title one">홈에서 모인 돈을 확인해요</p><p class="t-13m c-sub mt-6 one">지금 모인 포인트는<br><em class="t-13s c-brand" data-bind="pt">21,340원</em>이에요</p></div>
               <img class="art ml-auto mt-6" src="assets/art/coin.webp" width="60" height="60" alt="" loading="lazy">
             </div>
           </div>
