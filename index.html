@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="css/sub.css">
 </head>
 <body>
+  <!-- 아이폰 설치 앱 표시: 아이폰은 display-mode 를 fullscreen 으로 알리기도 해서 그것만으로는 못 가린다 (css/base.css) -->
+  <script>if (navigator.standalone === true) document.documentElement.classList.add('is-ios-app')</script>
   <div class="nov">
 
     <!-- 홈 A · Figma 360 1945:6909 / 393 1964:7040 -->
