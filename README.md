@@ -85,7 +85,7 @@ app/layout.tsx      Apple 웹앱·뷰포트 메타, CSS 묶기
 app/page.tsx        index.html 의 body 를 그대로 그리고 JS 다섯 개를 붙임(순서: common → app → products → flows → market. `async={false}` 가 이 순서를 지킨다 — 빼면 느린 통신에서 먼저 받은 파일부터 돌아 멈춘다)
 app/manifest.ts     /manifest.webmanifest (fullscreen, 세로, 아이콘)
 assets/img/app-icon.svg   앱 아이콘 원본 (파랑 #2B8EFF + 탭바 AI 자리 Nov 심볼 `1945:7348`)
-assets/img/profile.png    처음 프로필 사진(홈 두 곳·메뉴·내 정보). 240×240 = 가장 큰 자리 80 의 3배
+assets/img/profile.png    처음 프로필 사진(홈 두 곳·메뉴·내 정보). 270×270 = 가장 크게 깔리는 내 정보(89.4px)의 3배
 public/icons/*.png  홈 화면 아이콘 4장 — `sh _ref/tools/make-pwa-icons.sh` 로 재생성
 scripts/prepare-public.cjs  assets·js·preview.html → public 복사 (public/assets·js 는 생성물)
 _ref/               검수용 (Figma 렌더, 웹 캡처, 도구) — 배포 대상 아님
