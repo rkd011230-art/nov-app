@@ -78,7 +78,7 @@
       inv: [7, 500, 3900, 9200], fact: ['2014년 8월 21일', 'KRX 고배당 50', '3,480억 원', '연 0.23%', LOCAL], vol: 1.1, buy: 890, peer: 4 },
 
     { id: 'equis-tech-2x', brand: 'EQUIS', n: 'EQUIS 기술주 레버리지', n2: ['EQUIS 기술주', '레버리지'], mark: '기술주',
-      p: [45750, -500, -1.1], tags: ['주식', '변동성'], risk: 6, prem: 0.6, trade: '높음',
+      p: [45750, -500, 1.1], tags: ['주식', '변동성'], risk: 6, prem: 0.6, trade: '높음',
       f: ['주식', '업종', '2배로', ['합성'], []],
       intro: ['미국 기술 기업이 하루에 움직인', '만큼의 2배로 오르고 내려요.'], theme: ['미국 기술주를', '2배로 따라가요.', 'x2'],
       lead: ['미국 기술 기업 가운데', '큰 회사 10곳을 2배로 따라가요.'],
@@ -460,8 +460,8 @@
       '<path d="' + c.area + '" fill="url(#g)"/>' + (dash ? '<path d="M 0 ' + base + ' L ' + w + ' ' + base + '" stroke="#c9ced6" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>' : '') +
       '<path d="' + c.line + '" stroke="' + line + '" stroke-width="' + (dash ? 1.2 : 1) + '"' + thin + '/></svg>');
   }
-  // 카드에 적는 오늘 변화 '+230 (1.2%)' · 주문 화면 위의 '+3.42%'
-  function change(p) { return (p.p[1] < 0 ? '-' : '+') + num(p.p[1]) + ' (' + (p.id === 'equis-tech-2x' ? '-' : '') + Math.abs(p.p[2]) + '%)'; }
+  // 카드에 적는 오늘 변화 '+230 (1.2%)' · '-145 (-2.4%)' · 주문 화면 위의 '+3.42%'
+  function change(p) { return (p.p[1] < 0 ? '-' : '+') + num(p.p[1]) + ' (' + (p.p[1] < 0 ? '-' : '') + Math.abs(p.p[2]) + '%)'; }
   function today(p) { return (p.p[1] < 0 ? '-' : '+') + Math.abs(p.p[2]) + '%'; }
   // 긴 이름은 두 줄이 비슷해지는 자리에서 끊는다
   function twoLines(p) {

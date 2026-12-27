@@ -82,7 +82,7 @@
 
   function copyChips(from, to) {
     to.textContent = '';
-    all('.chip-row > *', from).forEach(function (c) {
+    all('.chip-row > .chip', from).forEach(function (c) {
       c = c.cloneNode(true);
       c.classList.remove('chip--17');
       to.appendChild(c);

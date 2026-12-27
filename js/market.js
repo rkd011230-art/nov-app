@@ -279,7 +279,7 @@
     p.n2.forEach(function (part, i) { var to = p.n.indexOf(part, at); name += (i ? (to > at ? ' ' : '<wbr>') : '') + '<span class="one">' + esc(part) + '</span>'; at = to + part.length; });
     el.innerHTML = '<h3 class="product-name t-14m"><a class="product-link" href="' + D.link(p) + '">' + name + '</a></h3>' +
       '<p class="product-price t-20s">' + D.won(p.p[0]) + '</p><p class="product-change t-12m ' + tint(p.p[1] >= 0) + '">' + D.change(p) + '</p>' +
-      '<div class="chip-row">' + chips(p.tags.slice(0, 2)) + (p.f[2] === '반대로' ? '<img class="product-warn" src="assets/icons/warn-16.svg" width="16" height="16" alt="매우 높은 위험">' : '') + '</div>' +
+      '<div class="chip-row">' + chips(p.tags.slice(0, 2)) + (p.risk === 6 ? '<img class="product-warn" src="assets/icons/warn-16.svg" width="16" height="16" alt="매우 높은 위험">' : '') + '</div>' +
       '<img class="product-chart" src="' + D.picture(D.mini(p), 159, 69) + '" width="159" height="69" alt="">' +
       '<button class="fav" type="button" data-fav="' + esc(favName(p)) + '"><img class="fav-on" src="assets/icons/fav-on-24.svg" width="24" height="24" alt=""><img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt=""></button>';
     return el;

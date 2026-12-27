@@ -238,7 +238,7 @@
 .watch-price .t-20s { color: var(--text-body); white-space: nowrap; }
 
 /* ── 5. 비슷한 투자자가 선택한 상품 (2열, 열마다 쌓기) ─ */
-.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 var(--gutter); align-items: start; }
+.picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); /* 긴 태그 줄이 칸을 넓히지 않게 */ gap: 10px; padding: 0 var(--gutter); align-items: start; }
 .picks-col { display: flex; flex-direction: column; gap: 10px; }
 
 .pick-card {
