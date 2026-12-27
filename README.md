@@ -81,8 +81,10 @@ js/market.js        위 자료를 화면에 옮기는 일: 상품별 상세, 차
 js/common.js        새로고침 회전, 정렬 칩 단일 선택, 더보기↔접기, 검색어 지우기 + 새 화면의 부품(탭·고르기·접는 줄·거르기·빼고 더하기·숫자판)
 js/flows.js         값이 이어지는 일: 관심 상품(하트)·설문·주문·포인트 투자·송금·비밀번호·계좌 연결·알림·문의·검색·내 정보·파일. data-act·data-bind·data-need·data-fav 쓰는 법은 파일 머리에
 assets/art/         새 화면의 유리 결 그림(Figma 그림 틀 `2965:9415`, 쓰는 크기의 3배 webp). assets/bank/ 는 은행 표시
-app/layout.tsx      Apple 웹앱·뷰포트 메타, CSS 묶기
-app/page.tsx        index.html 의 body 를 그대로 그리고(홈이 아닌 화면의 그림에 loading="lazy" 를 붙이는 것만 다르다) JS 다섯 개를 붙임(순서: common → app → products → flows → market. `async={false}` 가 이 순서를 지킨다 — 빼면 느린 통신에서 먼저 받은 파일부터 돌아 멈춘다)
+app/layout.tsx      Apple 웹앱·뷰포트 메타, Pretendard
+app/page.tsx        CSS 묶기(여기서 묶는 까닭은 아래 '그림 받는 순서'), 화면 마크업(markup.tsx)과 JS 다섯 개를 붙임(순서: common → app → products → flows → market. `async={false}` 가 이 순서를 지킨다 — 빼면 느린 통신에서 먼저 받은 파일부터 돌아 멈춘다)
+app/read-page.ts    index.html 의 body 를 꺼냄. 다른 것은 셋뿐이다: 주석을 빼고, 태그 사이 들여쓰기를 줄이고, 홈이 아닌 화면의 그림에 loading="lazy" 를 붙인다
+app/markup.tsx      그 body 를 문서에 한 번만 싣는다(아래 '그림 받는 순서')
 app/manifest.ts     /manifest.webmanifest (fullscreen, 세로, 아이콘)
 assets/img/app-icon.svg   앱 아이콘 원본 (파랑 #2B8EFF + 탭바 AI 자리 Nov 심볼 `1945:7348`)
 assets/img/profile.png    처음 프로필 사진(홈 두 곳·메뉴·내 정보). 270×270 = 가장 크게 깔리는 내 정보(89.4px)의 3배
@@ -93,13 +95,15 @@ _ref/               검수용 (Figma 렌더, 웹 캡처, 도구) — 배포 대�
 
 ## 그림 받는 순서 (2026-12-28)
 
-느린 통신에서 첫 화면이 5초 뒤에 뜨던 것을 고쳤다. 배포본(HTTP/2)은 문서에 적힌 그림을 한꺼번에 받는데, 안 보이는 화면의 그림 150장이 첫 화면을 막는 CSS(20KB)와 함께 내려왔다.
+느린 통신에서 첫 화면이 5초 뒤에 뜨던 것을 고쳤다. 배포본(HTTP/2)은 문서에 적힌 그림을 한꺼번에 받는데, 안 보이는 화면의 그림 150장이 첫 화면을 막는 CSS(20KB)와 함께 내려왔다. 그 뒤에도 회선이 느리면 CSS 파일이 그림과 js 뒤에 오는 때가 있어서, CSS 를 문서 안에 넣었다.
 
-1. **홈의 그림만 바로 받는다.** 다른 화면과 창의 그림은 `app/page.tsx` 가 문서를 Next 에 넣을 때 한 번에 `loading="lazy"` 로 바꾼다. 새 화면에 그림을 넣을 때 따로 적을 것은 없다. 홈에 크고 처음에 안 보이는 그림을 넣을 때만 `index.html` 에 직접 적는다(지금은 뉴스 카드 3의 352KB `news-03.png`).
+1. **홈의 그림만 바로 받는다.** 다른 화면과 창의 그림은 `app/read-page.ts` 가 문서를 만들 때 한 번에 `loading="lazy"` 로 바꾼다. 새 화면에 그림을 넣을 때 따로 적을 것은 없다. 홈에 크고 처음에 안 보이는 그림을 넣을 때만 `index.html` 에 직접 적는다(지금은 뉴스 카드 3의 352KB `news-03.png`).
 2. **아직 안 본 화면은 배치하지 않는다**(`css/base.css` 의 `content-visibility: hidden`). 원래 화면 여덟은 숨어도 자리를 차지하고 있어서, 이것이 없으면 lazy 그림도 첫 화면과 함께 부른다. `display: none` 으로 바꾸면 안 된다: `js/market.js` 가 숨은 목록의 두 열 높이를 재서 카드를 나눈다.
 3. **첫 화면이 뜬 뒤 나머지를 여섯 장씩 이어서 받아 둔다**(`js/app.js` 의 `startRest`). 지금 보이는 그림이 다 온 뒤에 시작하고, 보고 있는 화면의 것부터 받는다. js 가 나중에 다시 그린 그림(상품 상세·지수 차트)도 바로 받는다.
+4. **우리 CSS 는 문서의 `<style>` 로 들어간다**(`next.config.ts` 의 `inlineCss`). 첫 그림이 우리 파일을 하나도 기다리지 않으므로 서버가 무엇을 먼저 보내든 상관없다. 첫 그림을 막는 것은 밖에서 받는 Pretendard CSS(1KB) 하나다. `npm run dev` 에서는 전처럼 파일로 받는다.
+5. **문서에는 같은 것을 되도록 한 벌만 싣는다.** 그림과 js 는 문서를 다 받은 뒤에 오므로 문서가 커지면 그만큼 늦는다. 그냥 두면 Next 가 화면 마크업을 문서 끝에 한 벌 더, CSS 를 두 벌 더 붙인다. 마크업은 `app/markup.tsx` 가 한 벌로 줄이고, CSS 는 `layout.tsx` 가 아니라 `page.tsx` 에서 불러 두 벌로 줄인다. 압축한 크기는 문서와 CSS 를 합쳐 212KB → 122KB.
 
-`flow.mjs` 의 `그림_나중에` 가 셋 모두를 확인한다. 느린 통신은 `npm run start`(HTTP/1.1)로 재면 안 보인다. 한 번에 여섯 개만 받아서 문제가 가려지므로, HTTP/2 중계를 앞에 두거나 배포본에서 잰다.
+`flow.mjs` 의 `그림_나중에` 가 1~3 을, `첫_그림` 이 4~5 를 확인한다(둘 다 시간과 상관없다). 느린 통신은 `npm run start`(HTTP/1.1)로 재면 안 보인다. 한 번에 여섯 개만 받아서 문제가 가려지므로, HTTP/2 중계를 앞에 두거나 배포본에서 잰다. 배포본을 짧은 시간에 수십 번 열면 Vercel 이 확인 화면(403, `X-Vercel-Mitigated: challenge`)으로 막아 `Nov is not defined` 로 틀린다. 앱 고장이 아니니 기다렸다가 다시 잰다.
 
 ## 앱으로 설치했을 때
 
@@ -148,7 +152,7 @@ chrome --headless=new --allow-file-access-from-files --virtual-time-budget=15000
 흐름과 링크는 빌드본을 띄워 두고(`npm run start`) 진짜로 눌러 가며 본다. 넷으로 나눠 동시에 돌리면 1분 안팎이다.
 
 ```sh
-node _ref/tools/flow.mjs                  # 장면 56개(주문·설문·송금·관심 하트·상품 31개의 상세·차트 기간·필터…)를 처음부터 끝까지. --w=393, 장면 이름, --part=0/4
+node _ref/tools/flow.mjs                  # 장면 57개(주문·설문·송금·관심 하트·상품 31개의 상세·차트 기간·필터…)를 처음부터 끝까지. --w=393, 장면 이름, --part=0/4
 node _ref/tools/crawl.mjs                 # 화면 116개의 보이는 링크를 모두 눌러 봄(홈은 접힌 모습과 펼친 모습 둘 다): 맞는 화면·기록·뒤로 온 자리
 ```
 

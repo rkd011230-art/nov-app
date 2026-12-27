@@ -21,7 +21,8 @@ export async function launch() {
     '--disable-component-update', '--disable-background-networking', '--disable-sync', '--disable-default-apps',
     '--disable-extensions', '--disable-breakpad', '--disk-cache-size=20000000',
     // 지나온 화면을 메모리에 남기면(뒤로 가기 캐시) 탭 하나에 170MB 씩 쌓여 탭이 죽는다
-    '--disable-features=BackForwardCache,OptimizationGuideModelDownloading,OptimizationHints,Translate,MediaRouter',
+    // Chrome 은 전에 본 화면의 가장 큰 그림을 기억했다가 다음에 미리 부른다(LCPP, HTTPS 에서만). 앞 장면이 연 화면의 그림이 뒤 장면의 '처음 부른 그림'에 섞이므로 끈다
+    '--disable-features=BackForwardCache,OptimizationGuideModelDownloading,OptimizationHints,Translate,MediaRouter,LCPPLazyLoadImagePreload',
     '--allow-file-access-from-files', '--force-device-scale-factor=1',
     `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank',
   ], { stdio: 'ignore' });

@@ -418,6 +418,21 @@ export const SCENES = {
     await T.open('order-buy'); await near('시장가', 0, -18); await T.eq(`document.querySelector('[data-pay="b"] [aria-pressed="true"]').textContent`, '시장가'); await near('선택한 가격', 0, 17); await T.eq(`document.querySelector('[data-pay="b"] [aria-pressed="true"]').textContent`, '선택한 가격');
     await T.open('survey-3'); await near('나중에 하기', 0, 19); await T.at('propensity');
   },
+  async 첫_그림(T) {
+    // 첫 그림에는 문서 하나만 있으면 된다: 우리 CSS 는 문서 안에 있고, 우리 서버의 파일은 아무것도 첫 그림을 막지 않는다. 문서와 받은 목록만 보므로 시간과 상관없다
+    await T.open(); const ours = `((u) => new URL(u, location.href).origin === location.origin)`;
+    await T.eq(`[...document.querySelectorAll('link[rel~="stylesheet"]')].map((l) => l.href).filter(${ours})`, [], '따로 받는 우리 CSS');
+    await T.eq(`performance.getEntriesByType('resource').filter((r) => ${ours}(r.name) && (r.renderBlockingStatus === 'blocking' || /\\.css(\\?|$)/.test(r.name))).map((r) => r.name)`, [], '첫 그림을 막은 우리 파일');
+    const page = `fetch(location.pathname).then((r) => r.text())`;
+    await T.eq(`${page}.then((t) => ['.screen{', '.ov-bell{', '.own-say p{'].filter((s) => !t.slice(0, t.indexOf('</head>')).includes(s)))`, [], '문서 머리에 없는 규칙(base · home · sub.css)');
+    // 문서가 커지면 그 뒤에 오는 그림과 js 가 그만큼 늦는다
+    await T.eq(`${page}.then((t) => t.match(/data-screen=\\\\*"insider/g).length)`, 1, '문서에 화면이 몇 벌'); await T.eq(`${page}.then((t) => t.split('.ov-bell{').length - 1 <= 2)`, true, '문서에 CSS 가 두 벌까지');
+    // 확장 프로그램 따위가 문서를 바꿔 놓아 React 가 처음부터 다시 그려도 화면이 비지 않는다(app/markup.tsx)
+    const { identifier } = await T.c.send('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver((l, o) => { if (!document.querySelector('[data-screen="insider"]')) return; o.disconnect(); window.__first = document.getElementById('nov-page'); document.body.prepend('ext'); }).observe(document, { childList: true, subtree: true });` });
+    await T.open(); await T.eq(`!!window.__first && window.__first !== document.getElementById('nov-page')`, true, 'React 가 처음부터 다시 그림'); T.c.logs.length = 0; // React 가 다시 그렸다고 알리는 오류(418)
+    await T.eq(`document.querySelectorAll('#nov-page [data-screen]').length > 100`, true, '다시 그린 뒤에도 화면이 있음'); await T.has('관심목록'); await T.c.ev(`Nov.go('detail?p=core-bio')`); await T.at('detail'); await T.has('CoRE 바이오'); await T.back(); await T.at('home');
+    await T.c.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  },
   async 그림_나중에(T) {
     // 첫 화면을 그릴 때는 홈의 그림만 부른다. 우리 스크립트를 막아 두면 미리 받기가 안 돌아서, 처음에 부르는 것만 남는다(시간과 상관없음)
     const asked = `[...new Set(performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname).filter((p) => p.startsWith('/assets/')))]`;

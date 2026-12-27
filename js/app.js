@@ -367,7 +367,7 @@
   // 상품 상세를 바로 열었으면 js/market.js 가 그 상품으로 그릴 때까지 가려 둔다(기준 상품이 잠깐 비치지 않게)
   if (window.Nov.item() && current.querySelector('.detail')) current.querySelector('.detail').style.visibility = 'hidden';
 
-  // 그림은 모두 보일 때 받는다(loading=lazy, app/page.tsx 가 붙인다) → 첫 화면이 다 뜬 뒤 나머지를 여섯 장씩 이어서 받아 두면 넘길 때 비지 않는다.
+  // 그림은 모두 보일 때 받는다(loading=lazy, app/read-page.ts 가 붙인다) → 첫 화면이 다 뜬 뒤 나머지를 여섯 장씩 이어서 받아 두면 넘길 때 비지 않는다.
   // 보고 있는 화면의 것부터 받는다. 새 Image 로 따로 받지 않고 그림 자신에게서 lazy 를 떼는 까닭: 배포본의 그림은 쓸 때마다 서버에 다시 묻는 파일이라, 제자리에 받아 두어야 보일 때 기다리지 않는다
   var LAZY = 'img[loading="lazy"]';
   var room = 6; // 한꺼번에 받는 수
