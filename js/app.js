@@ -137,7 +137,9 @@
 
   function focusScreen(el) {
     // 입력 화면(AI 대화)은 입력창에 포커스 → 폰 키보드가 올라온다
-    var target = el.querySelector('[data-autofocus]') || el.querySelector('h1, h2') || el;
+    // 첫 제목이 안 보이면(접힌 홈) 그 화면 자체에 준다
+    var head = el.querySelector('h1, h2');
+    var target = el.querySelector('[data-autofocus]') || (head && head.getClientRects().length ? head : el);
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
   }
