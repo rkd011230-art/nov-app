@@ -37,7 +37,7 @@ let right = 0;
 let wrong = 0;
 
 const T = {
-  c, wait,
+  c, wait, url: URL,
   ok() { right++; },
   fail(message) { wrong++; console.log(`  ✗ ${T.scene} · ${message}`); },
 

@@ -57,6 +57,7 @@
 
   function activate(el) {
     el.classList.remove('is-hidden');
+    el.classList.add('is-seen'); // 한 번 본 화면은 숨어도 배치를 남겨 스크롤 자리를 지킨다 (css/base.css)
     el.removeAttribute('inert');
     el.removeAttribute('aria-hidden');
   }
@@ -366,21 +367,44 @@
   // 상품 상세를 바로 열었으면 js/market.js 가 그 상품으로 그릴 때까지 가려 둔다(기준 상품이 잠깐 비치지 않게)
   if (window.Nov.item() && current.querySelector('.detail')) current.querySelector('.detail').style.visibility = 'hidden';
 
-  // 새 화면의 그림은 보일 때 받게(loading=lazy) 해 두었다 → 한가할 때 미리 받아 두면 넘길 때 비지 않는다
-  function preload() {
-    var seen = {};
-    var list = [];
-    document.querySelectorAll('.screen--sub img[loading], dialog img[loading]').forEach(function (im) {
-      var src = im.getAttribute('src');
-      if (!seen[src]) { seen[src] = 1; list.push(src); }
-    });
-    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
-    (function next() {
-      var part = list.splice(0, 4);
-      if (!part.length) return;
-      part.forEach(function (src) { new Image().src = src; });
-      idle(next);
-    })();
+  // 그림은 모두 보일 때 받는다(loading=lazy, app/page.tsx 가 붙인다) → 첫 화면이 다 뜬 뒤 나머지를 여섯 장씩 이어서 받아 두면 넘길 때 비지 않는다.
+  // 보고 있는 화면의 것부터 받는다. 새 Image 로 따로 받지 않고 그림 자신에게서 lazy 를 떼는 까닭: 배포본의 그림은 쓸 때마다 서버에 다시 묻는 파일이라, 제자리에 받아 두어야 보일 때 기다리지 않는다
+  var LAZY = 'img[loading="lazy"]';
+  var room = 6; // 한꺼번에 받는 수
+  function fetchRest() {
+    var im;
+    while (room > 0 && (im = current.querySelector(LAZY) || document.querySelector(LAZY))) {
+      im.removeAttribute('loading');
+      if (im.complete) continue;
+      room -= 1;
+      whenDone(im, function () { room += 1; fetchRest(); });
+    }
+    if (room > 0) room = Infinity; // 다 불렀다. 이 뒤로 새로 그리는 것은 기다리지 않고 바로
   }
-  if (document.readyState === 'complete') preload(); else window.addEventListener('load', preload);
+  function whenDone(im, then) {
+    function done() { im.removeEventListener('load', done); im.removeEventListener('error', done); then(); }
+    im.addEventListener('load', done);
+    im.addEventListener('error', done);
+  }
+  function startRest() {
+    // 지금 보이는 그림이 다 온 뒤에 시작한다
+    var left = 1;
+    function ready() {
+      left -= 1;
+      if (left) return;
+      fetchRest();
+      // 상품 상세나 지수 차트처럼 js 가 나중에 다시 그린 그림도 받아 둔다
+      new MutationObserver(function (list) {
+        if (list.some(function (m) { return Array.prototype.some.call(m.addedNodes, function (n) { return n.nodeType === 1; }); })) fetchRest();
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    current.querySelectorAll('img').forEach(function (im) {
+      var b = im.getBoundingClientRect();
+      if (im.complete || !b.width || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) return;
+      left += 1;
+      whenDone(im, ready);
+    });
+    ready();
+  }
+  if (document.readyState === 'complete') startRest(); else window.addEventListener('load', startRest);
 })();

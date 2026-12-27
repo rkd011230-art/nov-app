@@ -418,6 +418,20 @@ export const SCENES = {
     await T.open('order-buy'); await near('시장가', 0, -18); await T.eq(`document.querySelector('[data-pay="b"] [aria-pressed="true"]').textContent`, '시장가'); await near('선택한 가격', 0, 17); await T.eq(`document.querySelector('[data-pay="b"] [aria-pressed="true"]').textContent`, '선택한 가격');
     await T.open('survey-3'); await near('나중에 하기', 0, 19); await T.at('propensity');
   },
+  async 그림_나중에(T) {
+    // 첫 화면을 그릴 때는 홈의 그림만 부른다. 우리 스크립트를 막아 두면 미리 받기가 안 돌아서, 처음에 부르는 것만 남는다(시간과 상관없음)
+    const asked = `[...new Set(performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname).filter((p) => p.startsWith('/assets/')))]`;
+    await T.c.send('Network.enable'); await T.c.send('Network.setCacheDisabled', { cacheDisabled: true }); await T.c.send('Network.setBlockedURLs', { urls: ['*/js/*.js'] });
+    await T.c.go('about:blank'); await T.c.go(T.url); await T.wait(500);
+    await T.eq(`(() => { const home = new Set([...document.querySelectorAll('.home img')].map((i) => new URL(i.src).pathname)); return ${asked}.filter((p) => !home.has(p)); })()`, [], '첫 화면과 함께 부른 다른 화면의 그림');
+    await T.eq(`${asked}.length > 5`, true, '홈의 그림은 부름');
+    await T.eq(`[...document.querySelectorAll('.home img')].filter((i) => { const b = i.getBoundingClientRect(); return b.width && b.top < innerHeight && b.left < innerWidth && !(i.complete && i.naturalWidth); }).map((i) => i.getAttribute('src'))`, [], '처음 보이는 그림이 빠짐');
+    await T.c.send('Network.setBlockedURLs', { urls: [] }); await T.c.send('Network.setCacheDisabled', { cacheDisabled: false });
+    // 첫 화면이 뜬 뒤에는 나머지를 모두 받아 둔다 → 옮긴 화면의 그림이 처음부터 차 있다
+    await T.open(); const left = `[...document.images].filter((i) => i.loading === 'lazy' || !i.complete || !i.naturalWidth).map((i) => i.getAttribute('src').slice(0, 60))`;
+    for (let i = 0; i < 100 && (await T.c.ev(`${left}.length`)); i++) await T.wait(100);
+    await T.eq(left, [], '미리 받지 못한 그림'); await T.c.ev(`Nov.go('detail?p=core-bio')`); await T.eq(`document.querySelectorAll('img[loading="lazy"]').length`, 0, '상세를 다시 그린 뒤 미뤄 둔 그림');
+  },
   async 뒤로_새로고침(T) {
     await openHome(T); await T.tap('.ov-bell, .ovm-menu, .ov-menu'); await T.at('notice'); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('menu')`); await T.settle(); await T.c.ev(`document.querySelector('[data-screen="menu"]').scrollTop=400`); await T.tap('고객센터'); await T.at('help'); await T.back(); await T.at('menu'); await T.eq(`document.querySelector('[data-screen="menu"]').scrollTop>300`, true, '돌아오면 보던 자리'); await T.tap('고객센터'); await T.c.send('Page.reload'); await T.wait(900); await T.c.ev(`window.__find||1`); await T.stack('home', 'menu', 'help'); await T.back(); await T.at('menu'); await T.back(); await T.at('home'); await T.c.ev('history.forward()'); await T.wait(500); await T.at('menu');
     await T.open('order-buy-done'); await T.c.ev(`document.querySelector('[data-screen="order-buy-done"] a').click()`); await T.settle(); await T.eq('Nov.current()', 'home', '바로 들어와도 홈으로');
@@ -458,9 +472,9 @@ export const SCENES = {
   async 지수_기간(T) {
     for (const [name, first, week] of [['index', '코스피', '1주 전보다 +215.16 (+3.6%)'], ['index-kosdaq', '코스닥', '1주 전보다 -25.27 (-2.1%)'], ['index-sp500', 'S&P500', '1주 전보다 +84.50 (+1.2%)']]) {
       const say = `document.querySelector('[data-screen="${name}"] .t-24s + .t-14m').textContent`;
-      await T.open(name); await T.has(first); const day = await T.c.ev(say), art = await T.c.ev(`document.querySelector('[data-screen="${name}"] .idx-chart').innerHTML`);
+      await T.open(name); await T.has(first); const day = await T.c.ev(say), art = await T.c.ev(`document.querySelector('[data-screen="${name}"] .idx-chart').innerHTML.replace(' loading="lazy"', '')`);
       await T.tap('.dt-period button', 1); await T.has(week, '1주 전'); await T.tap('.dt-period button', 4); await T.has('5년 전'); await T.shot(`${name}-5y`); await T.tap('볼 기간 정하기'); await T.not('상장 이후'); await T.tap('올해'); await T.tap('올해 보기'); await T.at(name); await T.has('올해 들어'); await T.shot(`${name}-year`);
-      await T.tap('.dt-period button', 0); await T.eq(say, day, '1일은 처음 글'); await T.eq(`document.querySelector('[data-screen="${name}"] .idx-chart').innerHTML`, art, '1일은 처음 그림');
+      await T.tap('.dt-period button', 0); await T.eq(say, day, '1일은 처음 글'); await T.eq(`document.querySelector('[data-screen="${name}"] .idx-chart').innerHTML.replace(' loading="lazy"', '')`, art, '1일은 처음 그림');
     }
   },
   async 목록_거르기(T) {

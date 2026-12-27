@@ -82,7 +82,7 @@ js/common.js        새로고침 회전, 정렬 칩 단일 선택, 더보기↔�
 js/flows.js         값이 이어지는 일: 관심 상품(하트)·설문·주문·포인트 투자·송금·비밀번호·계좌 연결·알림·문의·검색·내 정보·파일. data-act·data-bind·data-need·data-fav 쓰는 법은 파일 머리에
 assets/art/         새 화면의 유리 결 그림(Figma 그림 틀 `2965:9415`, 쓰는 크기의 3배 webp). assets/bank/ 는 은행 표시
 app/layout.tsx      Apple 웹앱·뷰포트 메타, CSS 묶기
-app/page.tsx        index.html 의 body 를 그대로 그리고 JS 다섯 개를 붙임(순서: common → app → products → flows → market. `async={false}` 가 이 순서를 지킨다 — 빼면 느린 통신에서 먼저 받은 파일부터 돌아 멈춘다)
+app/page.tsx        index.html 의 body 를 그대로 그리고(홈이 아닌 화면의 그림에 loading="lazy" 를 붙이는 것만 다르다) JS 다섯 개를 붙임(순서: common → app → products → flows → market. `async={false}` 가 이 순서를 지킨다 — 빼면 느린 통신에서 먼저 받은 파일부터 돌아 멈춘다)
 app/manifest.ts     /manifest.webmanifest (fullscreen, 세로, 아이콘)
 assets/img/app-icon.svg   앱 아이콘 원본 (파랑 #2B8EFF + 탭바 AI 자리 Nov 심볼 `1945:7348`)
 assets/img/profile.png    처음 프로필 사진(홈 두 곳·메뉴·내 정보). 270×270 = 가장 크게 깔리는 내 정보(89.4px)의 3배
@@ -90,6 +90,16 @@ public/icons/*.png  홈 화면 아이콘 4장 — `sh _ref/tools/make-pwa-icons.
 scripts/prepare-public.cjs  assets·js·preview.html → public 복사 (public/assets·js 는 생성물)
 _ref/               검수용 (Figma 렌더, 웹 캡처, 도구) — 배포 대상 아님
 ```
+
+## 그림 받는 순서 (2026-12-28)
+
+느린 통신에서 첫 화면이 5초 뒤에 뜨던 것을 고쳤다. 배포본(HTTP/2)은 문서에 적힌 그림을 한꺼번에 받는데, 안 보이는 화면의 그림 150장이 첫 화면을 막는 CSS(20KB)와 함께 내려왔다.
+
+1. **홈의 그림만 바로 받는다.** 다른 화면과 창의 그림은 `app/page.tsx` 가 문서를 Next 에 넣을 때 한 번에 `loading="lazy"` 로 바꾼다. 새 화면에 그림을 넣을 때 따로 적을 것은 없다. 홈에 크고 처음에 안 보이는 그림을 넣을 때만 `index.html` 에 직접 적는다(지금은 뉴스 카드 3의 352KB `news-03.png`).
+2. **아직 안 본 화면은 배치하지 않는다**(`css/base.css` 의 `content-visibility: hidden`). 원래 화면 여덟은 숨어도 자리를 차지하고 있어서, 이것이 없으면 lazy 그림도 첫 화면과 함께 부른다. `display: none` 으로 바꾸면 안 된다: `js/market.js` 가 숨은 목록의 두 열 높이를 재서 카드를 나눈다.
+3. **첫 화면이 뜬 뒤 나머지를 여섯 장씩 이어서 받아 둔다**(`js/app.js` 의 `startRest`). 지금 보이는 그림이 다 온 뒤에 시작하고, 보고 있는 화면의 것부터 받는다. js 가 나중에 다시 그린 그림(상품 상세·지수 차트)도 바로 받는다.
+
+`flow.mjs` 의 `그림_나중에` 가 셋 모두를 확인한다. 느린 통신은 `npm run start`(HTTP/1.1)로 재면 안 보인다. 한 번에 여섯 개만 받아서 문제가 가려지므로, HTTP/2 중계를 앞에 두거나 배포본에서 잰다.
 
 ## 앱으로 설치했을 때
 
@@ -138,7 +148,7 @@ chrome --headless=new --allow-file-access-from-files --virtual-time-budget=15000
 흐름과 링크는 빌드본을 띄워 두고(`npm run start`) 진짜로 눌러 가며 본다. 넷으로 나눠 동시에 돌리면 1분 안팎이다.
 
 ```sh
-node _ref/tools/flow.mjs                  # 장면 55개(주문·설문·송금·관심 하트·상품 31개의 상세·차트 기간·필터…)를 처음부터 끝까지. --w=393, 장면 이름, --part=0/4
+node _ref/tools/flow.mjs                  # 장면 56개(주문·설문·송금·관심 하트·상품 31개의 상세·차트 기간·필터…)를 처음부터 끝까지. --w=393, 장면 이름, --part=0/4
 node _ref/tools/crawl.mjs                 # 화면 116개의 보이는 링크를 모두 눌러 봄(홈은 접힌 모습과 펼친 모습 둘 다): 맞는 화면·기록·뒤로 온 자리
 ```
 
@@ -215,7 +225,7 @@ python _ref/tools/mask_to_clip.py assets/<폴더>/*.svg   # 단색 도형 하나
   - 회원 탈퇴는 '자산 정리하러 가기'로 한 번 다녀오면 정리한 것으로 친다. 내 정보 내려받기는 진짜 PDF·CSV 를 만든다.
   - 예시로 보이는 이름·생년월일·전화번호·주소는 `data-screen="me"` 화면에 적힌 글이 원본이다. 그 화면만 고치면 다른 화면과 파일에도 같이 바뀐다(인사말 속 '용선님'은 따로).
 - **Figma 에 아직 없고 웹에서 먼저 만든 상태**: 지금 비밀번호가 틀렸을 때(190), 새 비밀번호 두 번이 다를 때(217), 인증번호가 틀렸거나 3분이 지났을 때(224), 주소를 못 찾았을 때(236), 내 정보에 이메일·직업을 더한 뒤의 줄(125), 새로 연결한 은행(186), 필터의 나머지 분류, 고객센터의 나머지 답, 약관의 접힌 본문.
-- **숨은 새 화면은 그리지 않는다**(`display: none`, 100장이 넘어서). 스크롤 자리는 `js/app.js` 가 기억했다가 뒤로 올 때만 되돌린다. 그림은 `loading="lazy"` 이고, 첫 화면이 다 뜬 뒤 한가할 때 네 장씩 미리 받는다.
+- **숨은 새 화면은 그리지 않는다**(`display: none`, 100장이 넘어서). 스크롤 자리는 `js/app.js` 가 기억했다가 뒤로 올 때만 되돌린다. 그림을 언제 받는지는 아래 '그림 받는 순서'.
 - **Figma 와 1px 넘게 다른 곳**: 보이는 상자 3,952개를 재서 360 은 25곳, 393 은 41곳. 393 의 117·118 상품 카드는 Figma 가 그 두 장만 다른 크기라 360 과 같은 모양으로 두었다. 나머지는 기울인 글(110), 달력 범례 점(120), 글자 폭 반올림이다.
 - **Safari 엔진(Playwright WebKit 18.2)** 에서도 111개 화면과 창 14개의 배치가 Chrome 과 같고(2.5px 안쪽), 흐름 시험도 모두 통과했다. 실제 iPhone 은 아직 안 봤다.
 - **페이지 이름 옆에는 그림을 넣지 않는다**(2026-12-26 사용자 요청, Figma 도 두 폭 모두 뺐다). 지수 상세(118)의 소제목 옆 건물도 뺐다. 완료 화면의 체크 그림, 카드 안 그림, 줄 앞 그림은 그대로다.
