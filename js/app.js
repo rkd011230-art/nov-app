@@ -57,6 +57,7 @@
 
   function activate(el) {
     el.classList.remove('is-hidden');
+    tell(el);
     el.classList.add('is-seen'); // 한 번 본 화면은 숨어도 배치를 남겨 스크롤 자리를 지킨다 (css/base.css)
     el.removeAttribute('inert');
     el.removeAttribute('aria-hidden');
@@ -80,7 +81,7 @@
   function show(to, dir) {
     var next = screenOf(to);
     if (!next || to === way) return;
-    if (busy) busy();
+    while (busy) busy(); // 준비를 기다리던 화면이면 바로 켜지고, 움직이던 화면이면 제자리에 놓인다
     closeAll();
 
     var name = nameOfWay(to);
@@ -88,7 +89,9 @@
     if (prev) tops[way] = prev.scrollTop;
     current = next;
     way = to;
-    if (prev !== next) activate(next);
+    // 준비가 안 된 화면은 바로 켜지 않는다(아래 '안 본 화면 준비'). 새 화면은 잴 글자가 거의 없으면 그대로 켜고, 입력 화면은 누른 그 순간에 켜야 키보드가 올라온다
+    var early = prev && prev !== next && unready(next) && !next.querySelector('[data-autofocus]') && !(next.matches('.screen--sub') && measure(next, performance.now() + 8));
+    if (prev !== next && !early) activate(next);
     placeScroll(next, dir);
     // 화면이 보이기 직전에 알린다 → js/flows.js · js/market.js 가 숫자·고른 것을 맞춰 놓는다
     next.dispatchEvent(new CustomEvent('screen:show', { bubbles: true, detail: { name: name, dir: dir, from: nameOf(prev) } }));
@@ -99,9 +102,22 @@
     if (autofocus) { try { autofocus.focus({ preventScroll: true }); } catch (e) {} }
     document.title = name === 'home' ? 'Nov' : 'Nov · ' + (next.getAttribute('aria-label') || name);
 
+    if (!early) { move(prev, next, dir); return; }
+    var go = busy = function () {
+      busy = null;
+      activate(next);
+      placeScroll(next, dir);
+      move(prev, next, dir);
+    };
+    delete texts[name]; // screen:show 에서 글이 바뀌었을 수 있다
+    prepare(next, go, performance.now() - 40);
+  }
+
+  function move(prev, next, dir) {
     if (!prev || !dir || reduceMotion || !next.animate) {
       if (prev) deactivate(prev);
       if (prev) focusScreen(next); // 첫 진입은 포커스를 옮기지 않는다
+      resumeRest();
       return;
     }
 
@@ -124,16 +140,72 @@
     }
 
     var done = false;
+    gliding = true;
     busy = function () {
       if (done) return;
       done = true;
+      gliding = false;
       busy = null;
       anims.forEach(function (a) { a.cancel(); });
       deactivate(prev);
       next.style.zIndex = '';
       focusScreen(next);
+      resumeRest();
     };
     anims[0].onfinish = busy;
+  }
+
+  /* ── 안 본 화면 준비 ──
+     화면을 처음 켤 때 드는 시간은 거의 다 처음 보는 글자의 폭을 재는 일이다(굵기·크기마다 글자 하나하나. Safari 엔진이 특히 느리다). 첫 화면과 함께 재면 첫 그림이 늦고, 켤 때 재면 그때 멈춘다
+     → 첫 화면이 뜬 뒤 글자만 조금씩 재 두고(canvas 라 화면에는 아무 일도 없다), 다 잰 화면부터 배치한다(is-ready, css/base.css). 그 전에 누르면 남은 글자를 나눠 잰 뒤에 켠다 */
+  var pen = document.createElement('canvas').getContext('2d');
+  var inked = {}; // 굵기·크기마다 이미 잰 글자
+  var texts = {}; // 화면마다 아직 안 본 글
+  function unready(el) { return !el.matches('.is-seen, .is-ready'); }
+
+  // end 때까지 잰다. 다 쟀으면 true
+  function measure(el, end) {
+    var name = nameOf(el), list = texts[name], t;
+    if (!list) {
+      list = texts[name] = [];
+      for (var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); (t = w.nextNode());) if (t.data.trim() && !t.parentElement.closest('[hidden]')) list.push(t);
+    }
+    while ((t = list[0]) && performance.now() < end) {
+      var cs = t.parentElement && getComputedStyle(t.parentElement);
+      var font = cs && cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var seen = inked[font] || (inked[font] = {});
+      var fresh = cs ? Array.from(t.data).filter(function (c) { return !seen[c]; }).slice(0, 4) : []; // 글자 하나에 2ms 가까이 걸리기도 한다
+      if (!fresh.length) { list.shift(); continue; }
+      fresh.forEach(function (c) { seen[c] = true; });
+      pen.font = font;
+      pen.measureText(fresh.join(''));
+    }
+    return !list.length;
+  }
+  // 배치한 뒤, 늦어도 켜기 직전에 한 번 알린다 → js/market.js 의 목록이 그제야 높이를 재며 카드를 놓는다
+  var told = {};
+  function tell(el) {
+    if (told[nameOf(el)]) return;
+    told[nameOf(el)] = true;
+    el.dispatchEvent(new CustomEvent('screen:ready', { bubbles: true }));
+  }
+  function frame(then) { requestAnimationFrame(function (t) { setTimeout(then, 0, t); }); } // 한 번 그린 뒤에
+  function settle(el, then) { // 배치하고, 그린 뒤에 알린다
+    el.classList.add('is-ready');
+    frame(function () { tell(el); if (then) then(); });
+  }
+  // 눌러서 기다리는 화면: 한 프레임(at 에 시작)에 한 번씩, 그 프레임이 0.1초를 넘지 않을 만큼만 잰다. 배치 · 알리기 · 켜기(go)도 한 프레임에 몰지 않는다
+  function prepare(el, go, at) {
+    if (busy !== go) return; // 그새 다른 화면으로 갔다
+    if (!measure(el, Math.max(at + 65, performance.now() + 20))) { frame(function (t) { prepare(el, go, t); }); return; }
+    frame(function () { settle(el, function () { frame(function () { if (busy === go) go(); }); }); });
+  }
+  // 한가할 때 하나씩. 글꼴이 오기 전에 재면 헛일이라 글꼴부터 기다린다
+  function prepareAll() {
+    var el = ['news', 'detail', 'ai', 'briefing', 'insider', 'watch', 'list', 'ai-chat'].map(function (k) { return screens[k]; }).filter(unready)[0];
+    if (!el) return;
+    if (!busy && measure(el, performance.now() + 24)) settle(el);
+    setTimeout(prepareAll, busy ? 60 : 0);
   }
 
   function focusScreen(el) {
@@ -371,15 +443,21 @@
   // 보고 있는 화면의 것부터 받는다. 새 Image 로 따로 받지 않고 그림 자신에게서 lazy 를 떼는 까닭: 배포본의 그림은 쓸 때마다 서버에 다시 묻는 파일이라, 제자리에 받아 두어야 보일 때 기다리지 않는다
   var LAZY = 'img[loading="lazy"]';
   var room = 6; // 한꺼번에 받는 수
+  // 화면이 움직이는 동안에는 새로 부르지 않는다(그림이 한꺼번에 오면 푸느라 멈칫한다). 켜기를 기다리는 동안에는 곧 켜질 화면의 것만 부른다
+  var gliding = false, held = false; // 움직이는 중인가 · 그래서 미뤘나
+  function resumeRest() {
+    if (held) { held = false; setTimeout(fetchRest, 0); }
+  }
   function fetchRest() {
     var im;
-    while (room > 0 && (im = current.querySelector(LAZY) || document.querySelector(LAZY))) {
+    while ((!gliding || room === Infinity) && room > 0 && (im = current.querySelector(LAZY) || !busy && document.querySelector(LAZY))) {
       im.removeAttribute('loading');
       if (im.complete) continue;
       room -= 1;
       whenDone(im, function () { room += 1; fetchRest(); });
     }
-    if (room > 0) room = Infinity; // 다 불렀다. 이 뒤로 새로 그리는 것은 기다리지 않고 바로
+    if (busy) held = true;
+    else if (room > 0) room = Infinity; // 다 불렀다. 이 뒤로 새로 그리는 것은 기다리지 않고 바로
   }
   function whenDone(im, then) {
     function done() { im.removeEventListener('load', done); im.removeEventListener('error', done); then(); }
@@ -406,5 +484,6 @@
     });
     ready();
   }
+  document.fonts.ready.then(prepareAll);
   if (document.readyState === 'complete') startRest(); else window.addEventListener('load', startRest);
 })();

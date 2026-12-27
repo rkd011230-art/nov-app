@@ -295,10 +295,12 @@
     }
     line.textContent = note.note(p);
   }
+  // 아직 배치하지 않은 목록의 높이를 재면 31장을 한꺼번에 배치하느라 멈춘다 → 화면이 준비될 때(js/app.js 의 screen:ready)까지는 재지 않고 한 열에 넣어 두었다가 그때 다시 놓는다
+  var loose = Nov.current() !== 'list';
   function put(p) { // 짧은 열에 이어 놓는다
     var el = card(p);
     why(el, p, D.note[LIST.sort]);
-    cols[cols[1].offsetHeight < cols[0].offsetHeight ? 1 : 0].appendChild(el);
+    cols[!loose && cols[1].offsetHeight < cols[0].offsetHeight ? 1 : 0].appendChild(el);
     return el;
   }
 
@@ -341,6 +343,7 @@
     LIST.sel = next && next.sel ? next.sel.slice() : [];
     sortBy('금액별');
     drawList();
+    if (loose) return; // 본 적이 없으니 되돌릴 자리도 없다. 건드리면 배치부터 한다
     one('.list-filters', list).scrollLeft = 0;
     list.scrollTop = 0;
   }
@@ -471,6 +474,7 @@
 
   drawWatch();
   drawList();
+  document.addEventListener('screen:ready', function (e) { if (e.target === list) { loose = false; drawList(); } });
   if (ENTER[Nov.current()]) ENTER[Nov.current()](null, '');
   page.style.visibility = '';
 })();

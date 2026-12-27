@@ -441,11 +441,38 @@ export const SCENES = {
     await T.eq(`(() => { const home = new Set([...document.querySelectorAll('.home img')].map((i) => new URL(i.src).pathname)); return ${asked}.filter((p) => !home.has(p)); })()`, [], '첫 화면과 함께 부른 다른 화면의 그림');
     await T.eq(`${asked}.length > 5`, true, '홈의 그림은 부름');
     await T.eq(`[...document.querySelectorAll('.home img')].filter((i) => { const b = i.getBoundingClientRect(); return b.width && b.top < innerHeight && b.left < innerWidth && !(i.complete && i.naturalWidth); }).map((i) => i.getAttribute('src'))`, [], '처음 보이는 그림이 빠짐');
+    // 준비가 끝나 배치해 둔 화면(is-ready)도 멀리 있어서 그림을 부르지 않는다
+    await T.c.ev(`document.querySelectorAll('.screen').forEach((s) => s.classList.add('is-ready')); 1`); await T.wait(500); await T.eq(`document.querySelector('[data-screen="news"]').scrollHeight > 1000`, true, '배치는 됨');
+    await T.eq(`(() => { const home = new Set([...document.querySelectorAll('.home img')].map((i) => new URL(i.src).pathname)); return ${asked}.filter((p) => !home.has(p)); })()`, [], '배치해 두기만 했는데 부른 그림');
     await T.c.send('Network.setBlockedURLs', { urls: [] }); await T.c.send('Network.setCacheDisabled', { cacheDisabled: false });
     // 첫 화면이 뜬 뒤에는 나머지를 모두 받아 둔다 → 옮긴 화면의 그림이 처음부터 차 있다
     await T.open(); const left = `[...document.images].filter((i) => i.loading === 'lazy' || !i.complete || !i.naturalWidth).map((i) => i.getAttribute('src').slice(0, 60))`;
     for (let i = 0; i < 100 && (await T.c.ev(`${left}.length`)); i++) await T.wait(100);
     await T.eq(left, [], '미리 받지 못한 그림'); await T.c.ev(`Nov.go('detail?p=core-bio')`); await T.eq(`document.querySelectorAll('img[loading="lazy"]').length`, 0, '상세를 다시 그린 뒤 미뤄 둔 그림');
+  },
+  async 화면_준비(T) {
+    // 화면을 처음 옮길 때 멈칫하지 않는다. 시간을 재지 않고, 멈칫하게 만들던 일이 없는지만 본다: 처음 보는 글자(굵기·크기마다)를 안 잰 채 배치하거나, 배치하지 않은 목록의 높이를 재거나, 움직이는 동안 그림을 부르는 것
+    const watch = (first) => `(() => {
+      const had = new Set(), P = CanvasRenderingContext2D.prototype, real = P.measureText, pen = document.createElement('canvas').getContext('2d'); window.__late = {}; window.__soon = null; window.__tall = 0; window.__moving = [];
+      P.measureText = function (s) { for (const ch of s) had.add(this.font + ch); return real.call(this, s); };
+      const letters = (el) => { const all = new Set(); for (let w = document.createTreeWalker(el, 4), t; (t = w.nextNode());) { if (!t.data.trim() || t.parentElement.closest('[hidden]')) continue; const s = getComputedStyle(t.parentElement); pen.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; for (const ch of t.data.trim()) all.add(pen.font + ch); } return all; };
+      const laid = (el) => { const n = el.dataset.screen; if (n in __late) return; const all = letters(el); __late[n] = [...all].filter((x) => !had.has(x)).length; all.forEach((x) => had.add(x)); };
+      const tall = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight'); Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get() { if (this.closest('.screen.is-hidden:not(.is-ready, .is-seen)')) __tall += 1; return tall.get.call(this); } });
+      new MutationObserver((list, o) => { if (!window.Nov || !window.NovData) return; if (!__soon) { __soon = [...document.querySelectorAll('.screen.is-hidden:not(.screen--sub, .is-ready)')].filter((s) => getComputedStyle(s).contentVisibility !== 'hidden').map((s) => s.dataset.screen); ${first ? `setTimeout(() => Nov.go('${first}'), 0);` : ''} }
+        document.querySelectorAll('.screen.is-ready, .screen:not(.is-hidden)').forEach(laid); list.forEach((m) => { if (m.attributeName === 'loading' && document.querySelectorAll('.screen:not(.is-hidden)').length > 1) __moving.push(m.target.getAttribute('src')); });
+      }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'loading'] }); })()`;
+    const main = ['list', 'detail', 'news', 'watch', 'briefing', 'ai', 'ai-chat', 'insider'];
+    await T.c.send('Network.enable');
+    for (const first of ['', 'news', 'list', 'menu']) { // 가만히 두었을 때 · js 가 뜨자마자 눌렀을 때
+      const slow = first === 'menu'; await T.c.send('Network.setCacheDisabled', { cacheDisabled: slow }); await T.c.send('Network.emulateNetworkConditions', { offline: false, latency: slow ? 60 : 0, downloadThroughput: -1, uploadThroughput: -1 }); // 그림이 천천히 와야 움직이는 동안에도 받을 것이 남아 있다
+      const { identifier } = await T.c.send('Page.addScriptToEvaluateOnNewDocument', { source: watch(first) }); await T.open(); await T.settle();
+      const left = `${JSON.stringify(main)}.filter((n) => !(n in __late))`;
+      if (first) await T.at(first); else { for (let i = 0; i < 100 && (await T.c.ev(`${left}.length`)); i++) await T.wait(100); await T.eq(left, [], '한가할 때 준비하지 않은 화면'); }
+      await T.eq(`Object.entries(__late).filter(([n, k]) => k && n !== 'home')`, [], `글자를 안 잰 채 배치한 화면과 글자 수(먼저 누른 화면 ${first || '없음'})`); await T.eq('__soon', [], '준비 전에 배치한 화면'); await T.eq('__tall', 0, '배치하지 않은 화면의 높이를 잰 횟수'); await T.eq('__moving', [], '움직이는 동안 부른 그림');
+      if (first === 'list') await T.eq(`(([a, b]) => a.children.length + b.children.length === 31 && Math.abs(a.lastElementChild.getBoundingClientRect().bottom - b.lastElementChild.getBoundingClientRect().bottom) < 300)(document.querySelectorAll('[data-screen="list"] .products-col'))`, true, '목록의 두 열이 고름');
+      await T.c.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+    }
+    await T.c.send('Network.setCacheDisabled', { cacheDisabled: false }); await T.c.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   },
   async 뒤로_새로고침(T) {
     await openHome(T); await T.tap('.ov-bell, .ovm-menu, .ov-menu'); await T.at('notice'); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('menu')`); await T.settle(); await T.c.ev(`document.querySelector('[data-screen="menu"]').scrollTop=400`); await T.tap('고객센터'); await T.at('help'); await T.back(); await T.at('menu'); await T.eq(`document.querySelector('[data-screen="menu"]').scrollTop>300`, true, '돌아오면 보던 자리'); await T.tap('고객센터'); await T.c.send('Page.reload'); await T.wait(900); await T.c.ev(`window.__find||1`); await T.stack('home', 'menu', 'help'); await T.back(); await T.at('menu'); await T.back(); await T.at('home'); await T.c.ev('history.forward()'); await T.wait(500); await T.at('menu');
