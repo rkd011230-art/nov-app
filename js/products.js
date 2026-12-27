@@ -3,6 +3,7 @@
 //
 //   id    주소에 쓰는 이름          n     이름 (n2 는 카드에서 끊는 자리)      mark  동그란 로고 아래 글자
 //   p     지금 가격, 어제보다 오른 돈, 오른 비율(%) = 오른 돈 ÷ 어제 가격(지금 가격 - 오른 돈)      tags  칩
+//   find  칩에는 없지만 검색하면 나와야 하는 낱말 (칩을 짧게 줄였을 때)
 //   risk  게이지에서 켜지는 칸. 1 매우 낮음 · 2 낮음 · 3 보통 · 4 다소 높음 · 5 높음 · 6 매우 높음  prem  원래 가격(NAV)보다 비싼 비율(%)       trade 거래빈도
 //   f     필터: [자산, 카테고리, 방향성, [운용방식], [옵션]]
 //   up    가격이 오른 비율 [1주, 1달, 3달, 1년, 5년(그보다 늦게 상장했으면 상장 뒤)]   all  상장 뒤 누적 수익률(분배금 포함)
@@ -210,7 +211,7 @@
       inv: [7, 600, 3800, 7300], fact: ['2022년 9월 22일', 'S&P500 배당귀족 커버드콜', '1,070억 원', '연 0.34%', FX], vol: 1.3, buy: 1690, peer: 5 },
 
     { id: 'nova-inverse-2x', brand: 'NOVA', n: 'NOVA 200인버스2X', n2: ['NOVA', '200인버스2X'], mark: K,
-      p: [87, -5, 5.4], tags: [K, '인버스 레버리지'], risk: 6, prem: -0.6, trade: '높음',
+      p: [87, -5, 5.4], tags: [K, '인버스 2배'], find: ['인버스 레버리지'], risk: 6, prem: -0.6, trade: '높음',
       f: ['주식', '시장지수', '반대로', ['패시브'], []],
       intro: ['코스피200이 내린 만큼의 2배로', '오르고, 오르면 2배로 내려요.'], theme: ['코스피200과', '반대로 2배예요.', 'inverse'],
       lead: ['코스피200이 내리는 쪽에', '2배로 투자하는 상품이에요.'],
@@ -612,7 +613,7 @@
     function hit(of) {
       return list.filter(function (p) { var all = flat(of(p).join('|')); return words.some(function (w) { return all.indexOf(w) >= 0; }); });
     }
-    var named = hit(function (p) { return [p.n].concat(p.tags, p.f[0], p.f[1], p.f[3], p.f[4], p.f[4].indexOf(MONTHLY) >= 0 ? '월배당' : []); });
+    var named = hit(function (p) { return [p.n].concat(p.tags, p.find || [], p.f[0], p.f[1], p.f[3], p.f[4], p.f[4].indexOf(MONTHLY) >= 0 ? '월배당' : []); });
     if (named.length) return { list: named };
     return { list: hit(function (p) { return p.hold.map(function (h) { return h[0]; }); }), held: true };
   }
