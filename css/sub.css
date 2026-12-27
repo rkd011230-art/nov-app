@@ -454,33 +454,6 @@ button.card { text-align: left; }
 .flt-chips > * { flex: none; }
 .sheet--flt .foot { margin: 14px 16px 0; padding: 0; }
 
-/* AI 답변: 대화 화면(ai-chat) 틀을 함께 쓴다 */
-.aic-sheet--talk { display: flex; flex-direction: column; }
-.aic-sheet--talk > :not(.aic-gnb) { position: relative; left: auto; right: auto; top: auto; translate: none; }
-.talk { display: grid; justify-items: start; gap: 12px; margin: -2px 16px 12px; }
-.talk .aic-bubble { position: relative; left: 0; top: 0; }
-.talk-me { justify-self: end; padding: 12px 15px; border-radius: 12px; background: var(--brand); }
-.talk-ai { position: relative; width: 293px; padding: 12px 14px 13px; border: 1px solid #f0f0f0; border-radius: 0 12px 12px 12px; background: #fff; color: #000; }
-.talk-ai::before { content: ""; position: absolute; left: -1px; top: -12px; width: 24px; height: 14px; background: url("../assets/ai/tail.svg") no-repeat; }
-.talk-ai > * { position: relative; }
-/* 답을 기다리는 동안: 점 셋이 차례로 진해진다 */
-.talk-wait { width: fit-content; padding: 17px 16px; }
-.talk-wait i { animation: wait 1.2s infinite; }
-.talk-wait i:nth-child(2) { animation-delay: 0.2s; }
-.talk-wait i:nth-child(3) { animation-delay: 0.4s; }
-@keyframes wait { 30% { background: var(--brand); } 60% { background: #dadada; } }
-.talk-card { margin: 12px 0; padding: 10px 12px 14px; border-radius: 12px; background: var(--brand-surface); }
-.talk-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
-.talk-bar { display: flex; align-items: center; height: 15px; }
-.talk-bar + .talk-bar { margin-top: 5px; }
-.talk-bar > span:first-child { width: 44px; }
-.talk-bar i { height: 8px; margin-right: 6px; border-radius: 4px; background: #c9ced6; }
-.talk-bar:last-child i { background: var(--brand); }
-.talk-link { display: flex; align-items: center; gap: 2px; margin-top: 10px; }
-.talk-more { display: grid; justify-items: start; gap: 10px; margin: 0 16px 16px; }
-.aic-sheet--talk .talk-ask { margin: auto 16px 0; }
-.aic-sheet--talk > .aic-tabs { margin: 12px auto 39px; }
-
 /* 상품 상세의 '상세정보' 탭 */
 .detail > .part > section { position: relative; }
 .dt-pane section { padding-top: 48px; }

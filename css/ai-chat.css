@@ -7,7 +7,8 @@
   position: relative; min-height: max(calc(859px + var(--top-shift)), 100vh);
   border-radius: 0 0 20px 20px; background: var(--brand-surface);
 }
-.aic-sheet > :not(.aic-gnb) { position: absolute; translate: 0 var(--top-shift); }
+/* 한마디라도 물었으면(.is-talk) 대화가 이 화면에서 아래로 길어진다: 입력창과 탭바는 아래에 붙고 대화는 그 밑으로 지나간다 */
+.aic-sheet.is-talk { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 
 .aic-gnb {
   position: sticky; top: 0; z-index: 4; height: calc(112px + var(--top-shift));
@@ -17,20 +18,41 @@
 .aic-back { left: 0; top: 49px; }
 .aic-title { left: calc(186.46px - var(--k1) * 0.0442); top: 59px; font-size: 20px; line-height: 26px; font-weight: 600; color: var(--text-title); }
 
-/* AI 말풍선 */
-.aic-bubble { left: 16px; top: 110px; width: 293px; height: 91px; }
+/* 대화: 첫 인사말(위 110)부터 12씩 띄워 쌓는다 */
+.talk { display: grid; justify-items: start; gap: 12px; margin: -2px 16px 12px; }
+.aic-bubble { position: relative; width: 293px; height: 91px; }
 .aic-bubble > img { position: absolute; left: -0.5px; top: -0.5px; }
 .aic-bubble > p { position: absolute; left: 15px; top: 24px; color: #000; white-space: nowrap; }
+.talk-me { position: relative; z-index: 1; justify-self: end; padding: 12px 15px; border-radius: 12px; background: var(--brand); }
+.talk-ai { position: relative; width: 293px; padding: 12px 14px 13px; border: 1px solid #f0f0f0; border-radius: 0 12px 12px 12px; background: #fff; color: #000; }
+.talk-ai::before { content: ""; position: absolute; left: -1px; top: -12px; width: 24px; height: 14px; background: url("../assets/ai/tail.svg") no-repeat; }
+.talk-ai > * { position: relative; }
+/* 답을 기다리는 동안: 점 셋이 차례로 진해진다 */
+.talk-wait { width: fit-content; padding: 17px 16px; }
+.talk-wait i { animation: wait 1.2s infinite; }
+.talk-wait i:nth-child(2) { animation-delay: 0.2s; }
+.talk-wait i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes wait { 30% { background: var(--brand); } 60% { background: #dadada; } }
+.talk-card { margin: 12px 0; padding: 10px 12px 14px; border-radius: 12px; background: var(--brand-surface); }
+.talk-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.talk-bar { display: flex; align-items: center; height: 15px; }
+.talk-bar + .talk-bar { margin-top: 5px; }
+.talk-bar > span:first-child { width: 44px; }
+.talk-bar i { height: 8px; margin-right: 6px; border-radius: 4px; background: #c9ced6; }
+.talk-bar:last-child i { background: var(--brand); }
+.talk-link { display: flex; align-items: center; gap: 2px; margin-top: 10px; }
 
-/* 추천 질문 칩 (간격 10) */
-.aic-suggest { left: 16px; top: 213px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+/* 추천 질문 칩 (간격 10). 물은 뒤에는 이어서 물을 것으로 바뀐다 */
+.talk-more { display: grid; justify-items: start; gap: 10px; margin: 0 16px 16px; }
+/* 물을 때 고르지 않은 칩이 제자리에서 사라지는 동안 (js/flows.js) */
+.talk-more--gone { position: absolute; left: 0; pointer-events: none; }
 .aic-chip {
   display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 9px; border: 1px solid transparent;
   border-radius: 999px; background: linear-gradient(#fff, #fff) padding-box, var(--ask-line) border-box; color: #000; white-space: nowrap;
 }
 
 /* 입력창 */
-.aic-ask { left: 16px; right: 16px; top: 485px; height: 48px; border-radius: 24px; background: var(--ask-line); }
+.aic-ask { position: absolute; left: 16px; right: 16px; top: 485px; translate: 0 var(--top-shift); height: 48px; border-radius: 24px; background: var(--ask-line); }
 .aic-ask::before { content: ""; position: absolute; inset: 1px; border-radius: 23px; background: #fff; }
 .aic-input {
   position: absolute; left: 18px; right: 52px; top: 0; height: 48px; padding: 0; border: 0; outline: none; background: none;
@@ -38,5 +60,14 @@
 }
 .aic-send { position: absolute; right: calc(7.81px + var(--k1) * 0.0664); top: 10px; width: 28px; height: 28px; --tap: -8px; }
 
-/* 탭바(모양은 css/tabbar.css): 이 화면은 스크롤 고정이 아니라 위 760 에 놓인다 */
-.aic-sheet > .aic-tabs { left: 50%; top: 760px; translate: -50% var(--top-shift); }
+/* 탭바(모양은 css/tabbar.css): 묻기 전에는 스크롤 고정이 아니라 위 760 에 놓인다 */
+.aic-tabs { position: absolute; left: 50%; top: 760px; translate: -50% var(--top-shift); }
+
+/* 물은 뒤의 입력창 + 탭바: 다른 탭 화면처럼 아래 32 에 붙는다 */
+.is-talk .talk-dock {
+  position: sticky; bottom: 0; z-index: 3; display: flex; flex-direction: column; margin-top: auto; padding-bottom: 32px;
+  border-radius: 0 0 20px 20px; background: var(--brand-surface);
+}
+.is-talk .talk-dock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; background: linear-gradient(0deg, var(--brand-surface), rgba(241, 247, 253, 0)); pointer-events: none; }
+.is-talk .aic-ask { position: relative; left: 0; right: 0; top: 0; translate: none; margin: 0 16px; }
+.is-talk .aic-tabs { position: static; translate: none; margin: 12px auto 0; }

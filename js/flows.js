@@ -1053,14 +1053,59 @@
     var hit = WORDS.filter(function (w) { return w[0].test(text); })[0];
     return find(text) || (hit && find(hit[1])) || find('');
   }
-  function ask(text) {
-    var talk = one('[data-talk]');
-    var more = one('[data-talk-more]');
-    var here = window.Nov.current() === 'ai-answer';
-    // 다른 화면에서 물으면 새 대화로 시작한다 (첫 인사말만 남김)
-    if (!here) all('li', talk).slice(1).forEach(function (li) { li.remove(); });
+  // 묻고 답하는 일은 모두 AI 대화(#/ai-chat) 한 화면에서 일어난다. 화면을 넘기지 않고 대화가 아래로 길어진다
+  var sheet = one('.aic-sheet'), talk = one('[data-talk]'), more = one('[data-talk-more]');
+  var askForm = one('[data-ai-form]'), askInput = one('input', askForm);
+  var FIRST = more.innerHTML; // 묻기 전의 추천 질문
+  var calm = !sheet.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function move(el, from, to, ms, wait) {
+    if (!calm) el.animate([from, to], { duration: ms, delay: wait || 0, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' });
+  }
+  function rise(el, wait) { move(el, { opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }, 280, wait); }
+  // 놓인 자리가 바뀐 것은 옛 자리에서 미끄러져 온다
+  function slide(el, old) {
+    var dy = old.top - el.getBoundingClientRect().top;
+    if (dy) move(el, { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }, 360);
+  }
+  // 고르지 않은 추천 질문은 제자리에서 사라진다(고른 것은 내 말풍선이 되어 올라간다)
+  function dropChips(picked) {
+    if (!more.hidden && !calm) {
+      var ghost = more.cloneNode(true);
+      ghost.removeAttribute('data-talk-more');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.classList.add('talk-more--gone');
+      ghost.style.top = more.offsetTop + 'px';
+      all('button', more).forEach(function (b, i) {
+        ghost.children[i].disabled = true;
+        if (b === picked) ghost.children[i].style.visibility = 'hidden';
+      });
+      sheet.appendChild(ghost);
+      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+      setTimeout(function () { ghost.remove(); }, 160);
+    }
+    more.hidden = true;
+  }
+  // 새로 붙은 곳까지 따라 내려간다. 답이 길면 물은 말이 머리 바로 아래에 오는 데까지만
+  function follow(me) {
+    if (window.Nov.current() !== 'ai-chat') return;
+    var page = sheet.closest('.screen');
+    var top = me.offsetTop - one('.aic-gnb', sheet).offsetHeight - 12;
+    page.scrollTo({ top: Math.min(top, page.scrollHeight - page.clientHeight), behavior: calm ? 'auto' : 'smooth' });
+  }
+
+  function ask(text, chip) {
+    var first = !sheet.classList.contains('is-talk');
+    var tabs = one('.tabs', sheet);
+    var from = (chip || askInput).getBoundingClientRect(), oldAsk = askForm.getBoundingClientRect(), oldTabs = tabs.getBoundingClientRect();
+    dropChips(chip);
+    sheet.classList.add('is-talk');
+    askInput.placeholder = '이어서 물어보세요';
+    askInput.removeAttribute('data-autofocus'); // 답에서 다른 화면을 보고 돌아올 때 키보드가 대화를 가리지 않게
+
     var me = document.createElement('li');
     me.className = 'talk-me';
+    me.tabIndex = -1;
     me.innerHTML = '<p class="t-14m c-white talk-q"></p>';
     me.firstChild.textContent = text;
     talk.appendChild(me);
@@ -1068,15 +1113,33 @@
     li.className = 'talk-ai talk-wait';
     li.innerHTML = '<p class="dots" aria-label="답을 쓰는 중"><i></i><i></i><i></i></p>';
     talk.appendChild(li);
-    more.hidden = true;
-    if (here) bottom(); else window.Nov.go('ai-answer');
+    if (chip || first) me.focus({ preventScroll: true }); // 폰 키보드를 내려 답이 보이게 한다
+
+    // 누른 칩(또는 입력창)의 글자 자리에서 내 말풍선 자리로 옮겨 간다
+    var to = me.getBoundingClientRect();
+    var dx = from.left + (chip ? 34 : 0) - to.left - 15, dy = from.top + from.height / 2 - to.top - to.height / 2;
+    move(me, { transform: 'translate(' + dx + 'px,' + dy + 'px)', backgroundColor: '#fff' }, { transform: 'none', backgroundColor: getComputedStyle(me).backgroundColor }, 360);
+    move(me.firstChild, { color: '#000' }, { color: '#fff' }, 360);
+    rise(li, 200);
+    follow(me); // 미끄러지는 탭바가 화면 길이를 늘리기 전에 갈 곳을 정한다
+    slide(askForm, oldAsk);
+    slide(tabs, oldTabs);
+
     setTimeout(function () {
+      if (!li.isConnected) return; // 그사이 새 대화를 시작했다
       var t = answerOf(text);
+      var small = li.getBoundingClientRect();
       li.classList.remove('talk-wait');
       li.textContent = '';
       Array.prototype.forEach.call(t.content.querySelector('div').children, function (el) { li.appendChild(el.cloneNode(true)); });
+      // 점 셋이 있던 말풍선이 그대로 커지며 답이 된다
+      var big = li.getBoundingClientRect();
+      move(li, { clipPath: 'inset(-14px ' + (big.width - small.width) + 'px ' + (big.height - small.height) + 'px -1px round 0 12px 12px 12px)' }, { clipPath: 'inset(-14px -1px -1px -1px round 0 12px 12px 12px)' }, 320);
+      Array.prototype.forEach.call(li.children, function (el, i) { rise(el, 80 + i * 60); });
       more.textContent = '';
-      t.getAttribute('data-next').split('|').forEach(function (q) {
+      more.setAttribute('aria-label', '이어서 물어보세요');
+      more.hidden = !!one('.talk-wait', talk); // 답을 더 기다리는 중이면 그 답 뒤에 낸다
+      t.getAttribute('data-next').split('|').forEach(function (q, i) {
         var b = document.createElement('button');
         b.className = 'aic-chip t-14m';
         b.type = 'button';
@@ -1085,12 +1148,25 @@
         b.innerHTML = '<img src="assets/ai/spark.svg" width="18" height="18" alt="">';
         b.appendChild(document.createTextNode(q));
         more.appendChild(b);
+        rise(b, 260 + i * 60);
       });
-      more.hidden = false;
-      if (window.Nov.current() === 'ai-answer') bottom();
+      follow(me);
     }, 900);
   }
   ACT.ask = ask;
+  // 새로 들어오면 새 대화로 시작하고, 답에서 다른 화면을 보고 돌아오면(또는 거기서 다시 물으러 오면) 하던 대화를 잇는다
+  ENTER['ai-chat'] = function (dir) {
+    var way = window.Nov.stack();
+    if (dir === 'pop' || way.indexOf('ai-chat') < way.length - 1) return;
+    all('li', talk).slice(1).forEach(function (li) { li.remove(); });
+    more.innerHTML = FIRST;
+    more.setAttribute('aria-label', '이런 걸 물어보세요');
+    more.hidden = false;
+    sheet.classList.remove('is-talk');
+    askInput.value = askInput.placeholder = '';
+    askInput.setAttribute('data-autofocus', '');
+    sheet.closest('.screen').scrollTop = 0;
+  };
 
   /* ── 검색 ── */
   function search(term) {

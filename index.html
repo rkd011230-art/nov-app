@@ -1147,7 +1147,7 @@
     </section>
     <!-- @end ai -->
 
-    <!-- @screen ai-chat · 103 AI 대화 · Figma 360 1893:4439 / 393 1979:8681 (키보드는 폰 키보드를 쓴다) -->
+    <!-- @screen ai-chat · 103 AI 대화 · Figma 360 1893:4439 / 393 1979:8681 (키보드는 폰 키보드를 쓴다) · 물은 뒤 169 3017:13653/3017:13809 · 331 3213:23620/3213:23976(답을 쓰는 중) · 332 3213:23707/3213:24063 · 333 3213:23790/3213:24146(이어서 더 물음) · 334 3213:23893/3213:24249 -->
     <section class="screen is-hidden" data-screen="ai-chat" aria-label="AI 대화" inert>
       <div class="app aic">
         <div class="top-veil" aria-hidden="true"></div>
@@ -1156,28 +1156,118 @@
             <a class="icon-btn icon-btn--44 aic-back" href="#/ai" data-back aria-label="뒤로"><img src="assets/ai/back.svg" width="24" height="24" alt=""></a>
             <h1 class="aic-title">AI</h1>
           </header>
-          <div class="aic-bubble">
-            <img src="assets/ai/bubble.svg" width="294" height="92" alt="">
-            <p class="t-14m">투자 취향이 바뀌었나요?<br>원하는 분야나 방향이 있다면 편하게 말해주세요!<br>질문도 좋아요 :)</p>
-          </div>
-          <div class="aic-suggest" aria-label="이런 걸 물어보세요">
+          <ol class="talk" aria-live="polite" data-talk>
+            <li class="aic-bubble"><img src="assets/ai/bubble.svg" width="294" height="92" alt=""><p class="t-14m">투자 취향이 바뀌었나요?<br>원하는 분야나 방향이 있다면 편하게 말해주세요!<br>질문도 좋아요 :)</p></li>
+          </ol>
+          <div class="talk-more" role="group" aria-label="이런 걸 물어보세요" data-talk-more>
             <button class="aic-chip t-14m" type="button" data-act="ask" data-v="오늘 왜 전자설비 비중이 높아졌는지 궁금해"><img src="assets/ai/spark.svg" width="18" height="18" alt="">오늘 왜 전자설비 비중이 높아졌는지 궁금해</button>
             <button class="aic-chip t-14m" type="button" data-act="ask" data-v="금리인상이 나하고 무슨 상관이 있을까?"><img src="assets/ai/spark.svg" width="18" height="18" alt="">금리인상이 나하고 무슨 상관이 있을까?</button>
             <button class="aic-chip t-14m" type="button" data-act="ask" data-v="가스터빈이 뭔지 궁금해"><img src="assets/ai/spark.svg" width="18" height="18" alt="">가스터빈이 뭔지 궁금해</button>
           </div>
-          <form class="aic-ask" action="#" onsubmit="return false" data-ai-form>
-            <input class="aic-input" type="text" enterkeyhint="send" aria-label="AI 에게 말하기" data-autofocus>
-            <button class="aic-send tap" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
-          </form>
-          <nav class="tabs aic-tabs" aria-label="주 메뉴">
-            <div class="tabs-pill">
-              <a href="#/" data-tab><img src="assets/tab/home.svg" width="28" height="28" alt=""><span>홈</span></a>
-              <a href="#/news" data-tab><img src="assets/tab/news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
-              <a href="#/watch" data-tab><img src="assets/tab/watch.svg" width="24" height="24" alt=""><span>관심</span></a>
-              <a href="#/ai" data-tab aria-current="page"><img src="assets/tab/ai-on.svg" width="28" height="28" alt=""><span>AI</span></a>
+          <div class="talk-dock">
+            <form class="aic-ask" data-ai-form>
+              <input class="aic-input" type="text" enterkeyhint="send" aria-label="AI 에게 말하기" autocomplete="off" name="q" maxlength="80" data-autofocus>
+              <button class="aic-send tap" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
+            </form>
+            <nav class="tabs aic-tabs" aria-label="주 메뉴">
+              <div class="tabs-pill">
+                <a href="#/" data-tab><img src="assets/tab/home.svg" width="28" height="28" alt=""><span>홈</span></a>
+                <a href="#/news" data-tab><img src="assets/tab/news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
+                <a href="#/watch" data-tab><img src="assets/tab/watch.svg" width="24" height="24" alt=""><span>관심</span></a>
+                <a href="#/ai" data-tab aria-current="page"><img src="assets/tab/ai-on.svg" width="28" height="28" alt=""><span>AI</span></a>
+              </div>
+              <a class="tabs-search" href="#/search" aria-label="검색"><img src="assets/tab/search.svg" width="32" height="32" alt=""></a>
+            </nav>
+          </div>
+          <template data-q="오늘 왜 전자설비 비중이 높아졌는지 궁금해" data-next="가스터빈이 뭔지 궁금해|금리인상이 나하고 무슨 상관이 있을까?">
+            <div>
+              <p class="t-14m c-black">미국 가스터빈 회사들이 큰 수출 계약을<br>따냈어요. 전기를 만드는 설비 회사들이<br>더 벌 것으로 보고, 오늘 이 분야를<br>조금 더 담았어요.</p>
+              <div class="talk-card">
+                <p class="talk-card-head"><span class="t-13s c-title">AI전력핵심설비</span><span class="t-12m c-brand">+1,067원 더 담았어요</span></p>
+                <p class="talk-bar"><span class="t-11m c-sub">조정 전</span><i class="w-119"></i><span class="t-11m c-sub">15%</span></p>
+                <p class="talk-bar"><span class="t-11m c-sub">조정 후</span><i class="w-159"></i><span class="t-11s c-brand">20%</span></p>
+              </div>
+              <p class="t-14m c-black">늘린 돈은 소비·채권 쪽에서 덜어 왔어요.</p>
+              <a class="talk-link t-13m c-brand" href="#/rebalance"><span>리밸런싱 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
             </div>
-            <a class="tabs-search" href="#/search" aria-label="검색"><img src="assets/tab/search.svg" width="32" height="32" alt=""></a>
-          </nav>
+          </template>
+          <template data-q="가스터빈이 뭔지 궁금해" data-next="금리인상이 나하고 무슨 상관이 있을까?|리밸런싱이 뭐예요?">
+            <div>
+              <p class="t-14m">가스를 태워 날개를 돌리고, 그 힘으로 전기를 만드는 기계예요.</p>
+              <p class="t-14m mt-8">인공지능을 돌리는 데이터센터가 전기를 많이 써서 찾는 곳이 늘고 있어요. 그래서 전력 설비를 조금 더 담았어요.</p>
+              <a class="talk-link t-13m c-brand" href="#/rebalance"><span>리밸런싱 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="금리인상이 나하고 무슨 상관이 있을까?" data-next="오늘 왜 전자설비 비중이 높아졌는지 궁금해|왜 나눠 담아요?">
+            <div>
+              <p class="t-14m">금리가 오르면 은행이 버는 이자가 늘고, 이미 사 둔 채권 값은 조금 내려가요.</p>
+              <p class="t-14m mt-8">그래서 오늘 은행을 늘리고 채권을 조금 덜어냈어요.</p>
+              <a class="talk-link t-13m c-brand" href="#/forecast"><span>내 투자 예상 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="분배금이 뭐예요?" data-next="분배금은 왜 달마다 다를까요?|ETF가 뭐예요?">
+            <div>
+              <p class="t-14m">ETF가 번 돈을 가진 만큼 나눠 주는 돈이에요.</p>
+              <p class="t-14m mt-8">용선님은 지금까지 350원을 받았고, 다음은 5월 14일에 110원쯤 들어와요.</p>
+              <a class="talk-link t-13m c-brand" href="#/dividends"><span>분배금 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="분배금은 왜 달마다 다를까요?" data-next="분배금이 뭐예요?|레버리지가 뭐예요?">
+            <div>
+              <p class="t-14m">상품이 그달에 번 돈을 나눠 주기 때문이에요.</p>
+              <p class="t-14m mt-8">시장이 크게 출렁이면 ‘살 권리’⁠를 판 값이 커져서 더 나올 수 있고, 조용하면 줄어들 수 있어요.</p>
+              <a class="talk-link t-13m c-brand" href="#/dividends"><span>분배금 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="레버리지가 뭐예요?" data-next="레버리지는 왜 오래 들면 불리할까요?|왜 나눠 담아요?">
+            <div>
+              <p class="t-14m">지수가 하루에 움직인 만큼의 2배로 움직이는 상품이에요.</p>
+              <p class="t-14m mt-8">오를 때 더 벌지만, 내릴 때도 두 배로 줄어요.</p>
+              <a class="talk-link t-13m c-brand" href="#/risk"><span>투자 위험 안내 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="레버리지는 왜 오래 들면 불리할까요?" data-next="레버리지가 뭐예요?|ETF가 뭐예요?">
+            <div>
+              <p class="t-14m">하루 움직임의 2배를 날마다 새로 맞추기 때문이에요.</p>
+              <p class="t-14m mt-8">지수가 10% 내렸다가 다시 제자리로 돌아와도, 2배 상품은 원래 값보다 조금 줄어 있어요. 이런 날이 쌓이면 차이가 커져요.</p>
+              <a class="talk-link t-13m c-brand" href="#/risk"><span>투자 위험 안내 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="합성 ETF가 뭐예요?" data-next="ETF가 뭐예요?|분배금이 뭐예요?">
+            <div>
+              <p class="t-14m">주식을 직접 사는 대신, 증권사와 계약을 맺어 지수만큼의 수익을 받는 상품이에요.</p>
+              <p class="t-14m mt-8">이름 끝에 (합성)이 붙어 있어요. 용선님이 가진 상품 가운데 1개가 여기에 들어가요.</p>
+              <a class="talk-link t-13m c-brand" href="#/detail"><span>내 상품 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="ETF가 뭐예요?" data-next="왜 나눠 담아요?|분배금이 뭐예요?">
+            <div>
+              <p class="t-14m">여러 회사 주식을 한 바구니에 담은 상품이에요.</p>
+              <p class="t-14m mt-8">하나만 사도 여러 회사에 나눠 투자하는 셈이고, 주식처럼 바로 사고팔 수 있어요.</p>
+              <a class="talk-link t-13m c-brand" href="#/list"><span>상품 둘러보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="왜 나눠 담아요?" data-next="리밸런싱이 뭐예요?|ETF가 뭐예요?">
+            <div>
+              <p class="t-14m">한 곳이 내려도 다른 곳이 버텨 줄 수 있어서예요.</p>
+              <p class="t-14m mt-8">노브는 용선님의 돈을 고배당, 반도체·AI, 소비·채권 세 곳에 나눠 담고 있어요.</p>
+              <a class="talk-link t-13m c-brand" href="#/invest"><span>내 투자 현황 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q="리밸런싱이 뭐예요?" data-next="오늘 왜 전자설비 비중이 높아졌는지 궁금해|왜 나눠 담아요?">
+            <div>
+              <p class="t-14m">값이 오르내리면 처음 정한 비중에서 조금씩 벗어나요. 늘어난 쪽을 덜고 줄어든 쪽을 채워 다시 맞추는 일이에요.</p>
+              <p class="t-14m mt-8">노브가 알아서 하고, 끝나면 알려드려요.</p>
+              <a class="talk-link t-13m c-brand" href="#/rebalance"><span>리밸런싱 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
+          <template data-q data-next="ETF가 뭐예요?|오늘 왜 전자설비 비중이 높아졌는지 궁금해">
+            <div>
+              <p class="t-14m">그 질문은 아직 배우는 중이에요.</p>
+              <p class="t-14m mt-8">아래 질문은 바로 답해 드릴 수 있어요. 급한 일이면 채팅 상담으로 물어봐 주세요.</p>
+              <a class="talk-link t-13m c-brand" href="#/help-chat"><span>채팅 상담으로 가기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
+            </div>
+          </template>
         </div>
       </div>
     </section>
@@ -5330,140 +5420,6 @@
     </section>
     <!-- @end rebalance -->
 
-    <!-- @screen ai-answer · AI 답변 · Figma 169 3017:13653/3017:13809 (360/393) -->
-    <section class="screen screen--sub is-hidden" data-screen="ai-answer" aria-label="AI 답변" inert>
-      <div class="app aic">
-        <div class="top-veil" aria-hidden="true"></div>
-        <div class="aic-sheet aic-sheet--talk">
-          <header class="aic-gnb">
-            <a class="icon-btn icon-btn--44 aic-back" href="#/ai-chat" data-back aria-label="뒤로"><img src="assets/ai/back.svg" width="24" height="24" alt=""></a>
-            <h1 class="aic-title">AI</h1>
-          </header>
-          <ol class="talk" aria-live="polite" data-talk>
-            <li class="aic-bubble"><img src="assets/ai/bubble.svg" width="294" height="92" alt=""><p class="t-14m">투자 취향이 바뀌었나요?<br>원하는 분야나 방향이 있다면 편하게 말해주세요!<br>질문도 좋아요 :)</p></li>
-            <li class="talk-me"><p class="t-14m c-white talk-q">오늘 왜 전자설비 비중이 높아졌는지 궁금해</p></li>
-            <li class="talk-ai">
-              <p class="t-14m c-black">미국 가스터빈 회사들이 큰 수출 계약을<br>따냈어요. 전기를 만드는 설비 회사들이<br>더 벌 것으로 보고, 오늘 이 분야를<br>조금 더 담았어요.</p>
-              <div class="talk-card">
-                <p class="talk-card-head"><span class="t-13s c-title">AI전력핵심설비</span><span class="t-12m c-brand">+1,067원 더 담았어요</span></p>
-                <p class="talk-bar"><span class="t-11m c-sub">조정 전</span><i class="w-119"></i><span class="t-11m c-sub">15%</span></p>
-                <p class="talk-bar"><span class="t-11m c-sub">조정 후</span><i class="w-159"></i><span class="t-11s c-brand">20%</span></p>
-              </div>
-              <p class="t-14m c-black">늘린 돈은 소비·채권 쪽에서 덜어 왔어요.</p>
-              <a class="talk-link t-13m c-brand" href="#/rebalance"><span>리밸런싱 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </li>
-          </ol>
-          <div class="talk-more" aria-label="이어서 물어보세요" data-talk-more role="group">
-            <button class="aic-chip t-14m" type="button" data-act="ask" data-v="가스터빈이 뭔지 궁금해"><img src="assets/ai/spark.svg" width="18" height="18" alt="">가스터빈이 뭔지 궁금해</button>
-            <button class="aic-chip t-14m" type="button" data-act="ask" data-v="금리인상이 나하고 무슨 상관이 있을까?"><img src="assets/ai/spark.svg" width="18" height="18" alt="">금리인상이 나하고 무슨 상관이 있을까?</button>
-          </div>
-          <form class="aic-ask talk-ask" data-ai-form>
-            <input class="aic-input" type="text" enterkeyhint="send" placeholder="이어서 물어보세요" aria-label="AI 에게 이어서 묻기" autocomplete="off" name="q" maxlength="80">
-            <button class="aic-send tap" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
-          </form>
-          <nav class="tabs aic-tabs" aria-label="주 메뉴">
-            <div class="tabs-pill">
-              <a href="#/" data-tab><img src="assets/tab/home.svg" width="28" height="28" alt=""><span>홈</span></a>
-              <a href="#/news" data-tab><img src="assets/tab/news.svg" width="28" height="28" alt=""><span>뉴스</span></a>
-              <a href="#/watch" data-tab><img src="assets/tab/watch.svg" width="24" height="24" alt=""><span>관심</span></a>
-              <a href="#/ai" data-tab aria-current="page"><img src="assets/tab/ai-on.svg" width="28" height="28" alt=""><span>AI</span></a>
-            </div>
-            <a class="tabs-search" href="#/search" aria-label="검색"><img src="assets/tab/search.svg" width="32" height="32" alt=""></a>
-          </nav>
-          <template data-q="오늘 왜 전자설비 비중이 높아졌는지 궁금해" data-next="가스터빈이 뭔지 궁금해|금리인상이 나하고 무슨 상관이 있을까?">
-            <div>
-              <p class="t-14m c-black">미국 가스터빈 회사들이 큰 수출 계약을<br>따냈어요. 전기를 만드는 설비 회사들이<br>더 벌 것으로 보고, 오늘 이 분야를<br>조금 더 담았어요.</p>
-              <div class="talk-card">
-                <p class="talk-card-head"><span class="t-13s c-title">AI전력핵심설비</span><span class="t-12m c-brand">+1,067원 더 담았어요</span></p>
-                <p class="talk-bar"><span class="t-11m c-sub">조정 전</span><i class="w-119"></i><span class="t-11m c-sub">15%</span></p>
-                <p class="talk-bar"><span class="t-11m c-sub">조정 후</span><i class="w-159"></i><span class="t-11s c-brand">20%</span></p>
-              </div>
-              <p class="t-14m c-black">늘린 돈은 소비·채권 쪽에서 덜어 왔어요.</p>
-              <a class="talk-link t-13m c-brand" href="#/rebalance"><span>리밸런싱 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="가스터빈이 뭔지 궁금해" data-next="금리인상이 나하고 무슨 상관이 있을까?|리밸런싱이 뭐예요?">
-            <div>
-              <p class="t-14m">가스를 태워 날개를 돌리고, 그 힘으로 전기를 만드는 기계예요.</p>
-              <p class="t-14m mt-8">인공지능을 돌리는 데이터센터가 전기를 많이 써서 찾는 곳이 늘고 있어요. 그래서 전력 설비를 조금 더 담았어요.</p>
-              <a class="talk-link t-13m c-brand" href="#/rebalance"><span>리밸런싱 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="금리인상이 나하고 무슨 상관이 있을까?" data-next="오늘 왜 전자설비 비중이 높아졌는지 궁금해|왜 나눠 담아요?">
-            <div>
-              <p class="t-14m">금리가 오르면 은행이 버는 이자가 늘고, 이미 사 둔 채권 값은 조금 내려가요.</p>
-              <p class="t-14m mt-8">그래서 오늘 은행을 늘리고 채권을 조금 덜어냈어요.</p>
-              <a class="talk-link t-13m c-brand" href="#/forecast"><span>내 투자 예상 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="분배금이 뭐예요?" data-next="분배금은 왜 달마다 다를까요?|ETF가 뭐예요?">
-            <div>
-              <p class="t-14m">ETF가 번 돈을 가진 만큼 나눠 주는 돈이에요.</p>
-              <p class="t-14m mt-8">용선님은 지금까지 350원을 받았고, 다음은 5월 14일에 110원쯤 들어와요.</p>
-              <a class="talk-link t-13m c-brand" href="#/dividends"><span>분배금 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="분배금은 왜 달마다 다를까요?" data-next="분배금이 뭐예요?|레버리지가 뭐예요?">
-            <div>
-              <p class="t-14m">상품이 그달에 번 돈을 나눠 주기 때문이에요.</p>
-              <p class="t-14m mt-8">시장이 크게 출렁이면 ‘살 권리’⁠를 판 값이 커져서 더 나올 수 있고, 조용하면 줄어들 수 있어요.</p>
-              <a class="talk-link t-13m c-brand" href="#/dividends"><span>분배금 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="레버리지가 뭐예요?" data-next="레버리지는 왜 오래 들면 불리할까요?|왜 나눠 담아요?">
-            <div>
-              <p class="t-14m">지수가 하루에 움직인 만큼의 2배로 움직이는 상품이에요.</p>
-              <p class="t-14m mt-8">오를 때 더 벌지만, 내릴 때도 두 배로 줄어요.</p>
-              <a class="talk-link t-13m c-brand" href="#/risk"><span>투자 위험 안내 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="레버리지는 왜 오래 들면 불리할까요?" data-next="레버리지가 뭐예요?|ETF가 뭐예요?">
-            <div>
-              <p class="t-14m">하루 움직임의 2배를 날마다 새로 맞추기 때문이에요.</p>
-              <p class="t-14m mt-8">지수가 10% 내렸다가 다시 제자리로 돌아와도, 2배 상품은 원래 값보다 조금 줄어 있어요. 이런 날이 쌓이면 차이가 커져요.</p>
-              <a class="talk-link t-13m c-brand" href="#/risk"><span>투자 위험 안내 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="합성 ETF가 뭐예요?" data-next="ETF가 뭐예요?|분배금이 뭐예요?">
-            <div>
-              <p class="t-14m">주식을 직접 사는 대신, 증권사와 계약을 맺어 지수만큼의 수익을 받는 상품이에요.</p>
-              <p class="t-14m mt-8">이름 끝에 (합성)이 붙어 있어요. 용선님이 가진 상품 가운데 1개가 여기에 들어가요.</p>
-              <a class="talk-link t-13m c-brand" href="#/detail"><span>내 상품 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="ETF가 뭐예요?" data-next="왜 나눠 담아요?|분배금이 뭐예요?">
-            <div>
-              <p class="t-14m">여러 회사 주식을 한 바구니에 담은 상품이에요.</p>
-              <p class="t-14m mt-8">하나만 사도 여러 회사에 나눠 투자하는 셈이고, 주식처럼 바로 사고팔 수 있어요.</p>
-              <a class="talk-link t-13m c-brand" href="#/list"><span>상품 둘러보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="왜 나눠 담아요?" data-next="리밸런싱이 뭐예요?|ETF가 뭐예요?">
-            <div>
-              <p class="t-14m">한 곳이 내려도 다른 곳이 버텨 줄 수 있어서예요.</p>
-              <p class="t-14m mt-8">노브는 용선님의 돈을 고배당, 반도체·AI, 소비·채권 세 곳에 나눠 담고 있어요.</p>
-              <a class="talk-link t-13m c-brand" href="#/invest"><span>내 투자 현황 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q="리밸런싱이 뭐예요?" data-next="오늘 왜 전자설비 비중이 높아졌는지 궁금해|왜 나눠 담아요?">
-            <div>
-              <p class="t-14m">값이 오르내리면 처음 정한 비중에서 조금씩 벗어나요. 늘어난 쪽을 덜고 줄어든 쪽을 채워 다시 맞추는 일이에요.</p>
-              <p class="t-14m mt-8">노브가 알아서 하고, 끝나면 알려드려요.</p>
-              <a class="talk-link t-13m c-brand" href="#/rebalance"><span>리밸런싱 내역 보기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-          <template data-q data-next="ETF가 뭐예요?|오늘 왜 전자설비 비중이 높아졌는지 궁금해">
-            <div>
-              <p class="t-14m">그 질문은 아직 배우는 중이에요.</p>
-              <p class="t-14m mt-8">아래 질문은 바로 답해 드릴 수 있어요. 급한 일이면 채팅 상담으로 물어봐 주세요.</p>
-              <a class="talk-link t-13m c-brand" href="#/help-chat"><span>채팅 상담으로 가기</span><img src="assets/icons/go-18.svg" width="18" height="18" alt=""></a>
-            </div>
-          </template>
-        </div>
-      </div>
-    </section>
-    <!-- @end ai-answer -->
-
     <!-- @screen menu · 전체 메뉴 · Figma 124 2957:10063/2957:10157 · 178 3030:14079/3030:14205 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="menu" aria-label="전체 메뉴" inert>
       <div class="app sub">
@@ -7776,7 +7732,6 @@
           </li>
           <li class="ln-t ln-58">
             <div class="row pl-16 pb-13">
-            <i class="bx rd-4 h-8" style="background:#7eb9ff"></i>
               <div class="row-x fit ai-c">
                 <img class="art" src="assets/art/chart.webp" width="34" height="34" alt="" loading="lazy">
                 <div class="ml-8 fit"><p class="t-16s c-title one">가격은 매일 달라져요</p><p class="t-13m c-sub mt-1 one">살 때보다 내려가 있을 수 있어요</p></div>
@@ -7821,6 +7776,7 @@
           <div class="cols" style="--n:6;--g:4px">
             <i class="bx rd-4 h-8" style="background:#2b8eff"></i>
             <i class="bx rd-4 h-8" style="background:#5aa6ff"></i>
+            <i class="bx rd-4 h-8" style="background:#7eb9ff"></i>
             <i class="bx rd-4 h-8" style="background:#a3ccff"></i>
             <i class="bx bg-b3 rd-4 h-8"></i>
             <i class="bx rd-4 h-8" style="background:#e3f0ff"></i>

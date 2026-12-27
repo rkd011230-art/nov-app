@@ -30,7 +30,7 @@ Figma `xnZg8ukl3gdChjaRIRy0Vg` (58 강용선) 페이지 `최종작업중`(`1251:
 | 주문·분배금 | `order-buy` 114·115(확인 창) · `order-buy-done` 116 · `order-sell` 127·128(확인 창) · `order-sell-done` 129 · `orders` 210 · `order-buy-view` 239 · `order-sell-view` 229 · `dividends` 211 |
 | 포인트·송금 | `points` 113 · `point-invest` 174·234 · `point-amount` 213 · `point-done` 175·242 · `point-log` 212 · `send` 176·235 · `send-amount` 214 · `send-done` 177·243 |
 | 투자 성향 설문 | `survey-1`~`survey-20`(Figma 번호는 문항 순서와 다르다 → 주석을 볼 것) · `survey-review` 159·160(확인 창) · `survey-sheet` 161·162(다시 하기 시트)·163(횟수를 다 쓴 창) · `survey-done` 144 |
-| 읽을거리 | `index` 118 · `index-kosdaq` 246 · `index-sp500` 247 · `article` 171·255(원문 창) · `column` 117 · `basics` 119 · `basics-post` 172 · `ai-answer` 169 |
+| 읽을거리 | `index` 118 · `index-kosdaq` 246 · `index-sp500` 247 · `article` 171·255(원문 창) · `column` 117 · `basics` 119 · `basics-post` 172 |
 | 내 정보 | `me` 125·181(사진 고르기 시트) · `me-add` 182 · `my-file` 200 · `my-file-done` 226 · `my-file-get` 238 · `fix-info` 201·240 · `fix-name` 223 · `fix-phone` 224 · `fix-address` 225 · `find-address` 236 · `stop` 202 · `stop-done` 227 · `erase` 203 · `erase-done` 228 · `privacy-officer` 204 |
 | 연결·인증 | `mydata` 130·188(모두 끊기 창) · `bank` 186·187(끊기 창) · `link-account` 183·222 · `link-consent` 184 · `verify` 215·244·245(잠김 창) · `link-done` 185 · `cert` 131·191(없애기 창)·221·241 · `cert-renew` 189 · `cert-done` 220 · `pin` 190·216·217 · `pin-forgot` 219 · `pin-done` 218 |
 | 설정·도움 | `alarm` 132 · `quiet` 192 · `help` 133 · `help-answer` 145 · `help-chat` 193 · `help-mail` 179 · `help-list` 194 · `call` 256 · `call-done` 257 |
@@ -219,6 +219,13 @@ python _ref/tools/mask_to_clip.py assets/<폴더>/*.svg   # 단색 도형 하나
 - **페이지 이름 옆에는 그림을 넣지 않는다**(2026-12-26 사용자 요청, Figma 도 두 폭 모두 뺐다). 지수 상세(118)의 소제목 옆 건물도 뺐다. 완료 화면의 체크 그림, 카드 안 그림, 줄 앞 그림은 그대로다.
 - **증시 캘린더(120)에는 그림을 하나도 넣지 않는다**(2026-12-25 사용자 요청, Figma 도 뺐다).
 - 접는 줄의 화살표는 Figma 그대로 두 가지다: 약관은 `›` → `⌄`, 답한 내용 확인서는 `⌄` → `⌃`.
+
+### AI 대화 (2026-12-27)
+
+- **물어도 화면을 넘기지 않는다**(사용자 요청, Figma 169 · 331~334): 추천 질문을 누르거나 적어 보내면 `#/ai-chat` 안에서 대화가 아래로 길어진다. 예전의 `ai-answer` 화면은 없앴고, 답은 `ai-chat` 안의 `<template data-q>` 에 있다.
+- **움직임**(`js/flows.js` 의 `ask`): 누른 칩이 내 말풍선 자리로 옮겨 가며 파래지고, 나머지 칩은 제자리에서 사라진다. 점 셋 말풍선은 그대로 커지며 답이 되고, 이어서 물을 것이 뒤따라 나온다. '동작 줄이기' 를 켠 폰에서는 움직임 없이 바로 바뀐다.
+- **입력창과 탭바**: 묻기 전에는 시안(103)처럼 위 485 · 760, 물은 뒤(`.is-talk`)에는 아래에 붙고 대화가 그 밑으로 지나간다.
+- **대화는 언제 지워지나**: 밖에서 새로 들어오면 새 대화, 답의 링크로 다른 화면에 갔다 돌아오면 하던 대화 그대로다.
 
 ### 상품별 상세 · 거르기 · 차트 기간 (2026-12-27)
 
