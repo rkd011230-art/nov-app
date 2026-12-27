@@ -295,13 +295,19 @@
     }
     line.textContent = note.note(p);
   }
-  // 아직 배치하지 않은 목록의 높이를 재면 31장을 한꺼번에 배치하느라 멈춘다 → 화면이 준비될 때(js/app.js 의 screen:ready)까지는 재지 않고 한 열에 넣어 두었다가 그때 다시 놓는다
-  var loose = Nov.current() !== 'list';
-  function put(p) { // 짧은 열에 이어 놓는다
-    var el = card(p);
-    why(el, p, D.note[LIST.sort]);
-    cols[!loose && cols[1].offsetHeight < cols[0].offsetHeight ? 1 : 0].appendChild(el);
-    return el;
+  // 배치하지 않은 목록의 높이를 재면 31장을 한꺼번에 배치하느라 멈춘다 → 그때는 재지 않고 한 열에 넣어 두었다가, 화면이 준비되면(js/app.js 의 screen:ready) 다시 놓는다
+  var loose = false;
+  function deal(items) { // 짧은 열에 이어 놓는다. 한 열에 모두 놓고 높이를 한 번에 읽어 나눈다: 놓을 때마다 물으면 그때마다 다시 배치한다
+    items.forEach(function (p) { why(card(p), p, D.note[LIST.sort]); cols[0].appendChild(card(p)); });
+    if (loose || !items.length) return;
+    var gap = parseFloat(getComputedStyle(cols[0]).rowGap);
+    var tall = items.map(function (p) { return card(p).offsetHeight + gap; });
+    var h = [tall.reduce(function (left, t) { return left - t; }, cols[0].offsetHeight), cols[1].children.length ? cols[1].offsetHeight : -gap];
+    items.forEach(function (p, i) {
+      var k = h[1] < h[0] ? 1 : 0;
+      h[k] += tall[i];
+      if (k) cols[1].appendChild(card(p));
+    });
   }
 
   // 받침이 있으면 앞의 조사
@@ -310,6 +316,7 @@
     return word + (c >= 0 && c < 11172 ? (c % 28 ? yes : no) : /[LMNR013678]$/i.test(word) ? yes : no);
   }
   function drawList() {
+    loose = list.matches('.is-hidden:not(.is-ready, .is-seen)');
     var got = LIST.q ? D.search(D.list, LIST.q) : { list: D.list };
     var rest = D.sort(D.filter(got.list, LIST.sel), LIST.sort);
     var found = one('[data-list-found]', list), none = one('[data-list-none]', list);
@@ -320,7 +327,7 @@
       plan.forEach(function (col, k) { col.forEach(function (p) { why(card(p), p); cols[k].appendChild(card(p)); }); });
       rest = rest.filter(function (p) { return plan[0].indexOf(p) < 0 && plan[1].indexOf(p) < 0; });
     }
-    rest.forEach(put);
+    deal(rest);
     hearts(cols[0].parentNode);
 
     found.hidden = !asked || !rest.length;
@@ -343,7 +350,9 @@
     LIST.sel = next && next.sel ? next.sel.slice() : [];
     sortBy('금액별');
     drawList();
-    if (loose) return; // 본 적이 없으니 되돌릴 자리도 없다. 건드리면 배치부터 한다
+    if (!loose) toTop(); // 건드리면 배치부터 한다
+  }
+  function toTop() {
     one('.list-filters', list).scrollLeft = 0;
     list.scrollTop = 0;
   }
@@ -474,7 +483,7 @@
 
   drawWatch();
   drawList();
-  document.addEventListener('screen:ready', function (e) { if (e.target === list) { loose = false; drawList(); } });
+  document.addEventListener('screen:ready', function (e) { if (e.target === list && loose) { drawList(); toTop(); } });
   if (ENTER[Nov.current()]) ENTER[Nov.current()](null, '');
   page.style.visibility = '';
 })();

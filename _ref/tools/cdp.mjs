@@ -76,6 +76,7 @@ export async function launch() {
 
   return {
     send, ev, logs,
+    on(f) { listeners.push(f); return () => listeners.splice(listeners.indexOf(f), 1); }, // 이벤트 듣기. 돌려준 것을 부르면 그만 듣는다
     size(width, height, deviceScaleFactor = 1) { view = { width, height }; return send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: true }); },
     async go(url) {
       const loaded = new Promise((r) => { listeners.push((d) => { if (d.method === 'Page.loadEventFired') r(); }); });

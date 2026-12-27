@@ -57,13 +57,14 @@
 
   function activate(el) {
     el.classList.remove('is-hidden');
-    tell(el);
     el.classList.add('is-seen'); // 한 번 본 화면은 숨어도 배치를 남겨 스크롤 자리를 지킨다 (css/base.css)
     el.removeAttribute('inert');
     el.removeAttribute('aria-hidden');
+    tell(el);
   }
 
   function deactivate(el) {
+    if (coming()) fold(el);
     el.classList.add('is-hidden');
     el.setAttribute('inert', '');
     el.setAttribute('aria-hidden', 'true');
@@ -90,7 +91,8 @@
     current = next;
     way = to;
     // 준비가 안 된 화면은 바로 켜지 않는다(아래 '안 본 화면 준비'). 새 화면은 잴 글자가 거의 없으면 그대로 켜고, 입력 화면은 누른 그 순간에 켜야 키보드가 올라온다
-    var early = prev && prev !== next && unready(next) && !next.querySelector('[data-autofocus]') && !(next.matches('.screen--sub') && measure(next, performance.now() + 8));
+    var whole = dir === 'pop' && tops[to] > 0; // 보던 자리로 돌아가려면 아래쪽까지 있어야 한다
+    var early = prev && prev !== next && (unready(next) || closed(next, whole)) && !next.querySelector('[data-autofocus]') && !(next.matches('.screen--sub') && measure(next, performance.now() + 8));
     if (prev !== next && !early) activate(next);
     placeScroll(next, dir);
     // 화면이 보이기 직전에 알린다 → js/flows.js · js/market.js 가 숫자·고른 것을 맞춰 놓는다
@@ -109,8 +111,8 @@
       placeScroll(next, dir);
       move(prev, next, dir);
     };
-    delete texts[name]; // screen:show 에서 글이 바뀌었을 수 있다
-    prepare(next, go, performance.now() - 40);
+    [next].concat(parts(next)).forEach(function (b) { texts.delete(b); }); // screen:show 에서 글이 바뀌었을 수 있다
+    prepare(next, go, whole);
   }
 
   function move(prev, next, dir) {
@@ -157,55 +159,143 @@
 
   /* ── 안 본 화면 준비 ──
      화면을 처음 켤 때 드는 시간은 거의 다 처음 보는 글자의 폭을 재는 일이다(굵기·크기마다 글자 하나하나. Safari 엔진이 특히 느리다). 첫 화면과 함께 재면 첫 그림이 늦고, 켤 때 재면 그때 멈춘다
-     → 첫 화면이 뜬 뒤 글자만 조금씩 재 두고(canvas 라 화면에는 아무 일도 없다), 다 잰 화면부터 배치한다(is-ready, css/base.css). 그 전에 누르면 남은 글자를 나눠 잰 뒤에 켠다 */
-  var pen = document.createElement('canvas').getContext('2d');
+     → 첫 화면이 뜬 뒤 안 보이는 글상자(.ink)에 글자만 조금씩 재 두고, 다 잰 화면부터 배치한다(is-ready, css/base.css). 그 전에 누르면 처음 보이는 데까지만 나눠 잰 뒤에 켠다
+     canvas 로 재면 안 된다: 글꼴이 아직 오는 중이면 화면과 다른 길로 재서 켤 때 또 잰다 */
+  var ink = document.createElement('div');
+  ink.className = 'ink';
+  ink.setAttribute('aria-hidden', 'true');
   var inked = {}; // 굵기·크기마다 이미 잰 글자
-  var texts = {}; // 화면마다 아직 안 본 글
-  function unready(el) { return !el.matches('.is-seen, .is-ready'); }
+  var texts = new Map(); // 화면·덩어리마다 아직 안 본 글
+  var fit = new Set(); // 바로 켜도 되는 화면
+  var spots = new Map(); // 접어 둔 화면(아래 '글꼴')에서 보던 스크롤 자리
+  function unready(el) { return !el.classList.contains('is-seen') && !fit.has(el); }
 
-  // end 때까지 잰다. 다 쟀으면 true
+  // 첫 화면 높이 아래에 있기 쉬운 덩어리. 화면을 켤 때 다 못 쟀으면 닫아 두고(.is-later) 이어서 잰다. 위에서부터 차례로 연다
+  var LATER = '.nw-group, .nw-items > li, #dt-panel1 > *';
+  // 닫아 둔 덩어리 가운데 먼저 열 것. whole 이 아니면 바로 앞까지가 화면에 다 들어올 때만
+  function closed(el, whole) {
+    var b = el.querySelector('.is-later'), over = b && b.previousElementSibling;
+    if (whole || !b) return b;
+    while (over && !over.getClientRects().length) over = over.previousElementSibling; // 거르기로 숨긴 것
+    return (over ? over.getBoundingClientRect().bottom : b.parentNode.getBoundingClientRect().top) < innerHeight ? b : null;
+  }
+
+  // end 때까지 잰다. 다 쟀으면 true (end 가 0 이면 이미 다 잰 것인지만 본다)
   function measure(el, end) {
-    var name = nameOf(el), list = texts[name], t;
+    var list = texts.get(el), t;
     if (!list) {
-      list = texts[name] = [];
-      for (var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); (t = w.nextNode());) if (t.data.trim() && !t.parentElement.closest('[hidden]')) list.push(t);
+      texts.set(el, list = []);
+      for (var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); (t = w.nextNode());) {
+        if (t.data.trim() && !t.parentElement.closest('[hidden]') && (t.parentElement.closest(LATER) || el) === el) list.push(t); // 안쪽 덩어리의 글은 그 덩어리에서
+      }
     }
-    while ((t = list[0]) && performance.now() < end) {
+    if (!ink.isConnected) document.body.appendChild(ink);
+    while ((t = list[0])) {
       var cs = t.parentElement && getComputedStyle(t.parentElement);
       var font = cs && cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
       var seen = inked[font] || (inked[font] = {});
-      var fresh = cs ? Array.from(t.data).filter(function (c) { return !seen[c]; }).slice(0, 4) : []; // 글자 하나에 2ms 가까이 걸리기도 한다
+      var fresh = cs ? Array.from(t.data).filter(function (c) { return !seen[c]; }).slice(0, 8) : []; // 글자 하나에 2~4ms 걸린다
       if (!fresh.length) { list.shift(); continue; }
+      if (performance.now() >= end) break;
       fresh.forEach(function (c) { seen[c] = true; });
-      pen.font = font;
-      pen.measureText(fresh.join(''));
+      ink.style.font = font;
+      ink.textContent = fresh.join('');
+      ink.getBoundingClientRect(); // 여기서 잰다. offsetWidth 로 읽으면 Safari 엔진이 이따금 숨은 화면까지 통째로 배치한다
     }
     return !list.length;
   }
-  // 배치한 뒤, 늦어도 켜기 직전에 한 번 알린다 → js/market.js 의 목록이 그제야 높이를 재며 카드를 놓는다
-  var told = {};
+  // end 때까지 재고 배치한다. 켜도 되면(whole 이면 끝까지 다 되면) true
+  function lay(el, end, whole) {
+    whole = whole || spots.get(el) > 0;
+    for (var part, at; ;) {
+      part = el.matches('.is-ready, .is-seen') ? closed(el, whole) : el;
+      if (!part) return true;
+      at = performance.now();
+      if (!measure(part, end) || performance.now() > at + 20) return false; // 한참 쟀으면 배치는 다음 번에
+      if (part !== el) part.classList.remove('is-later');
+      else {
+        parts(el).forEach(function (b) { b.classList.toggle('is-later', !measure(b, 0)); });
+        el.classList.add('is-ready');
+      }
+      if (performance.now() > end) return false;
+    }
+  }
+  // 배치한 뒤나 켜기 직전에 알린다 → js/market.js 의 목록이 그제야 높이를 재며 카드를 놓는다
   function tell(el) {
-    if (told[nameOf(el)]) return;
-    told[nameOf(el)] = true;
+    fit.add(el);
+    if (spots.has(el)) { el.scrollTop = spots.get(el); spots.delete(el); }
     el.dispatchEvent(new CustomEvent('screen:ready', { bubbles: true }));
   }
-  function frame(then) { requestAnimationFrame(function (t) { setTimeout(then, 0, t); }); } // 한 번 그린 뒤에
-  function settle(el, then) { // 배치하고, 그린 뒤에 알린다
-    el.classList.add('is-ready');
-    frame(function () { tell(el); if (then) then(); });
-  }
-  // 눌러서 기다리는 화면: 한 프레임(at 에 시작)에 한 번씩, 그 프레임이 0.1초를 넘지 않을 만큼만 잰다. 배치 · 알리기 · 켜기(go)도 한 프레임에 몰지 않는다
-  function prepare(el, go, at) {
+  // 한 번 그린 뒤에. 타이머로 받으면 느린 휴대폰의 Chrome 에서 다음 프레임 뒤로 밀린다
+  var after = new MessageChannel(), waits = [];
+  after.port1.onmessage = function () { waits.shift()(); };
+  function painted(then) { requestAnimationFrame(function () { waits.push(then); after.port2.postMessage(0); }); }
+  // 눌러서 기다리는 화면: 프레임마다 0.1초 남짓만 잰다. 오래 걸렸으면 켜기(go)는 다음 프레임에 한다
+  function prepare(el, go, whole) {
     if (busy !== go) return; // 그새 다른 화면으로 갔다
-    if (!measure(el, Math.max(at + 65, performance.now() + 20))) { frame(function (t) { prepare(el, go, t); }); return; }
-    frame(function () { settle(el, function () { frame(function () { if (busy === go) go(); }); }); });
+    var at = performance.now();
+    if (!lay(el, at + 85, whole)) { painted(function () { prepare(el, go, whole); }); return; }
+    tell(el);
+    if (performance.now() < at + 40) go(); // 금방 끝났다
+    else requestAnimationFrame(function () { if (busy === go) go(); });
   }
-  // 한가할 때 하나씩. 글꼴이 오기 전에 재면 헛일이라 글꼴부터 기다린다
+  var MAIN = ['home', 'news', 'watch', 'ai', 'detail', 'list', 'insider', 'briefing', 'ai-chat']; // 숨어도 배치를 남기는 화면
+  function parts(el) { return Array.from(el.querySelectorAll(LATER)); }
+  // 아직 못 잰 것 가운데 다음에 잴 것: 화면마다 첫 화면에 들어올 만큼(200자쯤) → 그 나머지
+  function unmeasured() {
+    var first = [], rest = [];
+    MAIN.forEach(function (k) {
+      var left = 200;
+      first.push(screens[k]);
+      parts(screens[k]).forEach(function (b) { (left > 0 ? first : rest).push(b); if (!b.querySelector(LATER)) left -= b.textContent.length; });
+    });
+    return first.concat(rest).filter(function (b) { return !b.closest('.is-seen') && !(texts.has(b) && !texts.get(b).length); })[0];
+  }
+  // 한가할 때 조금씩: 보고 있는 화면의 남은 덩어리 → 안 본 화면을 처음 보이는 데까지 → 그 나머지. 글꼴이 오는 중이면 재기만 하고 배치는 하지 않는다
+  var going = true;
   function prepareAll() {
-    var el = ['news', 'detail', 'ai', 'briefing', 'insider', 'watch', 'list', 'ai-chat'].map(function (k) { return screens[k]; }).filter(unready)[0];
-    if (!el) return;
-    if (!busy && measure(el, performance.now() + 24)) settle(el);
+    var end = performance.now() + 24, next;
+    going = true;
+    if (!busy) {
+      if (closed(current, true)) lay(current, end, true);
+      else if (coming()) {
+        if (!(next = unmeasured())) { going = false; return; }
+        measure(next, end);
+      }
+      else if ((next = MAIN.map(function (k) { return screens[k]; }).filter(unready)[0])) { if (lay(next, end)) tell(next); }
+      else if ((next = document.querySelector('.is-later'))) lay(next.closest('.screen'), end, true);
+      else { going = false; return; }
+    }
     setTimeout(prepareAll, busy ? 60 : 0);
+  }
+  // 다 재기 전에 내리면 거기까지는 바로 연다
+  document.addEventListener('scroll', function (e) {
+    for (var b; e.target === current && (b = closed(current));) b.classList.remove('is-later');
+  }, { capture: true, passive: true });
+
+  /* ── 글꼴 ──
+     휴대폰에서는 굵기마다 따로, 늦게 온다(느린 통신에서 9~19초). 기다리지 않고 그때까지 쓰는 글꼴로 재 두고, 하나가 오면 그 굵기만 다시 잰다
+     글꼴이 오면 브라우저는 배치한 적 있는 화면을 모두 한꺼번에 다시 배치하고, 그 전에 끼어들 틈이 없다 → 오는 동안에는 안 본 화면을 배치하지 않고, 보고 나온 화면은 접어 둔다. 글자만 재 두었으면 펴는 것은 금방이다 */
+  function coming() { return document.fonts.status === 'loading'; }
+  function fold(el) {
+    if (MAIN.indexOf(nameOf(el)) < 0 || !el.matches('.is-ready, .is-seen')) return;
+    spots.set(el, el.scrollTop);
+    el.classList.remove('is-ready', 'is-seen');
+    fit.delete(el);
+  }
+  var fonts = new Map(); // 글꼴 → 왔는지
+  function watchFonts() {
+    document.fonts.forEach(function (f) {
+      var was = fonts.get(f), here = f.status === 'loaded';
+      if (was === here) return;
+      fonts.set(f, here);
+      if (!here) { f.loaded.then(watchFonts, function () {}); return; }
+      if (was === undefined) return; // 처음부터 있던 글꼴
+      Object.keys(inked).forEach(function (k) { if (k.indexOf(f.weight + ' ') === 0) delete inked[k]; });
+      texts.clear();
+    });
+    if (coming()) document.querySelectorAll('.screen.is-hidden').forEach(function (s) { if (s !== current) fold(s); });
+    if (!going) prepareAll();
   }
 
   function focusScreen(el) {
@@ -484,6 +574,8 @@
     });
     ready();
   }
-  document.fonts.ready.then(prepareAll);
+  watchFonts();
+  ['loading', 'loadingdone'].forEach(function (k) { document.fonts.addEventListener(k, watchFonts); });
+  requestAnimationFrame(function () { setTimeout(prepareAll, 0); }); // 한 번 그린 뒤에
   if (document.readyState === 'complete') startRest(); else window.addEventListener('load', startRest);
 })();
