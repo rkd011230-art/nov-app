@@ -410,7 +410,7 @@ export const SCENES = {
     const top = (name) => `Math.round(document.querySelector('[data-screen="${name}"]').scrollTop)`;
     const NOW = `document.querySelector('.dt-name').textContent`;
     await T.open(); await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.eq(`document.querySelectorAll('.products .product').length`, 31, '모든 상품');
-    await T.tap('CoRE 바이오'); await T.at('detail'); await T.stack('home', 'list', 'detail'); await T.eq('location.hash', '#/detail?p=core-bio'); await T.has('15,800원', '200원 (+1.3%)', '높은 위험', '분배금을 나눠 주지 않고'); await T.eq(top('detail'), 0, '맨 위부터');
+    await T.tap('CoRE 바이오'); await T.at('detail'); await T.stack('home', 'list', 'detail'); await T.eq('location.hash', '#/detail?p=core-bio'); await T.has('15,800원', '200원 (+1.3%)', '2등급으로 높은 위험 수준으로 평가했어요.', '분배금을 나눠 주지 않고'); await T.eq(top('detail'), 0, '맨 위부터');
     await T.tap('1년'); await T.c.ev(`document.querySelector('[data-screen="detail"]').scrollTop=900`); await T.wait(60); await T.back(); await T.at('list');
     await T.tap('NOVA 배당주'); await T.at('detail'); await T.eq(NOW, 'NOVA 배당주'); await T.eq(top('detail'), 0, '다른 상품도 맨 위부터'); await T.has('300원 (+1.3%)', '5월 8일까지 구매하면'); await T.tap('상세정보'); await T.has('노바자산운용'); await T.shot('detail-info');
     await T.tap('구매하기'); await T.at('order-buy'); await T.has('NOVA 배당주', '23,500원'); await T.eq('location.hash', '#/order-buy?p=nova-div'); await T.back(); await T.at('detail'); await T.eq(NOW, 'NOVA 배당주'); await T.back(); await T.at('list');

@@ -306,6 +306,7 @@
     bind('q14-dn', '-' + won(WAVE[k]));
     input.setAttribute('aria-valuetext', '±' + won(WAVE[k]));
     input.parentNode.style.setProperty('--v', (k * 100 / 3).toFixed(1) + '%');
+    all('i', input.parentNode).forEach(function (d, j) { d.classList.toggle('is-on', j <= k); });
     one('[data-wave]').style.setProperty('--h', WAVE_H[k]);
     all('span', one('[data-wave-t]')).forEach(function (s, j) { look(s, j === k, 't-12s c-title', 't-12m c-sub'); });
   }

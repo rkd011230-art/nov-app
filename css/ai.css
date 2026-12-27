@@ -19,7 +19,7 @@
 /* 입력창: 1px 그라데이션 테두리(101), 누르면 2px 진한 그라데이션(100) */
 .ai-ask {
   left: 16px; right: 16px; top: 124px; height: 48px; border-radius: 999px;
-  background: linear-gradient(90deg, #8cbaff, #3abde4);
+  background: var(--ask-line);
 }
 .ai-ask::before { content: ""; position: absolute; inset: 1px; border-radius: 999px; background: #fff; }
 .ai-ask:active { background: linear-gradient(90deg, #8cbaff, #3a6de4); }

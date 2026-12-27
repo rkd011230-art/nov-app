@@ -3,7 +3,7 @@
 //
 //   id    주소에 쓰는 이름          n     이름 (n2 는 카드에서 끊는 자리)      mark  동그란 로고 아래 글자
 //   p     지금 가격, 어제보다 오른 돈, 오른 비율(%) = 오른 돈 ÷ 어제 가격(지금 가격 - 오른 돈)      tags  칩
-//   risk  1 매우 낮음 ~ 5 매우 높음  prem  원래 가격(NAV)보다 비싼 비율(%)       trade 거래빈도
+//   risk  게이지에서 켜지는 칸. 1 매우 낮음 ~ 5 매우 높음(등급 숫자는 아래 GRADE)  prem  원래 가격(NAV)보다 비싼 비율(%)       trade 거래빈도
 //   f     필터: [자산, 카테고리, 방향성, [운용방식], [옵션]]
 //   up    가격이 오른 비율 [1주, 1달, 3달, 1년, 5년(그보다 늦게 상장했으면 상장 뒤)]   all  상장 뒤 누적 수익률(분배금 포함)
 //   pay   [1년에 몇 번, [다음 분배율, 지난 분배율 … 1년치]]   없으면 분배금이 없는 상품   payday 받으려면 사야 하는 날과 달
@@ -357,6 +357,7 @@
 
   /* ── 자료 → 화면에 쓰는 글과 숫자 (그리는 일은 js/market.js) ── */
   var RISK = ['', '매우 낮은 위험', '낮은 위험', '보통 위험', '높은 위험', '매우 높은 위험'];
+  var GRADE = ['', 5, 4, 3, 2, 1]; // 화면에 적는 등급. '투자 위험 안내'(#/risk)의 5단계처럼 1등급이 가장 위험하다
   var MAKER = { CoRE: '코어자산운용', NOVA: '노바자산운용', EQUIS: '이퀴스자산운용', METU: '메투자산운용' };
   var NOW = 2026 + 3 / 12 + 19 / 365; // 오늘은 2026년 4월 20일
   var SPAN = [['1주', 0.25], ['3달', 3], ['1년', 12], ['5년', 60]]; // 주 차트 1일 다음 칸들 [이름, 몇 달]
@@ -574,7 +575,7 @@
     var stock = p.f[0] === '주식' && !/선물|국채/.test(p.hold[0][0]);
     return {
       id: p.id, name: p.n, brand: p.brand, mark: p.mark, price: p.p[0], tags: p.kinds || p.tags,
-      risk: RISK[p.risk], level: p.risk, riskText: p.risk + '등급으로 \n' + RISK[p.risk] + ' 수준으로 평가했어요.',
+      risk: RISK[p.risk], level: p.risk, grade: GRADE[p.risk], riskText: GRADE[p.risk] + '등급으로 \n' + RISK[p.risk] + ' 수준으로 평가했어요.',
       prem: near ? '원래 가격과 비슷해요' : p.prem > 0 ? '원래 가격보다 비싸요' : '원래 가격보다 싸요',
       premV: (p.prem ? (p.prem > 0 ? '+' : '') + p.prem.toFixed(1) : '0') + '%',
       give: p.give || (n === 12 ? '한달에 한번\n평균 ' + String(each) + '%를 나눠줘요' : n ? '세 달에 한 번\n평균 ' + String(each) + '%를 나눠줘요' : '분배금은 없어요\n가격으로 벌어요'),

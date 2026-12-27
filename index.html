@@ -615,9 +615,9 @@
         <div class="dt-gauge">
           <img src="assets/detail/gauge.svg" width="200" height="200" alt="">
           <span class="dt-gauge-chip t-11s">낮은 위험</span>
-          <p class="dt-gauge-num">2</p>
+          <p class="dt-gauge-num">4</p>
         </div>
-        <p class="dt-center-text dt-risk-desc t-14m">2등급으로 <br>낮은 위험 수준으로 평가했어요.</p>
+        <p class="dt-center-text dt-risk-desc t-14m">4등급으로 <br>낮은 위험 수준으로 평가했어요.</p>
 
         <div class="dt-risk-cards" aria-label="위험 요인">
           <div class="dt-risk-card"><img src="assets/detail/risk-card-1.svg" width="168" height="171" alt=""><p class="t-14m">높은 채권 비중으로<br>변동성이 비교적 낮아요.</p><strong>57%</strong></div>
@@ -1283,7 +1283,7 @@
 
     <!-- @screen notice · 알림 · Figma 168 3015:13415/3015:13538 · 237 3068:17853/3068:18329 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="notice" aria-label="알림" inert>
-      <div class="app sub">
+      <div class="app sub" style="--pb:71px">
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb">
           <a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a>
@@ -3610,7 +3610,7 @@
           <svg class="vec mt-6 wave-b h-1" style="margin-bottom:-1px;width:100%" viewBox="0 0 288 1" preserveAspectRatio="none" aria-hidden="true"><path d="M 0 0 L 288 0" fill="none" stroke="rgba(68, 146, 235, 0.55)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>
           <p class="t-12s is-down mt-2 ta-r one wave-b" data-bind="q14-dn">-5,000원</p>
           <span class="rng-w mt-20" style="--v:66.7%">
-            <span class="rng-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="rng-dots" aria-hidden="true"><i class="is-on" style="--x:0%"></i><i class="is-on" style="--x:33.33%"></i><i class="is-on" style="--x:66.67%"></i><i style="--x:100%"></i></span>
             <input class="rng" type="range" aria-label="하루에 오르내려도 되는 폭" min="0" max="3" step="1" value="2" aria-valuetext="±5,000원" data-q14>
           </span>
           <div class="abs mt-10 h-17" data-wave-t>
@@ -3939,13 +3939,13 @@
             <div class="abs h-118">
               <i class="bx bg-soft rd-12 x-0 xr-0 y-0 h-118"></i>
               <span class="t-14s c-title x-12 y-11">예금</span>
-              <img src="assets/img/line-deposit.svg" width="114" height="48" alt="" class="x-12 xr-12 y-38">
+              <img src="assets/img/line-deposit.svg" width="114" height="48" alt="" class="x-12 y-38" style="width:calc(100% - 24px)">
               <span class="t-12m c-sub x-12 y-92">넣은 돈이 지켜져요</span>
             </div>
             <div class="abs h-118">
               <i class="bx bg-soft rd-12 x-0 xr-0 y-0 h-118"></i>
               <span class="t-14s c-brand x-12 y-11">ETF</span>
-              <img src="assets/img/line-etf.svg" width="114" height="48" alt="" class="x-12 xr-12 y-38">
+              <img src="assets/img/line-etf.svg" width="114" height="48" alt="" class="x-12 y-38" style="width:calc(100% - 24px)">
               <span class="t-12m c-sub x-12 y-92">오르기도, 줄기도 해요</span>
             </div>
           </div>
@@ -4438,7 +4438,7 @@
         </div>
         <h2 class="t-18s c-title mt-64 one">코스닥이 뭐예요?</h2>
         <div class="card mt-12">
-          <p class="t-14m wb">새로 크고 있는 기업 1,700여 곳의 주가를 하나로 모은 숫자예요. 코스피보다 작은 회사가 많아서 하루에도 더 크게 오르내려요.</p>
+          <p class="t-14m wb" style="padding-right:calc(var(--k) * 0.1)">새로 크고 있는 기업 1,700여 곳의 주가를 하나로 모은 숫자예요. 코스피보다 작은 회사가 많아서 하루에도 더 크게 오르내려요.</p>
           <p class="t-12m c-sub mt-16 one">코스닥 안에서 차지하는 크기</p>
           <div class="ratio mt-8" aria-hidden="true"><i style="flex-grow:28;background:#2b8eff"></i><i style="flex-grow:17;background:#7db8ff"></i><i style="flex-grow:6;background:#cae3ff"></i><i style="flex-grow:49;background:#e0e3eb"></i></div>
           <div class="ratio-keys mt-10"><span class="t-12m"><i style="background:#2b8eff"></i>바이오 28%</span><span class="t-12m"><i style="background:#7db8ff"></i>반도체 17%</span><span class="t-12m"><i style="background:#cae3ff"></i>로봇 6%</span><span class="t-12m"><i style="background:#e0e3eb"></i>그 밖 49%</span></div>
@@ -7022,7 +7022,7 @@
           <p class="t-11m c-sub mt-6 one" data-chat-time>오전 9:41</p>
         </div>
         <form class="ask ask--in mt-auto" data-chat-form>
-          <input class="t-14m" type="text" placeholder="메시지를 적어 주세요" aria-label="상담사에게 보낼 말" enterkeyhint="send" autocomplete="off">
+          <input class="t-16m" type="text" placeholder="메시지를 적어 주세요" aria-label="상담사에게 보낼 말" enterkeyhint="send" autocomplete="off">
           <button class="tap" type="submit" aria-label="보내기"><img src="assets/ai/send.svg" width="28" height="28" alt=""></button>
         </form>
       </div>
@@ -7751,13 +7751,13 @@
             <div class="abs h-118">
               <i class="bx bg-soft rd-12 x-0 xr-0 y-0 h-118"></i>
               <span class="t-14s c-title x-12 y-11">예금</span>
-              <img src="assets/img/line-deposit.svg" width="114" height="48" alt="" class="x-12 xr-12 y-38">
+              <img src="assets/img/line-deposit.svg" width="114" height="48" alt="" class="x-12 y-38" style="width:calc(100% - 24px)">
               <span class="t-12m c-sub x-12 y-92">넣은 돈이 지켜져요</span>
             </div>
             <div class="abs h-118">
               <i class="bx bg-soft rd-12 x-0 xr-0 y-0 h-118"></i>
               <span class="t-14s c-brand x-12 y-11">ETF</span>
-              <img src="assets/img/line-etf.svg" width="114" height="48" alt="" class="x-12 xr-12 y-38">
+              <img src="assets/img/line-etf.svg" width="114" height="48" alt="" class="x-12 y-38" style="width:calc(100% - 24px)">
               <span class="t-12m c-sub x-12 y-92">오르기도, 줄기도 해요</span>
             </div>
           </div>
@@ -7815,24 +7815,16 @@
             </div>
           </li>
         </ul>
-        <h2 class="t-18s c-title mt-48 one">위험 등급은 6단계예요</h2>
+        <h2 class="t-18s c-title mt-48 one">위험 등급은 5단계예요</h2>
         <div class="card mt-12 pb-18">
-          <div class="cols" style="--n:6;--g:4px">
+          <div class="cols" style="--n:5;--g:4px">
             <i class="bx rd-4 h-8" style="background:#2b8eff"></i>
             <i class="bx rd-4 h-8" style="background:#5aa6ff"></i>
-            <i class="bx bg-b2 rd-4 h-8"></i>
             <i class="bx rd-4 h-8" style="background:#a3ccff"></i>
             <i class="bx bg-b3 rd-4 h-8"></i>
             <i class="bx rd-4 h-8" style="background:#e3f0ff"></i>
           </div>
-          <div class="abs mt-6 h-15" style="margin-left:calc(20px + var(--k) * 0.0909);width:calc(249px + var(--k) * 0.8485)">
-            <span class="t-11m c-sub x-0 y-0">1</span>
-            <span class="t-11m c-sub y-0" style="left:19.3%">2</span>
-            <span class="t-11m c-sub y-0" style="left:38.6%">3</span>
-            <span class="t-11m c-sub y-0" style="left:calc(145px + var(--k) * 0.5152)">4</span>
-            <span class="t-11m c-sub y-0" style="left:78%">5</span>
-            <span class="t-11m c-sub xr-0 y-0">6</span>
-          </div>
+          <div class="cols mt-6 ta-c" style="--n:5;--g:4px"><span class="t-11m c-sub">1</span><span class="t-11m c-sub">2</span><span class="t-11m c-sub">3</span><span class="t-11m c-sub">4</span><span class="t-11m c-sub">5</span></div>
           <div class="row-x mt-3 ai-c"><span class="t-11m c-sub">매우 높은 위험</span><span class="t-11m c-sub ml-auto">매우 낮은 위험</span></div>
           <hr class="ln mt-11">
           <p class="t-13m c-sub mt-13 one">예를 들면</p>
@@ -7846,7 +7838,7 @@
             <span class="t-14m ml-6">2등급 · 높은 위험</span>
             <span class="t-13m c-sub ml-auto">주식 상품</span>
           </div>
-          <div class="row-x mt-8 ai-c"><i class="bx bg-b3 rd-half h-8 w-8"></i><span class="t-14m ml-6">5등급 · 낮은 위험</span><span class="t-13m c-sub ml-auto">채권 상품</span></div>
+          <div class="row-x mt-8 ai-c"><i class="bx bg-b3 rd-half h-8 w-8"></i><span class="t-14m ml-6">4등급 · 낮은 위험</span><span class="t-13m c-sub ml-auto">채권 상품</span></div>
         </div>
         <p class="t-12m c-sub mt-10 one">1등급이 가장 위험해요.<br>매우 높은 위험 상품에는 경고 표시가 붙어요.</p>
         <a class="card mt-32 blk pr-16" href="#/basics">

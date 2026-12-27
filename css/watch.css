@@ -2,7 +2,7 @@
    왼쪽 16 고정, 목록 가격은 오른쪽, 위 지수 카드·필터 칩은 폭 고정, 추천 카드는 2열(홈과 같은 .picks).
    필터 칩 줄은 스크롤하면 위에 붙는다(Figma sticky). 화면 높이 1285 */
 
-.wt { background: var(--bg); padding-bottom: calc(129px + var(--safe-bottom)); }
+.wt { background: var(--bg); padding-bottom: calc(147px + var(--safe-bottom)); }
 
 /* ── 머리 (0~124) ─────────────────────────── */
 .wt-head {
