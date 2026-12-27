@@ -56,7 +56,7 @@
     one('[data-fav]', page).setAttribute('data-fav', favName(p));
     put('.dt-risk', v.risk);
     one('.dt-risk', page).classList.add('dt-risk--' + v.level);
-    if (v.level === 5) one('.dt-risk', page).insertAdjacentHTML('beforeend', '<img src="assets/icons/warn-16.svg" width="16" height="16" alt="">');
+    if (v.level === 6) one('.dt-risk', page).insertAdjacentHTML('beforeend', '<img src="assets/icons/warn-16.svg" width="16" height="16" alt="">');
     put('.dt-name', v.name);
     put('.dt-price', D.won(v.price));
     one('.dt-summary .chip-row', page).innerHTML = chips(p.tags);

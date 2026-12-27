@@ -20,8 +20,8 @@
 }
 /* 위험 등급 1·2 는 초록, 3 은 회색, 4·5 는 빨강(5 는 옆에 경고) */
 .dt-risk--3 { background: var(--chip); color: var(--text-badge); }
-.dt-risk--4, .dt-risk--5 { background: #fdf1f1; color: var(--up); }
-.dt-risk--5 { position: relative; }
+.dt-risk--4, .dt-risk--5, .dt-risk--6 { background: #fdf1f1; color: var(--up); }
+.dt-risk--6 { position: relative; }
 .dt-risk > img { position: absolute; left: calc(100% + 4px); top: 2.5px; }
 .dt-name { margin-top: 8px; color: var(--text-title); }
 .dt-price { margin-top: 9px; margin-left: -0.5px; font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
@@ -166,17 +166,18 @@
 .dt-gauge { position: relative; height: 152px; margin-top: 48px; }
 .dt-gauge > img { position: absolute; left: calc(50% - 100px); top: -20px; } /* 게이지 152 + 그림자 자리(24 · 20) */
 .dt-gauge-chip {
-  position: absolute; left: calc(50% - 101px); top: 6px; height: 21px; padding: 0 6px;
+  position: absolute; right: calc(50% + 67px); top: 27px; height: 21px; padding: 0 6px;
   display: flex; align-items: center; border-radius: 8px; background: #f1f7fd; color: #1d75f4;
 }
 .dt-gauge-num { position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 40px; line-height: 52px; font-weight: 600; color: #2380f8; }
-/* 켜진 칸(gauge-1·3·4·5.svg)마다 이름표 자리가 다르다 */
-.dt-gauge--1 .dt-gauge-chip { left: auto; right: calc(50% + 72px); top: 89px; }
-.dt-gauge--3 .dt-gauge-chip { left: 50%; top: -25px; translate: -50% 0; }
-.dt-gauge--4 .dt-gauge-chip { left: calc(50% + 49px); }
-.dt-gauge--5 .dt-gauge-chip { left: calc(50% + 72px); top: 89px; }
-.dt-gauge--4 .dt-gauge-chip, .dt-gauge--5 .dt-gauge-chip { background: #fdf1f1; color: var(--up); }
-.dt-gauge--4 .dt-gauge-num, .dt-gauge--5 .dt-gauge-num { color: var(--up); }
+/* 여섯 칸 가운데 켜진 칸(gauge-1·3·4·5·6.svg)마다 이름표 자리가 다르다 */
+.dt-gauge--1 .dt-gauge-chip { right: calc(50% + 70px); top: 96px; }
+.dt-gauge--3 .dt-gauge-chip { right: auto; left: calc(50% - 35.5px); top: -22px; translate: -50% 0; }
+.dt-gauge--4 .dt-gauge-chip { right: auto; left: calc(50% + 35.5px); top: -22px; translate: -50% 0; }
+.dt-gauge--5 .dt-gauge-chip { right: auto; left: calc(50% + 67px); }
+.dt-gauge--6 .dt-gauge-chip { right: auto; left: calc(50% + 70px); top: 96px; }
+:is(.dt-gauge--4, .dt-gauge--5, .dt-gauge--6) .dt-gauge-chip { background: #fdf1f1; color: var(--up); }
+:is(.dt-gauge--4, .dt-gauge--5, .dt-gauge--6) .dt-gauge-num { color: var(--up); }
 .dt-center-text { text-align: center; color: var(--text-body); }
 .dt-risk-desc { margin-top: -3px; }
 
