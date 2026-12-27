@@ -21,8 +21,10 @@
     r.push('fav after 2: ' + btn.getAttribute('aria-pressed') + ' ' + shown());
     var news = d.querySelector('.news');
     r.push('news scrollWidth ' + news.scrollWidth + ' clientWidth ' + news.clientWidth);
-    [360, 375, 393, 414, 430].forEach(function (W) {
+    // 접힌 모습(처음)과 펼친 모습 둘 다
+    [true, false].forEach(function (folded) { [360, 375, 393, 414, 430].forEach(function (W) {
       f.width = W;
+      d.querySelector('.home').classList.toggle('is-folded', folded);
       var docW = d.documentElement.scrollWidth;
       var app = d.querySelector('[data-screen=home] .app').getBoundingClientRect();
       var over = [];
@@ -32,8 +34,8 @@
         if (b.width && (b.right > app.right + 0.5 || b.left < app.left - 0.5)) over.push(el.className || el.tagName);
       });
       var t = d.querySelector('.pick-card h3');
-      r.push('W ' + W + ': docW ' + docW + ' appH ' + Math.round(app.height) + ' overflow ' + (over.length ? over.slice(0, 5).join('|') : 'none') + ' pick2 title lines ' + Math.round(d.querySelectorAll('.pick-card h3')[2].getBoundingClientRect().height / 20));
-    });
+      r.push((folded ? '접힘' : '펼침') + ' W ' + W + ': docW ' + docW + ' appH ' + Math.round(app.height) + ' overflow ' + (over.length ? over.slice(0, 5).join('|') : 'none') + ' pick2 title lines ' + Math.round(d.querySelectorAll('.pick-card h3')[2].getBoundingClientRect().height / 20));
+    }); });
     var imgs = Array.prototype.slice.call(d.images);
     var broken = imgs.filter(function (i) { return i.loading !== 'lazy' && (!i.complete || i.naturalWidth === 0); }).map(function (i) { return i.getAttribute('src'); });
     r.push('images ' + imgs.length + ' broken ' + (broken.length ? broken.join(',') : 'none'));

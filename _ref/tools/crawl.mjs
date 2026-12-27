@@ -15,13 +15,19 @@ await c.size(WIDTH, HEIGHT);
 await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
 const idle = async () => { await wait(15); for (let i = 0; i < 60 && (await c.ev('Nov.moving()')); i++) await wait(20); };
-const open = async (name) => {
+const open = async (name, wide) => { // wide: 홈의 위 시트를 펼친 모습
   await c.go('about:blank');
   await c.go(`${URL}#/${name === 'home' ? '' : name}`);
   for (let i = 0; i < 60 && !(await c.ev('!!window.Nov')); i++) await wait(50);
   await c.ev(`window.__now = () => document.querySelector('.screen:not(.is-hidden)');
     window.__links = () => [...__now().querySelectorAll('a[href^="#/"]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); 1`);
   await idle();
+  if (wide) {
+    const [x, y] = await c.ev(`(() => { const b = document.querySelector('.ovm-open').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+    await c.press(x, y);
+    await idle();
+    if (await c.ev(`document.querySelector('.home').classList.contains('is-folded')`)) say(name, '홈이 안 펼쳐짐');
+  }
 };
 
 let taps = 0;
@@ -29,18 +35,20 @@ let wrong = 0;
 const say = (name, message) => { wrong++; console.log(`  ✗ ${name} · ${message}`); };
 
 // 다시 읽지 않고 이 화면만 남은 기록으로 되돌린다
-const reset = async (name) => {
+const reset = async (name, wide) => {
   if ((await c.ev('Nov.stack().length')) > 1) { await c.ev(`Nov.tab('home')`); await idle(); }
   if ((await c.ev('Nov.current()')) !== name) { await c.ev(`Nov.replace(${JSON.stringify(name)}, null)`); await idle(); }
   const stack = await c.ev('Nov.stack()');
-  if (stack.length !== 1 || stack[0] !== name) await open(name);
+  if (stack.length !== 1 || stack[0] !== name) await open(name, wide);
 };
 
 await open('home');
 const list = share(names().length ? names() : await c.ev(`[...document.querySelectorAll('[data-screen]')].map((s) => s.dataset.screen)`));
 
-for (const name of list) {
-  await open(name);
+// 홈은 접힌 모습과 펼친 모습에 있는 링크가 달라서 둘 다 본다
+const views = list.flatMap((name) => (name === 'home' ? [[name, false], [name, true]] : [[name, false]]));
+for (const [name, wide] of views) {
+  await open(name, wide);
   const here = await c.ev('Nov.current()');
   if (here !== name) { say(name, `열었더니 ${here}`); continue; }
   const count = await c.ev('__links().length');
@@ -67,12 +75,12 @@ for (const name of list) {
     const after = await c.ev(`({ name: Nov.current(), item: Nov.item(), stack: Nov.stack().join(' > ') })`);
     const [to, item = ''] = p.to.split('?p=');
     if (after.name !== to || after.item !== item) say(name, `[${p.label}] → ${p.to} 인데 ${after.name} ${after.item}`);
-    if (p.keeps || after.name === name) { await reset(name); continue; }
+    if (p.keeps || after.name === name) { await reset(name, wide); continue; }
     if (after.stack !== `${name} > ${to}`) say(name, `[${p.label}] 기록 ${after.stack}`);
     await c.ev('history.back()');
     await idle();
     const back = await c.ev(`({ name: Nov.current(), scroll: __now().scrollTop })`);
-    if (back.name !== name) { say(name, `[${p.label}] 뒤로 → ${back.name}`); await open(name); }
+    if (back.name !== name) { say(name, `[${p.label}] 뒤로 → ${back.name}`); await open(name, wide); }
     else if (Math.abs(back.scroll - p.scroll) > 1) say(name, `[${p.label}] 뒤로 온 자리 ${p.scroll} → ${back.scroll}`);
   }
   if (c.logs.length) { say(name, `콘솔 ${c.logs.slice(0, 2).join(' / ').slice(0, 300)}`); c.logs.length = 0; }
