@@ -4,6 +4,9 @@
 const FOLDED = `document.querySelector('.home').classList.contains('is-folded')`;
 const openHome = async (T) => { await T.open(); await T.eq(FOLDED, true, '처음은 접힘'); await T.tap('투자 개요 펼치기'); await T.eq(FOLDED, false, '펼침'); };
 
+// 접힌 홈의 인사말: [글과 종 그림 사이가 넉넉한가(360 에서 77·91), 한 줄인가]
+const MINI_GAP = `(() => { const g = [...document.querySelectorAll('.ovm-greet')].find((e) => !e.hidden).getBoundingClientRect(), b = document.querySelector('.ovm-bell img').getBoundingClientRect(); return [b.left - g.right >= 70, g.height < 30]; })()`;
+
 export const SCENES = {
   async 주문_구매(T) {
     await T.open(); await T.tap('거래하기'); await T.at('order-buy'); await T.stack('home', 'order-buy');
@@ -253,7 +256,7 @@ export const SCENES = {
     await T.back(); await T.at('points'); await T.has('0원', '0P'); await saved('0원'); await T.shot('points-none'); await log(false); await T.at('points'); await T.c.ev(`Nov.go('point-invest')`); await T.at('point-invest'); await T.has('모인 포인트를 모두 투자했어요.', '포인트가 쌓이면 다시 투자할 수 있어요.', '0원 투자하기'); await T.not('노브 AI가 성향에', '모인 포인트 전부', '남는 포인트'); await T.shot('invest-none');
     await T.eq(`document.querySelector('[data-act="pay-points"]').disabled`, true, '0원이면 못 누름'); await T.tap('0원 투자하기'); await T.at('point-invest'); await T.tap('투자할 금액 바꾸기'); await T.at('point-invest');
     await T.back(); await T.back(); await home('0원'); await T.has('모인 포인트를 모두 투자했어요.'); await T.not('포인트가 모였어요.'); await T.shot('points-none-home');
-    await T.tap('투자 개요 접기'); await T.wait(500); await T.eq(`[...document.querySelectorAll('.ovm-greet')].filter(e=>!e.hidden).map(e=>e.textContent)`, ['모인 포인트를 모두 투자했어요!'], '접은 홈의 글');
+    await T.tap('투자 개요 접기'); await T.wait(500); await T.eq(`[...document.querySelectorAll('.ovm-greet')].filter(e=>!e.hidden).map(e=>e.textContent)`, ['모두 투자했어요!'], '접은 홈의 글'); await T.eq(MINI_GAP, [true, true], '접은 홈의 글과 종 사이'); await T.shot('home-folded-none');
     await openHome(T); await home('21,340원'); await T.tap('투자하기'); await T.has('노브 AI가 성향에 맞게 나눠 담아요.', '21,340원 투자하기'); await T.eq(`document.querySelector('[data-act="pay-points"]').disabled`, false, '새로고침하면 처음 값');
   },
   async 포인트_버튼(T) {
@@ -496,17 +499,22 @@ export const SCENES = {
       await T.tap('.sum-head'); await T.at('invest'); await T.back(); await is(folded, `${label}: 뒤로 옴`);
       await T.tap('송금'); await T.at('send'); await T.c.ev(`Nov.tab('home')`); await is(folded, `${label}: 다른 화면에서 홈으로`);
     };
-    await T.open(); await is(true, '처음'); await T.has('투자가능한 포인트가 모였어요!', '내 투자'); await T.not('지금 투자가능한 포인트'); await T.shot('home-first');
+    await T.open(); await is(true, '처음'); await T.has('포인트가 모였어요!', '내 투자'); await T.not('투자가능한 포인트'); await T.eq(MINI_GAP, [true, true], '접힌 홈의 글과 종 사이'); await T.shot('home-first');
     await T.eq(`fetch('/').then((r) => r.text()).then((t) => new DOMParser().parseFromString(t, 'text/html').querySelector('.home').classList.contains('is-folded'))`, true, '받은 글에 이미 접혀 있음');
     await round(true, '접힌 채'); await T.eq(`document.activeElement.getAttribute('data-screen')`, 'home', '돌아온 접힌 홈의 포커스');
     await T.tap('.ovm-open'); await is(false, '접힌 머리를 누름'); await T.has('지금 투자가능한 포인트', '투자하기'); await round(false, '펼친 채'); await T.shot('home-unfolded');
     await T.tap('.ov-handle'); await is(true, '손잡이를 누름'); await round(true, '다시 접은 채');
+    // 접힌 머리의 종: 시트를 펼치지 않고 알림을 열고, 뒤로 오면 접힌 그대로다
+    await T.tap('.ovm-bell'); await T.at('notice'); await T.stack('home', 'notice'); await T.eq(FOLDED, true, '종을 눌러도 안 펼쳐짐'); await T.back(); await is(true, '종에서 뒤로 옴');
+    // 종·메뉴·머리의 누르는 자리: 서로 겹치지 않고, 저마다 네 귀퉁이 안쪽까지 제 것이 눌린다
+    await T.eq(`(() => { const b = ['.ovm-open', '.ovm-bell', '.ovm-menu'].map((s) => document.querySelector(s).getBoundingClientRect()); return [b[1].left >= b[0].right, b[2].left >= b[1].right, b[2].left - b[1].left, b[1].width, b[1].height]; })()`, [true, true, 48, 44, 44], '종·메뉴·머리의 자리');
+    await T.eq(`['.ovm-open', '.ovm-bell', '.ovm-menu'].map((s) => { const e = document.querySelector(s), b = e.getBoundingClientRect(); return [[b.left + 3, b.top + 3], [b.right - 3, b.top + 3], [b.left + 3, b.bottom - 3], [b.right - 3, b.bottom - 3]].every(([x, y]) => e.contains(document.elementFromPoint(x, y))); })`, [true, true, true], '누르면 저마다 제 것이 눌림');
     await T.tap('.ovm-open'); await is(false, '새로고침 앞'); await T.c.send('Page.reload'); await T.wait(900); for (let i = 0; i < 40 && !(await T.c.ev('!!window.Nov')); i++) await T.wait(100); await is(true, '새로고침');
     await T.open('news'); await T.tap('[data-tab][href="#/"]'); await is(true, '다른 화면으로 들어와도');
     // 아이폰에 설치한 앱: 디자인의 상태바 자리(49)를 접고 틈 8 만 둔다. 접힌 머리도 같은 만큼 올라간다
     const place = (s) => `(() => { const b = document.querySelector('${s}').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; })()`;
-    await T.eq(`[${place('.overview-mini')}, ${place('.ovm-profile')}, ${place('.ovm-menu')}]`, [[0, 118], [54, 94], [53, 97]], '브라우저의 접힌 머리');
-    await T.c.ev(`document.documentElement.classList.add('is-ios-app')`); await T.eq(`[${place('.overview-mini')}, ${place('.ovm-profile')}, ${place('.ovm-menu')}, ${place('.summary')}[0]]`, [[0, 77], [13, 53], [12, 56], 85], '아이폰 앱의 접힌 머리'); await T.shot('home-ios');
+    await T.eq(`[${place('.overview-mini')}, ${place('.ovm-profile')}, ${place('.ovm-bell')}, ${place('.ovm-menu')}]`, [[0, 118], [54, 94], [53, 97], [53, 97]], '브라우저의 접힌 머리');
+    await T.c.ev(`document.documentElement.classList.add('is-ios-app')`); await T.eq(`[${place('.overview-mini')}, ${place('.ovm-profile')}, ${place('.ovm-bell')}, ${place('.ovm-menu')}, ${place('.summary')}[0]]`, [[0, 77], [13, 53], [12, 56], [12, 56], 85], '아이폰 앱의 접힌 머리'); await T.shot('home-ios');
   },
   async 지수_SP500(T) {
     // 코스닥과 다른 제 숫자: 뉴스 카드, 1일, 네 기간

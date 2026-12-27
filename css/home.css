@@ -271,7 +271,7 @@
   background: var(--card); border-radius: 0 0 28px 28px; box-shadow: 0 4px 4px rgba(0, 0, 0, 0.05);
 }
 .overview-mini > * { position: absolute; translate: 0 var(--top-shift); }
-.ovm-open { left: 0; top: 0; right: 60px; height: 118px; text-align: left; }
+.ovm-open { left: 0; top: 0; right: 108px; height: 118px; text-align: left; }
 .ovm-open > * { position: absolute; }
 .ovm-profile { left: 24px; top: 54px; }
 .ovm-name { left: 72px; top: 56px; color: var(--text-body); opacity: 0.5; white-space: nowrap; }
@@ -279,5 +279,6 @@
 .ovm-greet em {
   background: linear-gradient(90deg, #2b8eff 0%, #1a5599 146.76%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+.ovm-bell { right: 61px; top: 53px; }
 .ovm-menu { right: 13px; top: 53px; }
 .overview-mini::after { content: ""; position: absolute; left: 50%; top: 107px; width: 46px; height: 3px; margin-left: -23px; translate: 0 var(--top-shift); border-radius: 1.5px; background: #cfd5db; opacity: 0.7; pointer-events: none; }
