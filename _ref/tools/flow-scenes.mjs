@@ -547,4 +547,24 @@ export const SCENES = {
       box.remove(); return [line.getAttribute('stroke'), area.getAttribute('fill-opacity'), stops.join(), ends[0].x <= 0 && ends[1].x >= 152, ends[0].y - ends[1].y > 30, i.naturalWidth, i.naturalHeight];
     }))`, [['#F04452', '0.12', '#EE0101 0.7,#FF0000 0', true, true, 152, 63], ['#F04452', '0.12', '#EE0101 0.7,#FF0000 0', true, true, 152, 63]], '위 카드의 그래프'); await T.shot('watch-tags');
   },
+  async 탭바_아이콘(T) {
+    // 아이콘은 문서 안에 있어 따로 받지 않는다. 찍은 그림에서 아이콘 자리마다 제 색이 칠해졌는지도 센다(회색 #83878b · 켜진 탭 파랑 #2b8eff)
+    for (const [name, on] of [['home', 0], ['news', 1], ['watch', 2], ['ai', 3], ['ai-chat', 3]]) {
+      await T.open(name === 'home' ? '' : name); await T.settle();
+      await T.eq(`[document.querySelectorAll('.tabs img').length, performance.getEntriesByType('resource').filter((e) => e.name.includes('/assets/tab/')).length]`, [0, 0], `${name} 아이콘 파일`);
+      await T.c.ev(`document.querySelector('.screen:not(.is-hidden) .tabs').scrollIntoView({ block: 'nearest', behavior: 'instant' })`); await T.wait(100); // AI 대화는 위 760 이라 화면 아래로 걸친다
+      const { data } = await T.c.send('Page.captureScreenshot', { format: 'png' });
+      await T.eq(`(async () => {
+        const shot = await createImageBitmap(await (await fetch('data:image/png;base64,${data}')).blob());
+        const g = new OffscreenCanvas(shot.width, shot.height).getContext('2d'); g.drawImage(shot, 0, 0);
+        const near = (d, i, c) => c.every((v, k) => Math.abs(d[i + k] - v) < 6);
+        return [...document.querySelectorAll('.screen:not(.is-hidden) .tabs svg')].map((e) => {
+          const b = e.getBoundingClientRect(), d = g.getImageData(Math.round(b.left), Math.round(b.top), b.width, b.height).data;
+          let gray = 0, blue = 0;
+          for (let i = 0; i < d.length; i += 4) { gray += near(d, i, [131, 135, 139]); blue += near(d, i, [43, 142, 255]); }
+          return b.width + (Math.max(gray, blue) < 40 ? ' 빔' : blue > gray ? ' 파랑' : ' 회색');
+        });
+      })()`, [28, 28, 24, 28, 32].map((size, i) => `${size} ${i === on ? '파랑' : '회색'}`), `${name} 아이콘`);
+    }
+  },
 };

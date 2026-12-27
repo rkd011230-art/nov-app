@@ -41,6 +41,7 @@ export async function launch() {
   const listeners = [];
   const logs = []; // 콘솔 오류
   let id = 0;
+  let view = { width: 0, height: 0 }; // size() 로 정한 화면 크기
 
   socket.onmessage = (m) => {
     const d = JSON.parse(m.data);
@@ -74,7 +75,7 @@ export async function launch() {
 
   return {
     send, ev, logs,
-    size: (width, height, deviceScaleFactor = 1) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: true }),
+    size(width, height, deviceScaleFactor = 1) { view = { width, height }; return send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: true }); },
     async go(url) {
       const loaded = new Promise((r) => { listeners.push((d) => { if (d.method === 'Page.loadEventFired') r(); }); });
       await send('Page.navigate', { url });
@@ -85,7 +86,9 @@ export async function launch() {
       for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
     },
     async shot(file, clip) {
-      const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, ...(clip ? { clip: { scale: 1, ...clip } } : {}) });
+      // 늘 켜 두면 왼쪽에서 256px 뒤의 조각이 그려지기 전에 찍혀 탭바의 검색 원이 통째로 빠지곤 한다 → 화면보다 긴 것을 찍을 때만 켠다
+      const captureBeyondViewport = !!clip && (clip.x < 0 || clip.y < 0 || clip.x + clip.width > view.width || clip.y + clip.height > view.height);
+      const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport, ...(clip ? { clip: { scale: 1, ...clip } } : {}) });
       writeFileSync(file, Buffer.from(r.data, 'base64'));
     },
     async close() {

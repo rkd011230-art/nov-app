@@ -1,6 +1,7 @@
 /* 탭바: 알약(홈·뉴스·관심·AI) + 검색 원 — Figma 103 `1893:4445` / 393 `1979:8687`
    2026-11-09 홈 A·B, 99 뉴스, 106 관심, 100·101 AI 에도 같은 탭바를 켰다(스크롤 고정, 화면 위 760 = 아래 32).
    글자는 393 시안처럼 아이콘 밑 가운데(360 시안은 3~14px 어긋남). 켜진 탭은 아이콘·글자 #2B8EFF.
+   아이콘은 index.html 맨 위의 심볼을 쓰고 색은 글자색(currentColor)을 따른다.
    알약 폭·사이 간격은 360→393 사이를 보간하고 그 위는 393 값 유지 */
 
 .tabs {
@@ -14,14 +15,14 @@
   display: flex; width: calc(220.79px + var(--tk) * 0.6731); height: 60px; padding: 0 15.5px; border-radius: 62px;
   background: var(--bg); box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
 }
-.tabs-pill a { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; }
-.tabs-pill img { margin-top: 10px; }
-.tabs-pill img[width="24"] { margin-top: 12px; margin-bottom: 4px; }
-.tabs-pill span { position: absolute; top: 39px; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; }
-.tabs-pill [aria-current="page"] span { color: var(--brand); }
+.tabs-pill a { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; color: #83878b; }
+.tabs-pill svg { margin-top: 10px; }
+.tabs-pill svg[width="24"] { margin-top: 12px; margin-bottom: 4px; }
+.tabs-pill span { position: absolute; top: 39px; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); }
+.tabs-pill [aria-current="page"] { color: var(--brand); }
 .tabs-search {
   display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 100px;
-  background: rgba(217, 217, 217, 0.2); box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+  color: #83878b; background: rgba(217, 217, 217, 0.2); box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
   /* Figma 유리 효과(GLASS 흐림 4)는 배경 흐림으로만 옮긴다(굴절·빛 반사는 웹에 없음) */
   -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
 }
