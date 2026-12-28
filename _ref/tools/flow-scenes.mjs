@@ -668,4 +668,54 @@ export const SCENES = {
       })()`, [28, 28, 24, 28, 32].map((size, i) => `${size} ${i === on ? '파랑' : '회색'}`), `${name} 아이콘`);
     }
   },
+  async 아이폰_키보드(T) {
+    // 아이폰은 키보드가 떠도 화면(layout viewport)은 그대로고 visualViewport 만 줄어든다 → 그 값만 바꿔 흉내 낸다. 390×844 에서 상태바 47 을 뺀 797, 키보드 328
+    await T.open(); const [w, h] = await T.c.ev(`[innerWidth, innerHeight]`);
+    const phone = `Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); document.documentElement.classList.add('is-ios-app')`;
+    const keyboard = (seen, top = 0) => T.c.ev(`(() => { const v = visualViewport; Object.defineProperty(v, 'height', { value: ${seen}, configurable: true }); Object.defineProperty(v, 'offsetTop', { value: ${top}, configurable: true }); v.dispatchEvent(new Event('resize')); })()`).then(() => T.wait(420));
+    const place = (s) => `(() => { const b = document.querySelector('[data-screen="ai-chat"] ${s}').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; })()`;
+    const typing = `document.activeElement.className`;
+    // [화면, 도구 막대가 빠진 보이는 높이, 그려진 막대의 윗변(키보드 위 57)]
+    for (const [height, seen, bar] of [[797, 401, 412], [873, 459, 470], [647, 319, 330]]) {
+      await T.c.size(w, height); await T.open('ai'); await T.c.ev(phone);
+      await T.tap('.ai-ask'); await T.at('ai-chat'); await T.eq(typing, 'aic-input', `${height} 들어가면 바로 칠 수 있음`); await T.eq(place('.aic-ask'), [439, 487], `${height} 키보드가 뜨기 전 자리`);
+      await keyboard(seen); const [[top, end], [, chips]] = await T.c.ev(`[${place('.aic-ask')}, ${place('.talk-more')}]`);
+      await T.eq(`${end} <= ${bar} && ${top} >= ${chips}`, true, `${height} 입력창 ${top}~${end} 이 질문(${chips})과 도구 막대(${bar}) 사이`); await T.shot(`ios-keyboard-${height}`);
+      await keyboard(seen + 68); await T.eq(`${place('.aic-ask')}[0] + 36 <= ${bar}`, true, `${height} 막대가 보이는 높이에서 안 빠져도 치는 글자가 보임`);
+    }
+    await T.c.size(w, 797); await keyboard(401); await T.c.ev(`document.activeElement.blur()`); await keyboard(797); await T.c.ev(`document.querySelector('[data-screen="ai-chat"]').scrollTop = 0`); await T.eq(place('.aic-ask'), [439, 487], '키보드를 내리면 제자리');
+    await T.c.ev(`document.querySelector('.aic-input').focus({ preventScroll: true })`); await keyboard(401, 262); await T.eq(place('.aic-ask'), [439, 487], '아이폰이 화면을 밀어 올렸으면(직접 누름) 그대로');
+    await keyboard(401); await T.type('.aic-input', 'ETF가 뭐예요?'); await T.enter(); await keyboard(797); await T.has('ETF가 뭐예요?');
+    await T.eq(`[${typing}, document.querySelector('.aic-ask').style.length, innerHeight - ${place('.talk-dock')}[1]]`, ['talk-me', 0, 0], '묻고 나면 키보드가 내려가고 입력창은 바닥');
+    // 안드로이드·PC(navigator.standalone 없음): 보이는 높이가 줄어도 그대로
+    await T.open('ai'); await T.tap('.ai-ask'); await T.at('ai-chat'); await keyboard(401); await T.eq(place('.aic-ask'), [485, 533], '안드로이드·PC 는 그대로');
+    await T.c.size(w, h);
+  },
+  async 아이폰_상태바(T) {
+    // iOS 26 이 상태바 색을 고르는 법(WebKit LocalFrameView::fixedContainerEdges): 위 가운데 4 아래의 것부터 부모로 올라가 처음 만나는 fixed·sticky 까지의 background-color. 높이가 10 이하면 안 본다
+    const bar = `(() => {
+      const all = document.head.appendChild(document.createElement('style')); all.textContent = '* { pointer-events: auto !important; }';
+      let e = document.elementFromPoint(innerWidth / 2, 4), color = ''; all.remove();
+      for (; e; e = e.parentElement) {
+        const c = getComputedStyle(e), b = e.getBoundingClientRect(), seen = b.height > 10 && b.width > innerWidth * 0.9 && !/, 0\\)$/.test(c.backgroundColor);
+        if (seen && color && color !== c.backgroundColor) return '두 색'; if (seen) color = c.backgroundColor;
+        if (/fixed|sticky/.test(c.position) && b.height) return color;
+      }
+    })()`;
+    await T.open(); await T.eq(`(() => { const c = getComputedStyle(document.querySelector('[data-screen="ai"] .top-veil')); return [c.height, c.backgroundColor, /204, 217, 230/.test(c.backgroundImage)]; })()`, ['54px', 'rgba(0, 0, 0, 0)', true], '안드로이드·PC 의 띠는 그대로');
+    await T.c.ev(`document.documentElement.classList.add('is-ios-app')`);
+    const names = await T.c.ev(`[...document.querySelectorAll('.screen')].map((s) => s.dataset.screen)`), wrong = [];
+    for (const name of names) {
+      const color = await T.c.ev(`document.querySelectorAll('.screen').forEach((s) => { s.inert = s.dataset.screen !== '${name}'; s.classList.toggle('is-hidden', s.inert); }); ${bar}`);
+      const { data } = await T.c.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: await T.c.ev('innerWidth'), height: 6, scale: 1 } });
+      const far = await T.c.ev(`(async () => { // 화면 맨 위 여섯 줄에서 상태바 색과 가장 먼 점(등 그림의 줄 같은 가는 것은 빼고 95%)
+        const shot = await createImageBitmap(await (await fetch('data:image/png;base64,${data}')).blob()), want = '${color}'.match(/\\d+/g);
+        const g = new OffscreenCanvas(shot.width, shot.height).getContext('2d'); g.drawImage(shot, 0, 0); const d = g.getImageData(0, 0, shot.width, shot.height).data, off = [];
+        for (let i = 0; i < d.length; i += 4) off.push(want ? Math.max(...[0, 1, 2].map((k) => Math.abs(d[i + k] - want[k]))) : 255);
+        return off.sort((a, b) => a - b)[Math.floor(off.length * 0.95)];
+      })()`);
+      if (far > 1) wrong.push(`${name} ${color || '없음'} ${far}`);
+    }
+    await T.eq(JSON.stringify(wrong.slice(0, 5)), [], `상태바와 화면 맨 위의 색이 다른 화면 ${wrong.length}/${names.length}`);
+  },
 };

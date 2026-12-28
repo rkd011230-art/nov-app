@@ -1154,6 +1154,24 @@
     }, 900);
   }
   ACT.ask = ask;
+  // 아이폰: 키보드가 떠도 화면 높이는 그대로고, 화면을 넘기며 준 포커스(preventScroll, js/app.js)에는 입력창을 올려 주지도 않아 키보드에 가린다
+  // → 묻기 전의 입력창을 추천 질문과 키보드 사이 가운데로 올린다(보이는 높이 = visualViewport). 키보드 위 도구 막대가 그 높이에서 안 빠져도 가리지 않게 바닥에 붙이지 않는다
+  // 안드로이드·PC 에는 navigator.standalone 이 없다
+  function overKeyboard() {
+    var typing = document.activeElement === askInput && !sheet.classList.contains('is-talk');
+    if (navigator.standalone === undefined || !(typing || askForm.style.getPropertyValue('--y'))) return;
+    var old = askForm.getBoundingClientRect(), view = window.visualViewport;
+    askForm.style.removeProperty('--y');
+    if (typing) {
+      var end = view.offsetTop + view.height - old.height;
+      var gap = function () { return (end - more.getBoundingClientRect().bottom) / 2; };
+      if (gap() < 12) sheet.closest('.screen').scrollTop += 24 - gap() * 2; // 작은 폰: 질문도 함께 올린다
+      askForm.style.setProperty('--y', end - Math.max(gap(), 12) - sheet.getBoundingClientRect().top - askForm.offsetTop + 'px');
+    }
+    slide(askForm, old);
+  }
+  if (window.visualViewport) ['resize', 'scroll'].forEach(function (type) { window.visualViewport.addEventListener(type, overKeyboard); });
+  askInput.addEventListener('blur', overKeyboard);
   // 새로 들어오면 새 대화로 시작하고, 답에서 다른 화면을 보고 돌아오면(또는 거기서 다시 물으러 오면) 하던 대화를 잇는다
   ENTER['ai-chat'] = function (dir) {
     var way = window.Nov.stack();
