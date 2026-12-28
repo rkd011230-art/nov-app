@@ -12,6 +12,8 @@
   --text-title: #181d27;
   --text-body: #3b434a;
   --text-badge: #4e5967;
+  --text-sub: #6b6f73; /* 밝은 바탕의 14px 이하 회색 글자(흰 바탕 명암비 5.0) */
+  --text-sub-l: #83878b; /* 20px 글자·탭바 */
   --text-ondark: #f1f7fd;
   --up: #f04452;
   --up-dark: #ff4646;
@@ -133,8 +135,20 @@ em { font-style: normal; }
 /* 아이폰 설치 앱(index.html 첫 줄의 스크립트가 붙인다): 위의 두 규칙 중 어느 쪽이 걸려도
    폰 상태바는 늘 화면 밖 위에 있으므로 디자인의 상태바 자리를 접고 숨 쉴 틈 8만 둔다(상태바 47 + 8 ≒ 디자인 54).
    상태바 색(theme-color)과 화면이 딱 잘려 보이지 않게 띠만 짧게 남긴다 */
-.is-ios-app .screen { --top-shift: calc(8px - var(--sb-h)); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+.is-ios-app .screen { --top-shift: calc(8px - var(--sb-h)); --safe-bottom: env(safe-area-inset-bottom, 0px); --top: #f4f9ff; }
 .is-ios-app .top-veil { height: 12px; margin-bottom: -12px; }
+/* iOS 26 부터는 theme-color 를 안 보고 맨 위에 붙은 요소(.top-veil)의 background-color 로 상태바를 칠한다(높이가 10 을 넘을 때만).
+   → 띠에 그 화면 맨 위의 색(--top)을 적어 둔다: 상태바와 화면이 한 색으로 이어지고, 밀어 올린 내용은 그 색으로 옅어진다.
+   background-clip: text 라서 적은 색은 읽히기만 하고 그려지지 않는다. @supports 는 iOS 26 을 가린다(그 전 아이폰은 그대로) */
+.is-ios-app :is(.home, .detail) { --top: var(--card); }
+.is-ios-app :is(.list, .nw) { --top: var(--bg); }
+.is-ios-app :is(.ai, .ins, .sub--top) { --top: var(--brand-surface); }
+@supports (anchor-name: --a) {
+  .is-ios-app .top-veil {
+    background: linear-gradient(180deg, var(--top), transparent), var(--top);
+    -webkit-background-clip: border-box, text; background-clip: border-box, text;
+  }
+}
 
 /* 글자 (크기/줄높이 굵기) */
 .t-28m { font-size: 28px; line-height: 33px; font-weight: 500; }

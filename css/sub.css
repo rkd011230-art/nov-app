@@ -1,6 +1,6 @@
 /* Nov · 새 화면(110~260)이 함께 쓰는 모양
    바탕 #f1f7fd · 흰 카드(둥글기 16, 안쪽 20) · 선 #dbe0e9. 글자·버튼·칩은 base.css 의 것을 그대로 쓴다 */
-:root { --text-sub: #83878b; --line: #dbe0e9; }
+:root { --line: #dbe0e9; }
 [hidden] { display: none !important; }
 /* 새 화면은 안 볼 때 아예 그리지 않는다(100장이 넘어서). 스크롤 자리는 js/app.js 가 기억한다 */
 .screen--sub.is-hidden { display: none; }
@@ -38,6 +38,7 @@
 .c-title { color: var(--text-title); }
 .c-body { color: var(--text-body); }
 .c-sub { color: var(--text-sub); }
+.t-20s.c-sub { color: var(--text-sub-l); }
 .c-brand { color: var(--brand); }
 .c-chip { color: var(--text-badge); }
 .c-link { color: var(--brand-text); }
@@ -73,7 +74,7 @@
 
 /* 색 · 자리 */
 .c-hint { color: #7a7a7a; }
-.c-note { color: #7c7c7c; }
+.c-note { color: var(--text-sub); }
 .c-black { color: #000; }
 .bg-brand { background: var(--brand); }
 .bg-soft { background: var(--brand-surface); }
@@ -462,7 +463,7 @@ button.card { text-align: left; }
 .dt-facts > div { display: flex; justify-content: space-between; }
 .dt-facts > div + div { margin-top: 16px; }
 .dt-facts dd { font-weight: 500; }
-.dt-fact-note { margin: 12px 16px 0; color: #7c7c7c; }
+.dt-fact-note { margin: 12px 16px 0; color: var(--text-sub); }
 .dt-docs { margin: 12px 16px 0; font-size: 16px; line-height: 21px; }
 .dt-docs button { display: flex; width: 100%; align-items: center; justify-content: space-between; height: 52px; box-shadow: inset 0 -1px 0 var(--line); }
 .dt-docs + .dt-fact-note { margin-top: 16px; }

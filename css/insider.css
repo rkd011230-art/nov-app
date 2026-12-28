@@ -12,7 +12,7 @@
 .ins-gnb { position: relative; z-index: 4; height: calc(131px + var(--top-shift)); }
 .ins-back { position: absolute; left: 0; top: 49px; translate: 0 var(--top-shift); }
 .ins-title { margin: 0 16px; font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
-.ins-sub { margin: 2px 16px 0; color: #83878b; }
+.ins-sub { margin: 2px 16px 0; color: var(--text-sub); }
 
 .ins-list { display: flex; flex-direction: column; gap: 8px; margin: 33px 16px 0; }
 .ins-card { position: relative; height: 76px; border-radius: 8px; background: #fff; }
@@ -26,7 +26,7 @@
 .ins-tag--hot { background: #fdefee; color: #e76856; }
 .ins-tag--watch { background: #fcf5db; color: #df9b1f; }
 .ins-tag--calm { background: #e6f3fc; color: #128af0; }
-.ins-role { left: 72px; top: 39px; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; white-space: nowrap; }
+.ins-role { left: 72px; top: 39px; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: var(--ls-s); color: var(--text-sub); white-space: nowrap; }
 .ins-val { right: 50px; top: 29px; font-size: 16px; line-height: 24px; font-weight: 600; color: #000; white-space: nowrap; }
 .ins-toggle { right: 12px; top: 23px; width: 32px; height: 32px; }
 .ins-toggle img { rotate: 90deg; }
@@ -40,6 +40,6 @@
 .ins-line--done { z-index: 1; top: 156px; height: 86px; background: #1429a0; }
 .ins-dot { left: 30px; top: 150px; width: 16px; height: 16px; border-radius: 50%; background: #ccd4ff; }
 .ins-dot::after { content: ""; position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #1429a0; }
-.ins-date { left: 53px; display: flex; gap: 8px; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; white-space: nowrap; }
+.ins-date { left: 53px; display: flex; gap: 8px; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: var(--text-sub); white-space: nowrap; }
 .ins-soon { width: 25px; height: 15px; margin-top: -1px; padding-left: 4px; border-radius: 4px; background: #d9d9d9; font-size: 11px; line-height: 15px; font-weight: 600; color: #686868; }
 .ins-what { left: 53px; font-size: 14px; line-height: 20px; font-weight: 500; color: #000; white-space: nowrap; }

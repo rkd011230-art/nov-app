@@ -222,14 +222,14 @@
   var WAVE_H = [10, 20, 30, 44];
 
   function options(n) { return all('[role="radio"], [role="checkbox"]', screen('survey-' + n)); }
-  function manwon(m) { return m ? m + '만 원' : '0원'; }
+  function manwon(m) { return m ? m + '만원' : '0원'; }
   function income() { return Number(one('[data-q1]').value); }
   function living() { return Number(one('[data-split] input').value); }
   function termNow() { return all('button', one('[data-q8]')).findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; }); }
 
   // 문항마다 고른 것: v = 통계에 쓰는 값(번호·금액), t = 확인 화면에 적는 글
   var ANSWER = {
-    1: function () { var m = income(); return { v: m, t: m === 300 ? '300만 원 넘게' : manwon(m) }; },
+    1: function () { var m = income(); return { v: m, t: m === 300 ? '300만원 넘게' : manwon(m) }; },
     3: function () { var m = income() - living(); return { v: m, t: m ? '한 달 ' + manwon(m) : '지금은 없어요' }; },
     8: function () { var k = termNow(); return { v: k, t: TERM[k].t + TERM[k].end }; },
     13: function () { return radio(13, function (o) { return all('.range-num em', o).map(read).join('~'); }); },
@@ -396,7 +396,7 @@
     8: level(TERM.map(function (t) { return t.s; }), [18, 45, 70, 90]),
     10: same(['거의 없음', '가끔 있음', '자주 있음'], [3, 5, 2]),
     11: level(['한 달 미만', '6개월쯤', '1년쯤', '오를 때까지'], [12, 40, 62, 90]),
-    13: level(['손실 없이', '5천 원까지', '1만 원까지', '2만 원까지'], [6, 40, 72, 94]),
+    13: level(['손실 없이', '5천원까지', '1만원까지', '2만원까지'], [6, 40, 72, 94]),
     14: level(WAVE.map(function (w) { return '±' + won(w); }), [20, 45, 68, 92]),
     15: same(['매달 조금씩', '나중에 크게'], [6, 4]),
     16: function (a) {
@@ -1154,6 +1154,24 @@
     }, 900);
   }
   ACT.ask = ask;
+  // 아이폰: 키보드가 떠도 화면 높이는 그대로고, 화면을 넘기며 준 포커스(preventScroll, js/app.js)에는 입력창을 올려 주지도 않아 키보드에 가린다
+  // → 묻기 전의 입력창을 추천 질문과 키보드 사이 가운데로 올린다(보이는 높이 = visualViewport). 키보드 위 도구 막대가 그 높이에서 안 빠져도 가리지 않게 바닥에 붙이지 않는다
+  // 안드로이드·PC 에는 navigator.standalone 이 없다
+  function overKeyboard() {
+    var typing = document.activeElement === askInput && !sheet.classList.contains('is-talk');
+    if (navigator.standalone === undefined || !(typing || askForm.style.getPropertyValue('--y'))) return;
+    var old = askForm.getBoundingClientRect(), view = window.visualViewport;
+    askForm.style.removeProperty('--y');
+    if (typing) {
+      var end = view.offsetTop + view.height - old.height;
+      var gap = function () { return (end - more.getBoundingClientRect().bottom) / 2; };
+      if (gap() < 12) sheet.closest('.screen').scrollTop += 24 - gap() * 2; // 작은 폰: 질문도 함께 올린다
+      askForm.style.setProperty('--y', end - Math.max(gap(), 12) - sheet.getBoundingClientRect().top - askForm.offsetTop + 'px');
+    }
+    slide(askForm, old);
+  }
+  if (window.visualViewport) ['resize', 'scroll'].forEach(function (type) { window.visualViewport.addEventListener(type, overKeyboard); });
+  askInput.addEventListener('blur', overKeyboard);
   // 새로 들어오면 새 대화로 시작하고, 답에서 다른 화면을 보고 돌아오면(또는 거기서 다시 물으러 오면) 하던 대화를 잇는다
   ENTER['ai-chat'] = function (dir) {
     var way = window.Nov.stack();
@@ -1656,14 +1674,14 @@
     sheet();
     lines.forEach(function (l) {
       if (l[0] === 'h') text(l[1], '600 44' + face, '#181d27', W - M * 2, 60);
-      if (l[0] === 's') { y += 6; text(l[1], '500 24' + face, '#83878b', W - M * 2, 34); }
+      if (l[0] === 's') { y += 6; text(l[1], '500 24' + face, '#6b6f73', W - M * 2, 34); }
       if (l[0] === 't') { y += 44; if (y > H - M - 120) sheet(); text(l[1], '600 30' + face, '#181d27', W - M * 2, 46); }
       if (l[0] === 'p') { y += 8; text(l[1], '400 26' + face, '#3b434a', W - M * 2, 42); }
       if (l[0] === 'r') {
         y += 8;
         if (y > H - M - 42) sheet();
         var top = y;
-        text(l[1], '500 24' + face, '#83878b', W - M * 2 - 380, 36);
+        text(l[1], '500 24' + face, '#6b6f73', W - M * 2 - 380, 36);
         c.font = '500 24' + face;
         c.fillStyle = '#181d27';
         c.textAlign = 'right';

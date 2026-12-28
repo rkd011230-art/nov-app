@@ -27,6 +27,7 @@ export default function Home() {
       <Script src="/js/products.js" strategy="afterInteractive" async={false} />
       <Script src="/js/flows.js" strategy="afterInteractive" async={false} />
       <Script src="/js/market.js" strategy="afterInteractive" async={false} />
+      <Script src="/js/briefing.js" strategy="afterInteractive" async={false} />
     </>
   );
 }

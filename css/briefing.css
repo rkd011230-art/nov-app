@@ -1,6 +1,7 @@
 /* 104 일일브리핑 — Figma 360 `1893:4050` / 393 `1979:8295`
-   뒤로 버튼 띠는 스크롤 고정. 카드는 늘어나고(왼쪽 16·오른쪽 16), 카드 안 사진·선·본문은 두 시안 값을 --k 로 보간.
-   Figma 는 카드가 화면(852) 밖으로 이어진다 → 웹은 본문이 다 들어가게 카드 높이를 늘린다(최소 580). */
+   뒤로 버튼 띠는 스크롤 고정. 카드는 늘어나고(왼쪽 16·오른쪽 16), 카드 안 여백은 어느 폭에서나 24.
+   Figma 는 카드가 화면(852) 밖으로 이어진다 → 웹은 본문이 다 들어가게 카드 높이를 늘린다(최소 580).
+   카드를 옆으로 밀면 다음 소식(1위~10위) → js/briefing.js */
 
 .br { background: var(--brand-surface); padding-bottom: calc(24px + var(--safe-bottom)); }
 
@@ -14,15 +15,16 @@
 
 .br-head { position: relative; height: 31px; margin: calc(131px + var(--top-shift)) 16px 0; }
 .br-title { font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
-.br-date { position: absolute; right: 0; top: 11px; color: #83878b; white-space: nowrap; }
+.br-date { position: absolute; right: 0; top: 11px; color: var(--text-sub); white-space: nowrap; }
 
-/* 10일 진행 점: 처음 17, 마지막 오른쪽 16, 고르게 */
+/* 진행 점: 소식 10개 중 지금 보는 카드. 처음 17, 마지막 오른쪽 16, 고르게 */
 .br-days {
+  --at: 0; /* 지금 카드(0~9), js/briefing.js */
   position: relative; display: flex; align-items: center; justify-content: space-between;
   height: 12px; margin-top: 9px; padding: 0 16px 0 17px;
 }
 .br-track { position: absolute; left: 17px; right: 16px; top: 5px; height: 2px; border-radius: 1px; background: #dadada; }
-.br-track--done { right: auto; width: 42px; background: var(--brand); }
+.br-track--done { right: auto; width: calc(4px + (100% - 41px) * var(--at) / 9); background: var(--brand); transition: width 0.26s ease-out; }
 .br-dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #dadada; }
 .br-dot.is-past, .br-dot.is-now { background: var(--brand); }
 .br-dot.is-now { box-shadow: 0 0 0 2px #8fc4ff; }
@@ -34,34 +36,36 @@
 .br-summary em { color: #2d8fff; }
 .br-summary img { position: absolute; top: 4px; }
 
-/* 카드 묶음: 뒤에 기울어진 회색 카드 3장 */
-.br-stack { position: relative; margin: 48px 16px 0; }
+/* 카드 묶음: 맨 위 카드 한 장 + 뒤에 기울어진 회색 카드. 회색 카드는 남은 소식이 셋보다 적으면 그만큼 빠진다
+   --lean: 카드가 580 보다 길어도 옆으로 비치는 폭이 같게 기울기를 줄인다(js/briefing.js) */
+.br-stack { --lean: 1; position: relative; margin: 48px 16px 0; isolation: isolate; border-radius: 16px; touch-action: pan-y; }
 .br-under {
-  position: absolute; left: 50%; top: 290px; height: 580px; border-radius: 16px;
-  translate: -50% -50%;
+  position: absolute; left: 50%; top: 50%; width: calc(100% + 0.64px); height: 100%; border-radius: 16px;
+  translate: -50% -50%; transition: opacity 0.2s;
 }
-.br-under--1 { width: 361.64px; background: #afafaf; rotate: 3.3deg; }
-.br-under--2 { width: 361.02px; height: 579.11px; background: #c2c2c2; rotate: -1.68deg; }
-.br-under--3 { width: 361.03px; height: 579.09px; background: #c9c9c9; rotate: 2.12deg; }
+.br-under--1 { background: #afafaf; rotate: calc(3.3deg * var(--lean)); }
+.br-under--2 { background: #c2c2c2; rotate: calc(-1.68deg * var(--lean)); }
+.br-under--3 { background: #c9c9c9; rotate: calc(2.12deg * var(--lean)); }
+.br-stack[data-left="0"] .br-under, .br-stack[data-left="1"] .br-under:not(.br-under--3), .br-stack[data-left="2"] .br-under--1 { opacity: 0; }
 
-.br-card {
-  position: relative; min-height: 580px; padding: 406px 0 24px; border-radius: 16px;
-  background: #18222e; color: #fff;
-  /* 360→393 사이 보간용 (카드 안 사진·선 왼쪽/폭, 체크·본문 왼쪽) */
-  --in-l: calc(21.81px + var(--k) * 0.0664);
-  --in-w: calc(283.48px + var(--k) * 0.8642);
-}
+/* 카드 안은 사방 24 */
+.br-card { position: relative; z-index: 1; min-height: 580px; padding: 406px 24px 24px; border-radius: 16px; background: #18222e; color: #fff; }
 .br-card > :not(.br-body) { position: absolute; }
-.br-rank { left: 25px; top: 24px; }
+.br-rank { left: 24px; top: 24px; }
 .br-news-title { left: 24px; top: 52px; font-size: 24px; line-height: 31px; font-weight: 600; white-space: nowrap; }
-.br-rule { left: var(--in-l); top: 124px; width: var(--in-w); height: 2px; background: #1d2a3a; }
-.br-photo { left: var(--in-l); top: 138px; width: var(--in-w); height: 189px; overflow: hidden; }
-.br-photo img { width: 100%; height: 100%; }  /* Figma CROP: 잘린 영역을 칸에 맞춰 늘림 */
-.br-checks { left: calc(20.17px + var(--k) * 0.0858); top: 347px; }
+.br-rule { left: 24px; right: 24px; top: 124px; height: 2px; background: #1d2a3a; }
+.br-photo { left: 24px; right: 24px; top: 138px; height: 189px; overflow: hidden; }
+.br-photo img { width: 100%; height: 100%; object-fit: cover; }
+.br-checks { left: 24px; top: 347px; }
 .br-checks li { position: relative; height: 18px; padding-left: 22px; white-space: nowrap; }
 .br-checks li + li { margin-top: 6px; }
 .br-checks img { position: absolute; left: 0; top: 0; border-radius: 4px; background: #435e7d; }
-.br-body {
-  width: 312px; margin-left: calc(7.5px + var(--k) * 0.5);
-  font-size: 16px; line-height: 24px; font-weight: 500; white-space: pre-wrap;
-}
+.br-body { font-size: 16px; line-height: 24px; font-weight: 500; white-space: pre-wrap; }
+
+/* 넘기는 동안 (336): 위 카드는 기울며 밀리고, 아래 카드에는 회색 막이 옅게 덮였다가 걷힌다 */
+.br-stack.is-dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.br-card.is-side { position: absolute; inset: 0; min-height: 0; overflow: hidden; }
+.br-card.is-top { z-index: 2; box-shadow: 8px 8px 28px rgba(0, 0, 0, calc(0.35 * var(--lift, 0))); will-change: transform; }
+.br-card.is-below::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #c9c9c9; opacity: calc(0.16 * var(--shade, 1)); }
+.br-stack.is-gliding .br-card { transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.4, 1), box-shadow 0.28s; }
+.br-stack.is-gliding .br-card::after { transition: opacity 0.28s; }

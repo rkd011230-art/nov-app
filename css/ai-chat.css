@@ -51,8 +51,8 @@
   border-radius: 999px; background: linear-gradient(#fff, #fff) padding-box, var(--ask-line) border-box; color: #000; white-space: nowrap;
 }
 
-/* 입력창 */
-.aic-ask { position: absolute; left: 16px; right: 16px; top: 485px; translate: 0 var(--top-shift); height: 48px; border-radius: 24px; background: var(--ask-line); }
+/* 입력창. --y: 아이폰에서 키보드가 떠 있는 동안 그 위로 올릴 자리(js/flows.js) */
+.aic-ask { position: absolute; left: 16px; right: 16px; top: 485px; translate: 0 min(var(--top-shift), var(--y, var(--top-shift))); height: 48px; border-radius: 24px; background: var(--ask-line); }
 .aic-ask::before { content: ""; position: absolute; inset: 1px; border-radius: 23px; background: #fff; }
 .aic-input {
   position: absolute; left: 18px; right: 52px; top: 0; height: 48px; padding: 0; border: 0; outline: none; background: none;
