@@ -12,6 +12,8 @@
   --text-title: #181d27;
   --text-body: #3b434a;
   --text-badge: #4e5967;
+  --text-sub: #6b6f73; /* 밝은 바탕의 14px 이하 회색 글자(흰 바탕 명암비 5.0) */
+  --text-sub-l: #83878b; /* 20px 글자·탭바 */
   --text-ondark: #f1f7fd;
   --up: #f04452;
   --up-dark: #ff4646;

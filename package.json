@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start --port 5180",
     "icons": "node _ref/tools/make-pwa-icons.cjs",
-    "check": "node --check js/app.js && node --check js/common.js && node --check js/products.js && node --check js/flows.js && node --check js/market.js && tsc --noEmit"
+    "check": "node --check js/app.js && node --check js/common.js && node --check js/products.js && node --check js/flows.js && node --check js/market.js && node --check js/briefing.js && tsc --noEmit"
   },
   "dependencies": {
     "next": "16.3.2",

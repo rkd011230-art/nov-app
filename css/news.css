@@ -83,7 +83,7 @@
 .nw-topic[aria-pressed="true"] { background: #30353f; color: var(--text-ondark); }
 /* 고른 종목에 그 주제 소식이 없을 때: 칩 줄 아래 72 */
 .nw-none { padding: 72px 16px 0; text-align: center; }
-.nw-none p { color: #83878b; word-break: keep-all; }
+.nw-none p { color: var(--text-sub); word-break: keep-all; }
 .nw-none button { margin-top: 8px; color: var(--brand); }
 
 /* ── 종목별 뉴스 묶음 ─────────────────────── */
@@ -94,7 +94,7 @@
 .nw-ghead > img { position: absolute; left: 0; top: 3px; }
 .nw-ghead h3 { height: 26px; padding-top: 3px; color: #30353f; white-space: nowrap; }
 .nw-gsub { font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: var(--ls-s); color: var(--text-badge); white-space: nowrap; }
-.nw-cnt { color: #83878b; }
+.nw-cnt { color: var(--text-sub); }
 
 .nw-items { position: relative; margin: 12px 0 0 28px; }
 /* 왼쪽 세로선: 첫 기사 위에서 마지막 기사 썸네일 끝(-20)까지 */
@@ -104,7 +104,7 @@
 .nw-item-title { position: absolute; left: 84px; top: 2px; font-size: 16px; line-height: 21px; font-weight: 500; color: var(--text-body); white-space: nowrap; }
 .nw-item-meta {
   position: absolute; left: 84px; top: 49px; display: flex; gap: 7px;
-  font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: #83878b; white-space: nowrap;
+  font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: var(--text-sub); white-space: nowrap;
 }
 .nw-hot {
   height: 16px; margin-top: 1px; padding: 0 3px; border-radius: 4px; background: #e2d2d2;
