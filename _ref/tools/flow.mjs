@@ -123,6 +123,7 @@ for (const name of list) {
   } catch (e) {
     T.fail(`멈춤 ${e.message.split('\n')[0]} · 지금 ${await T.now().catch(() => '?')}`);
   }
+  await c.size(WIDTH, HEIGHT).then(() => c.send('Emulation.setSafeAreaInsetsOverride', { insets: {} })).catch(() => {}); // 장면이 바꾼 화면 크기와 아이폰 여백을 되돌린다
   if (c.logs.length) T.fail(`콘솔 ${c.logs.slice(0, 3).join(' / ').slice(0, 400)}`);
   console.log(`${wrong === before ? '✓' : '✗'} ${name} (${((Date.now() - began) / 1000).toFixed(1)}초)`);
 }
