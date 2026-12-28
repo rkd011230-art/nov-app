@@ -535,7 +535,7 @@ export const SCENES = {
       const font = method === 'Network.requestWillBeSent' && params.request.url.match(/(nov-sans-[^./]+)[^/]*\.woff2/); if (font) asked.push(font[1]);
       if (method === 'Fetch.requestPaused') { if (open || /\.woff2/.test(params.request.url)) T.c.send('Fetch.continueRequest', { requestId: params.requestId }).catch(() => {}); else held.push(params.requestId); }
     });
-    const same = async (label, want) => { await T.wait(400); await T.eq(JSON.stringify(asked.splice(0).sort()), want, label); };
+    const same = async (label, want) => { for (let i = 0; i < 100 && asked.length < want.length; i++) await T.wait(100); await T.wait(400); await T.eq(JSON.stringify(asked.splice(0).sort()), want, label); };
     await T.c.send('Network.enable'); await T.c.send('Network.setCacheDisabled', { cacheDisabled: true }); await T.c.send('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*', requestStage: 'Request' }] });
     for (const [first, act] of [['가만히', ''], ['뉴스를 누름', `Nov.go('news')`], ['창을 엶', `Nov.open(document.querySelector('dialog').id)`]]) {
       open = false; await T.c.go('about:blank'); await T.wait(100); held = []; asked = []; await T.c.send('Page.navigate', { url: T.url }); for (let i = 0; i < 100 && !(await T.c.ev('!!(window.Nov && window.NovData)')); i++) await T.wait(100); // load 는 그림을 기다리므로 T.open() 을 쓰지 않는다

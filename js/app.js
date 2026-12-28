@@ -240,7 +240,7 @@
     if (!lay(el, at + 85, whole)) { painted(function () { prepare(el, go, whole); }); return; }
     tell(el);
     if (performance.now() < at + 40) go(); // 금방 끝났다
-    else requestAnimationFrame(function () { if (busy === go) { if (el.matches('.screen--sub') || !unready(el)) go(); else prepare(el, go, whole); } }); // 그새 글꼴이 와서 접혔으면 다시 잰다
+    else requestAnimationFrame(function () { if (unready(el)) prepare(el, go, whole); else if (busy === go) go(); }); // 그새 글꼴이 와서 접혔으면(fold) 다시 잰다
   }
   var MAIN = ['home', 'news', 'watch', 'ai', 'detail', 'list', 'insider', 'briefing', 'ai-chat']; // 숨어도 배치를 남기는 화면
   function parts(el) { return Array.from(el.querySelectorAll(LATER)); }
