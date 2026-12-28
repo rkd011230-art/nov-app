@@ -4,14 +4,9 @@ export const metadata: Metadata = {
   title: "Nov",
   description: "초보자를 위한 AI 로보어드바이저 투자 앱 프로토타입",
   applicationName: "Nov",
-  appleWebApp: {
-    capable: true,
-    title: "Nov",
-    // 화면이 밝아서 흰 글자(black-translucent) 대신 검은 글자 상태바를 쓴다.
-    // 이때 폰 상태바는 화면 밖 위에 놓이므로 css/base.css 의 standalone 규칙이 디자인의 상태바 자리를 접는다.
-    statusBarStyle: "default",
-  },
-  other: { "apple-mobile-web-app-capable": "yes" },
+  // appleWebApp 을 쓰지 않고 따로 적는다: 쓰면 Next 가 상태바 태그(apple-mobile-web-app-status-bar-style)도 넣고, 스크립트로 고쳐도 하나 더 붙인다.
+  // 그 태그는 아이폰마다 달라야 해서 index.html 첫 스크립트가 넣는다
+  other: { "apple-mobile-web-app-capable": "yes", "mobile-web-app-capable": "yes", "apple-mobile-web-app-title": "Nov" },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

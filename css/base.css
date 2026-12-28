@@ -127,11 +127,13 @@ em { font-style: normal; }
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
-/* 아이폰 설치 앱(index.html 첫 줄의 스크립트가 붙인다): 위의 두 규칙 중 어느 쪽이 걸려도
-   폰 상태바는 늘 화면 밖 위에 있으므로 디자인의 상태바 자리를 접고 숨 쉴 틈 8만 둔다(상태바 47 + 8 ≒ 디자인 54).
-   상태바 색(theme-color)과 화면이 딱 잘려 보이지 않게 띠만 짧게 남긴다 */
-.is-ios-app .screen { --top-shift: calc(8px - var(--sb-h)); --safe-bottom: env(safe-area-inset-bottom, 0px); --top: #f4f9ff; }
-.is-ios-app .top-veil { height: 12px; margin-bottom: -12px; }
+/* 아이폰 설치 앱(index.html 첫 줄의 스크립트가 붙인다). 상태바 방식은 홈 화면에 추가할 때 정해져 그 아이콘에 남으므로 둘 다 맞춘다(README '앱으로 설치했을 때')
+   - 새 아이콘(black-translucent): 화면이 상태바 뒤까지 그려지고 --bar 가 상태바 높이다
+   - 옛 아이콘(default): 화면이 상태바 아래에서 시작하고 --bar 는 0 이다
+   어느 쪽이든 디자인의 상태바 자리를 접고 상태바 아래에 숨 쉴 틈 8만 둔다(상태바 47 + 8 ≒ 디자인 54) */
+.is-ios-app { --bar: env(safe-area-inset-top, 0px); }
+.is-ios-app .screen { --top-shift: calc(var(--bar) + 8px - var(--sb-h)); --safe-bottom: env(safe-area-inset-bottom, 0px); --top: #f4f9ff; }
+.is-ios-app .top-veil { height: calc(var(--bar) + 12px); margin-bottom: calc(-12px - var(--bar)); }
 /* iOS 26 부터는 theme-color 를 안 보고 맨 위에 붙은 요소(.top-veil)의 background-color 로 상태바를 칠한다(높이가 10 을 넘을 때만).
    → 띠에 그 화면 맨 위의 색(--top)을 적어 둔다: 상태바와 화면이 한 색으로 이어지고, 밀어 올린 내용은 그 색으로 옅어진다.
    background-clip: text 라서 적은 색은 읽히기만 하고 그려지지 않는다. @supports 는 iOS 26 을 가린다(그 전 아이폰은 그대로) */
@@ -144,6 +146,24 @@ em { font-style: normal; }
     -webkit-background-clip: border-box, text; background-clip: border-box, text;
   }
 }
+/* 여기부터 새 아이콘. --bar 가 0 이면 모두 없는 것과 같다
+   띠는 그리지 않는다: 화면의 바탕이 상태바 뒤까지 이어지고, 밀어 올린 내용이 그 뒤로 비친다 */
+.is-ios-app .top-veil { background-size: 100% max(0px, calc(12px - 99 * var(--bar))); background-repeat: no-repeat; }
+/* 비치는 것을 흐리는 일은 iOS 27 부터 스스로 한다. 26 은 투명하게만 두므로 직접 흐린다(27 에서 겹치면 두 번 흐려진다. overflow-anchor 는 27 부터 있다)
+   띠에 바로 적으면 옛 아이콘에서 iOS 가 띠의 색을 못 읽으므로(319479) 안쪽에 그린다 */
+@supports not (overflow-anchor: none) {
+  .is-ios-app .top-veil::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--bar) * 1.15);
+    background: color-mix(in srgb, var(--top) 60%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); mask: linear-gradient(#000 60%, transparent);
+  }
+}
+/* iOS 가 켤 때 화면을 상태바 높이만큼 짧게 잡아 아래가 빈다(WebKit 313800). 바깥 틀이 100vh 면 끝까지 늘려 준다. 옛 아이콘의 100vh 는 화면보다 길어서(316008) 100% 로 둔다 */
+.is-ios-app, .is-ios-app body { height: min(100vh, calc(100% + 99 * var(--bar))); }
+/* 창은 상태바 밑으로 들어가지 않게, 위로 이어져야 하는 것(관심의 칩 줄 바탕, 내부자 등의 줄)은 상태바 뒤까지 */
+.is-ios-app .dlg { top: var(--bar); max-height: calc(100% - 48px - var(--bar)); }
+.is-ios-app .sheet { max-height: calc(100% - 40px - var(--bar)); }
+.is-ios-app .wt-bar { top: calc(var(--bar) - 44px); box-shadow: 0 min(0px, calc(44px - var(--bar))) var(--bg); }
+.is-ios-app .ins-lamp-cord { box-shadow: 0 min(0px, calc(-1 * var(--top-shift))) #dbecff; }
 
 /* 글자 (크기/줄높이 굵기) */
 .t-28m { font-size: 28px; line-height: 33px; font-weight: 500; }
