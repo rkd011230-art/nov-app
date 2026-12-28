@@ -154,8 +154,13 @@ export const SCENES = {
     // 켜진 하트 = 관심 목록에 있는 상품
     const match = () => T.eq(`(()=>{const f=new Set([...document.querySelectorAll('.wt-list > li')].map(e=>e.dataset.item));return [...document.querySelectorAll('[data-fav]')].filter(e=>(e.getAttribute('aria-pressed')==='true')!==f.has(e.dataset.fav)).length})()`, 0, '목록과 어긋난 하트');
     await T.open(); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(CORE, KOSPI, NASDAQ); await match(); await same(CORE, true); await same(EQ, false); await same(PLAIN, false); // 처음 값
+    // 빈 하트와 채운 하트는 바깥선·크기·자리가 같다. 카드(버튼에 icon-btn--32)는 24, 목록과 상세는 32
+    await T.eq(`[...new Set([...document.querySelectorAll('.fav')].map((b) => (b.classList.contains('icon-btn--32') ? '카드 ' : '목록 ') + [...b.querySelectorAll('.fav-on, .fav-off')].map((e) => { const c = getComputedStyle(e); return e.className + ' ' + c.width + ' ' + c.height; }).join(', ')))].sort()`, ['목록 fav-on 32px 32px, fav-off 32px 32px', '카드 fav-on 24px 24px, fav-off 24px 24px'], '하트 크기');
+    await T.eq(`Promise.all(['fav-on', 'fav-off'].map(async (n) => { const src = [...new Set([...document.querySelectorAll('.' + n)].map((e) => e.getAttribute('src')))]; const d = (await (await fetch(src[0])).text()).match(/ d="(M15[^Z]*Z)/)[1]; return src.length + d; })).then((v) => v[0] === v[1] && v[0].length > 200)`, true, '하트 바깥선');
+    const seen = (screen, name) => `[...document.querySelectorAll('[data-screen="${screen}"] ${heart(name)} img')].filter((e) => e.offsetWidth).map((e) => { const b = e.getBoundingClientRect(), f = e.parentNode.getBoundingClientRect(); return [b.x - f.x, b.y - f.y, b.width, b.height].map((v) => v.toFixed(1)).join(' '); })`; // 버튼 안에서의 자리
+    const still = async (screen, name) => { const at = await T.c.ev(seen(screen, name)); await T.tap(heart(name)); await T.eq(seen(screen, name), at, `${screen} 하트를 눌러도 크기와 자리가 그대로`); };
     // 상품 목록에서 켜면 맨 위에 생기고, 같은 상품의 하트가 모두 켜진다
-    await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.tap(heart(EQ)); await T.at('list'); await same(EQ, true); await same(PLAIN, false); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, CORE, KOSPI); await match();
+    await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await still('list', EQ); await T.at('list'); await same(EQ, true); await same(PLAIN, false); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await cards(EQ, CORE, KOSPI); await match();
     await T.back(); await T.at('home'); await T.has('7,560원'); await T.shot('fav-home'); await T.tap('관심목록'); await T.at('watch'); await T.has('7,560원', '미국S&P500 배당귀족커버드콜(합성)'); await T.shot('fav-watch');
     // 관심 화면의 추천 카드에서 끄면 줄이 빠지고, 다시 켜면 돌아온다
     await T.tap(heart(EQ)); await same(EQ, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await T.tap(heart(EQ)); await rows(EQ, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.has('7,560원'); await T.tap(heart(EQ)); await match();
@@ -169,7 +174,7 @@ export const SCENES = {
     await T.tap(heart(EQ)); await same(EQ, false); await same(PLAIN, true); await rows(PLAIN, CORE, KOSPI, NASDAQ, KOREA, BANK); await match();
     await T.c.ev(`Nov.go('list')`); await T.settle(); await T.tap(heart(PLAIN)); await same(PLAIN, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await match(); await T.back(); await T.at('watch');
     // 상세의 하트 = 관심 목록 첫 줄
-    await T.tap('.wt-row a'); await T.at('detail'); await T.tap(heart(CORE)); await same(CORE, false); await rows(KOSPI, NASDAQ, KOREA, BANK); await cards(KOSPI, NASDAQ, KOREA); await T.tap(heart(CORE)); await same(CORE, true); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK);
+    await T.tap('.wt-row a'); await T.at('detail'); await still('detail', CORE); await same(CORE, false); await rows(KOSPI, NASDAQ, KOREA, BANK); await cards(KOSPI, NASDAQ, KOREA); await still('detail', CORE); await same(CORE, true); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK);
     // 테마 시트의 카드도 같은 하트다
     await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"]'); await T.at('invest + dlg-theme'); await T.wait(400); const front = await T.c.ev(`document.querySelector('[data-theme-pane]:not([hidden]) .product.is-on [data-fav]').dataset.fav`); await T.tap(`.product.is-on ${heart(front)}`); await T.at('invest + dlg-theme'); await same(front, true); await rows(front, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.tap(`.product.is-on ${heart(front)}`); await same(front, false); await T.back(); await T.at('home');
     // 홈에서 하나씩 끄면 다음 상품이 올라오고, 다 빼면 안내가 나온다
