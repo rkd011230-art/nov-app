@@ -20,6 +20,8 @@
   --handle: #e5e5e5;
   --ask-line: linear-gradient(143deg, #8cbaff 28.8%, #3abde4 62.5%); /* 검색칸·묻는 칸·추천 질문의 테두리 */
 
+  --phone-font: -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
   --gutter: 16px;
   --ls: -0.02em;
   --ls-s: -0.01em;
@@ -32,13 +34,16 @@ html, body { margin: 0; padding: 0; height: 100%; }
 body {
   overflow: hidden;
   background: #e4e6ea;
-  font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: var(--phone-font);
   color: var(--text-body);
   letter-spacing: var(--ls);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   word-break: keep-all;
 }
+/* 우리 글꼴(css/font.css · Pretendard 는 드문 글자, css/font-rare.css). 처음에는 홈만 우리 글꼴이고(css/home.css) 나머지 화면과 창은 글꼴이 다 온 뒤에 하나씩 js/app.js 의 fullFont 가 켠다.
+   처음부터 적어 두면 안 보이는 화면의 글꼴까지 첫 화면과 함께 받는다: Safari 엔진은 배치하지 않은 화면의 글꼴도 부르고, Chrome 은 자동 완성을 준비하느라 입력 칸이 든 화면을 일찍 배치한다 */
+.has-font { font-family: "Nov Sans", Pretendard, var(--phone-font); }
 
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -46,8 +51,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; background: non
 a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 img { display: block; max-width: none; }
 em { font-style: normal; }
-/* Pretendard 에 없는 글자(한자). 바로 다음 글꼴로 그린다: 그냥 두면 Safari 가 Pretendard 의 아홉 굵기를 모두 불러 찾아본 뒤에야 다음 글꼴로 넘어간다. 모양은 같다(line-height 0: 글꼴이 달라도 줄 높이를 건드리지 않게) */
-.han { font-family: -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; line-height: 0; }
+/* 우리 글꼴에 없는 글자(한자). 폰의 글꼴로 바로 그린다. 모양은 같다(line-height 0: 글꼴이 달라도 줄 높이를 건드리지 않게) */
+.han { font-family: var(--phone-font); line-height: 0; }
 
 /* ── 앱 틀 ─────────────────────────────────────────
    화면(screen)마다 자기 스크롤을 가진다 → 화면을 오가도 스크롤 위치가 남는다.
@@ -147,6 +152,7 @@ em { font-style: normal; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  font-weight: 500; /* 안 보이는 제목 때문에 화면에 없는 굵기(700)를 찾지 않게 */
 }
 
 /* 카드 전체를 누를 수 있게 제목 링크를 카드 크기로 펼친다 (하트 버튼은 위에 남음) */

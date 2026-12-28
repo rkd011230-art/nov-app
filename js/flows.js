@@ -1652,7 +1652,7 @@
         y += lead;
       });
     }
-    var face = 'px ' + getComputedStyle(document.body).fontFamily;
+    var face = 'px ' + getComputedStyle(document.querySelector('.has-font') || document.body).fontFamily; // 화면과 같은 글꼴
     sheet();
     lines.forEach(function (l) {
       if (l[0] === 'h') text(l[1], '600 44' + face, '#181d27', W - M * 2, 60);

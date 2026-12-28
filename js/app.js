@@ -56,6 +56,7 @@
   }
 
   function activate(el) {
+    if (full) fullFont(el);
     el.classList.remove('is-hidden');
     el.classList.add('is-seen'); // 한 번 본 화면은 숨어도 배치를 남겨 스크롤 자리를 지킨다 (css/base.css)
     el.removeAttribute('inert');
@@ -87,6 +88,7 @@
 
     var name = nameOfWay(to);
     var prev = current;
+    if (name !== 'home') fullFont(next); // 홈은 자기 글꼴이 따로 있다(css/home.css)
     if (prev) tops[way] = prev.scrollTop;
     current = next;
     way = to;
@@ -183,6 +185,7 @@
   // end 때까지 잰다. 다 쟀으면 true (end 가 0 이면 이미 다 잰 것인지만 본다)
   function measure(el, end) {
     var list = texts.get(el), t;
+    fullFont(el.closest('.screen'));
     if (!list) {
       texts.set(el, list = []);
       for (var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); (t = w.nextNode());) {
@@ -237,7 +240,7 @@
     if (!lay(el, at + 85, whole)) { painted(function () { prepare(el, go, whole); }); return; }
     tell(el);
     if (performance.now() < at + 40) go(); // 금방 끝났다
-    else requestAnimationFrame(function () { if (busy === go) go(); });
+    else requestAnimationFrame(function () { if (busy === go) { if (el.matches('.screen--sub') || !unready(el)) go(); else prepare(el, go, whole); } }); // 그새 글꼴이 와서 접혔으면 다시 잰다
   }
   var MAIN = ['home', 'news', 'watch', 'ai', 'detail', 'list', 'insider', 'briefing', 'ai-chat']; // 숨어도 배치를 남기는 화면
   function parts(el) { return Array.from(el.querySelectorAll(LATER)); }
@@ -274,9 +277,20 @@
   }, { capture: true, passive: true });
 
   /* ── 글꼴 ──
-     휴대폰에서는 굵기마다 따로, 늦게 온다(느린 통신에서 9~19초). 기다리지 않고 그때까지 쓰는 글꼴로 재 두고, 하나가 오면 그 굵기만 다시 잰다
+     휴대폰에서는 굵기마다 따로, 늦게 온다(느린 통신에서 1.5~6초, 드문 글자는 칠 때). 기다리지 않고 그때까지 쓰는 글꼴로 재 두고, 하나가 오면 그 굵기만 다시 잰다
      글꼴이 오면 브라우저는 배치한 적 있는 화면을 모두 한꺼번에 다시 배치하고, 그 전에 끼어들 틈이 없다 → 오는 동안에는 안 본 화면을 배치하지 않고, 보고 나온 화면은 접어 둔다. 글자만 재 두었으면 펴는 것은 금방이다 */
   function coming() { return document.fonts.status === 'loading'; }
+  // 홈이 아닌 화면과 창을 우리 글꼴로 바꾼다(css/base.css). 처음 부를 때 글꼴 파일을 받기 시작하고(보이는 그림이 다 온 뒤, 그 전에 누르면 누른 그때), 세 굵기가 다 온 뒤에 켠다
+  // · 오기 전에 켜 두면 Safari 엔진이 글자마다 안 온 글꼴부터 찾느라 재는 시간이 두 배가 되고, 굵기가 하나 올 때마다 보고 있는 화면을 다시 배치한다. 그동안 보이는 것은 켜나 안 켜나 폰의 글꼴이다
+  // · 문서에 한 번에 켜면 화면 115개의 스타일을 모두 다시 계산하느라 멈춘다 → 보이는 것부터, 나머지는 켜거나 잴 때 하나씩
+  var asked = false, full = false; // 불렀나 · 다 왔나
+  function fullFont(el) {
+    if (!asked) {
+      asked = true;
+      [400, 500, 600].forEach(function (w) { document.fonts.load(w + ' 16px "Nov Sans"').then(watchFonts, watchFonts); });
+    }
+    if (full && el !== screens.home) el.classList.add('has-font');
+  }
   function fold(el) {
     if (MAIN.indexOf(nameOf(el)) < 0 || !el.matches('.is-ready, .is-seen')) return;
     spots.set(el, el.scrollTop);
@@ -294,6 +308,11 @@
       Object.keys(inked).forEach(function (k) { if (k.indexOf(f.weight + ' ') === 0) delete inked[k]; });
       texts.clear();
     });
+    if (asked && !full && !coming()) { // 못 받은 굵기가 있어도 더 올 것이 없으면 켠다
+      full = true;
+      texts.clear();
+      document.querySelectorAll('.screen, dialog[open]').forEach(function (el) { if (el.matches('.is-hidden')) fold(el); else fullFont(el); });
+    }
     if (coming()) document.querySelectorAll('.screen.is-hidden').forEach(function (s) { if (s !== current) fold(s); });
     if (!going) prepareAll();
   }
@@ -436,6 +455,7 @@
   function openDialog(id) {
     var d = typeof id === 'string' ? document.getElementById(id) : id;
     if (!d || d.open) return;
+    fullFont(d);
     d.classList.remove('is-closing');
     d.style.transform = '';
     d.dispatchEvent(new CustomEvent('dialog:open', { bubbles: true, detail: { id: d.id } }));
@@ -554,28 +574,28 @@
     im.addEventListener('load', done);
     im.addEventListener('error', done);
   }
-  function startRest() {
-    // 지금 보이는 그림이 다 온 뒤에 시작한다
+  // 지금 보이는 그림이 다 온 뒤에. 화면을 옮기는 중이면 다 옮긴 뒤에 본다: 아직 못 잰 화면에서 그림 자리를 물으면 그 화면을 한 번에 배치하느라 몇 초 멈춘다
+  function afterSeen(then) {
+    if (busy) { setTimeout(function () { afterSeen(then); }, 60); return; }
     var left = 1;
-    function ready() {
-      left -= 1;
-      if (left) return;
-      fetchRest();
-      // 상품 상세나 지수 차트처럼 js 가 나중에 다시 그린 그림도 받아 둔다
-      new MutationObserver(function (list) {
-        if (list.some(function (m) { return Array.prototype.some.call(m.addedNodes, function (n) { return n.nodeType === 1; }); })) fetchRest();
-      }).observe(document.body, { childList: true, subtree: true });
-    }
+    function one() { left -= 1; if (!left) then(); }
     current.querySelectorAll('img').forEach(function (im) {
       var b = im.getBoundingClientRect();
       if (im.complete || !b.width || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) return;
       left += 1;
-      whenDone(im, ready);
+      whenDone(im, one);
     });
-    ready();
+    one();
+  }
+  function startRest() {
+    fetchRest();
+    // 상품 상세나 지수 차트처럼 js 가 나중에 다시 그린 그림도 받아 둔다
+    new MutationObserver(function (list) {
+      if (list.some(function (m) { return Array.prototype.some.call(m.addedNodes, function (n) { return n.nodeType === 1; }); })) fetchRest();
+    }).observe(document.body, { childList: true, subtree: true });
   }
   watchFonts();
   ['loading', 'loadingdone'].forEach(function (k) { document.fonts.addEventListener(k, watchFonts); });
-  requestAnimationFrame(function () { setTimeout(prepareAll, 0); }); // 한 번 그린 뒤에
-  if (document.readyState === 'complete') startRest(); else window.addEventListener('load', startRest);
+  requestAnimationFrame(function () { setTimeout(function () { afterSeen(function () { fullFont(current); prepareAll(); }); }, 0); }); // 한 번 그린 뒤에
+  if (document.readyState === 'complete') afterSeen(startRest); else window.addEventListener('load', function () { afterSeen(startRest); });
 })();

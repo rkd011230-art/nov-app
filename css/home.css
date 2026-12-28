@@ -3,6 +3,8 @@
    360 과 393 을 같은 규칙으로 맞춘다. 화면 높이 2042 (360·393 동일). */
 
 .home { padding-bottom: calc(103px + var(--safe-bottom)); }
+/* 첫 화면은 홈의 글자만 담은 작은 글꼴로 그린다(css/font.css). 굵기 500: 홈의 글은 모두 500 · 600 이라, 적지 않으면 줄 높이를 잡느라 안 쓰는 400 글꼴까지 받는다 */
+[data-screen="home"] { font-family: "Nov Sans Home", Pretendard, var(--phone-font); font-weight: 500; }
 
 /* ── 1. 투자 개요 (흰 시트) ───────────────────────── */
 /* 설치 앱에서 상태바 자리가 바뀌면(--top-shift) 시트 높이와 안의 요소를 같이 옮긴다 */

@@ -1,5 +1,7 @@
 // 흐름 시험의 장면 (flow.mjs 가 돌린다). 한 줄이 한 걸음이고, 글로 찾아 누르고(T.tap) 화면(T.at)·글(T.has)·기록(T.stack)을 확인한다
 // 화면의 글이나 이동을 바꾸면 여기 적힌 기대값도 같이 고친다
+import { fontChars } from './font-chars.mjs';
+
 // 홈은 접힌 채로 열린다. 위 시트의 것을 누르려면 먼저 접힌 머리를 눌러 펼친다
 const FOLDED = `document.querySelector('.home').classList.contains('is-folded')`;
 const openHome = async (T) => { await T.open(); await T.eq(FOLDED, true, '처음은 접힘'); await T.tap('투자 개요 펼치기'); await T.eq(FOLDED, false, '펼침'); };
@@ -13,14 +15,14 @@ const MAIN = ['list', 'detail', 'news', 'watch', 'briefing', 'ai', 'ai-chat', 'i
 const watchInk = (first) => `(() => {
   const had = new Set(), rect = Element.prototype.getBoundingClientRect; window.__late = {}; window.__soon = null; window.__tall = 0; window.__moving = [];
   const key = (s) => s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily + ' ';
-  Element.prototype.getBoundingClientRect = function () { if (this.className === 'ink') { const k = key(getComputedStyle(this)); for (const ch of this.textContent) had.add(k + ch); } return rect.call(this); };
+  Element.prototype.getBoundingClientRect = function () { if (this.className === 'ink') { const k = key(getComputedStyle(this)); for (const ch of this.textContent) had.add(k + ch); } else if (this.closest('.screen.is-hidden:not(.screen--sub, .is-ready, .is-seen)')) __tall += 1; return rect.call(this); };
   const letters = (el, all) => { const out = new Set(); for (let w = document.createTreeWalker(el, 4), t; (t = w.nextNode());) { if (!t.data.trim() || t.parentElement.closest(all ? '[hidden]' : '[hidden], .is-later')) continue; const k = key(getComputedStyle(t.parentElement)); for (const ch of t.data.trim()) out.add(k + ch); } return out; };
-  const laid = (el, more) => { const n = el.dataset.screen; if (n in __late && !more) return; const all = letters(el); __late[n] = (__late[n] || 0) + [...all].filter((x) => !had.has(x)).length; all.forEach((x) => had.add(x)); };
+  const laid = (el, part) => { const n = el.dataset.screen; if (n in __late && !part) return; const all = letters(part || el); __late[n] = (__late[n] || 0) + [...all].filter((x) => !had.has(x)).length; all.forEach((x) => had.add(x)); };
   window.__unmeasured = (n) => [...letters(document.querySelector('[data-screen="' + n + '"]'), true)].filter((x) => !had.has(x)).length;
   window.__again = () => { had.clear(); window.__late = {}; };
   const tall = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight'); Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get() { if (this.closest('.screen.is-hidden:not(.is-ready, .is-seen)')) __tall += 1; return tall.get.call(this); } });
   new MutationObserver((list, o) => { if (!window.Nov || !window.NovData) return; if (!__soon) { __soon = [...document.querySelectorAll('.screen.is-hidden:not(.screen--sub, .is-ready)')].filter((s) => getComputedStyle(s).contentVisibility !== 'hidden').map((s) => s.dataset.screen); ${first ? `setTimeout(() => '${first}'.split(',').forEach((n) => Nov.go(n)), 0);` : ''} }
-    document.querySelectorAll('.screen.is-ready, .screen:not(.is-hidden)').forEach((s) => laid(s)); new Set(list.filter((m) => /is-later/.test(m.oldValue) && !m.target.matches('.is-later')).map((m) => m.target.closest('.screen'))).forEach((s) => laid(s, true)); // 닫아 둔 덩어리를 열었다
+    document.querySelectorAll('.screen.is-ready, .screen:not(.is-hidden)').forEach((s) => laid(s)); new Set(list.filter((m) => /is-later/.test(m.oldValue) && !m.target.matches('.is-later')).map((m) => m.target)).forEach((b) => laid(b.closest('.screen'), b)); // 닫아 둔 덩어리를 열었다
     list.forEach((m) => { if (m.attributeName === 'loading' && document.querySelectorAll('.screen:not(.is-hidden)').length > 1) __moving.push(m.target.getAttribute('src')); });
   }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'loading'], attributeOldValue: true }); })()`;
 
@@ -441,14 +443,14 @@ export const SCENES = {
     await T.open('survey-3'); await near('나중에 하기', 0, 19); await T.at('propensity');
   },
   async 첫_그림(T) {
-    // 첫 그림에는 문서 하나만 있으면 된다: 우리 CSS 는 문서 안에 있고, 우리 서버의 파일은 아무것도 첫 그림을 막지 않는다. 문서와 받은 목록만 보므로 시간과 상관없다
-    await T.open(); const ours = `((u) => new URL(u, location.href).origin === location.origin)`;
-    await T.eq(`[...document.querySelectorAll('link[rel~="stylesheet"]')].map((l) => l.href).filter(${ours})`, [], '따로 받는 우리 CSS');
-    await T.eq(`performance.getEntriesByType('resource').filter((r) => ${ours}(r.name) && (r.renderBlockingStatus === 'blocking' || /\\.css(\\?|$)/.test(r.name))).map((r) => r.name)`, [], '첫 그림을 막은 우리 파일');
+    // 첫 그림에는 문서 하나만 있으면 된다: CSS 는 글꼴 것까지 모두 문서 안에 있고, 아무 파일도 첫 그림을 막지 않는다. 문서와 받은 목록만 보므로 시간과 상관없다
+    await T.open();
+    await T.eq(`[...document.querySelectorAll('link[rel~="stylesheet"]')].map((l) => l.href)`, [], '따로 받는 CSS');
+    await T.eq(`performance.getEntriesByType('resource').filter((r) => r.renderBlockingStatus === 'blocking' || /\\.css(\\?|$)/.test(r.name)).map((r) => r.name)`, [], '첫 그림을 막은 파일');
     const page = `fetch(location.pathname).then((r) => r.text())`;
-    await T.eq(`${page}.then((t) => ['.screen{', '.ov-bell{', '.own-say p{'].filter((s) => !t.slice(0, t.indexOf('</head>')).includes(s)))`, [], '문서 머리에 없는 규칙(base · home · sub.css)');
+    await T.eq(`${page}.then((t) => ['@font-face{', '.screen{', '.ov-bell{', '.own-say p{'].filter((s) => !t.slice(0, t.indexOf('</head>')).includes(s)))`, [], '문서 머리에 없는 규칙(font · base · home · sub.css)');
     // 문서가 커지면 그 뒤에 오는 그림과 js 가 그만큼 늦는다
-    await T.eq(`${page}.then((t) => t.match(/data-screen=\\\\*"insider/g).length)`, 1, '문서에 화면이 몇 벌'); await T.eq(`${page}.then((t) => t.split('.ov-bell{').length - 1 <= 2)`, true, '문서에 CSS 가 두 벌까지');
+    await T.eq(`${page}.then((t) => t.match(/data-screen=\\\\*"insider/g).length)`, 1, '문서에 화면이 몇 벌'); await T.eq(`${page}.then((t) => t.split('.ov-bell{').length - 1 <= 2)`, true, '문서에 CSS 가 두 벌까지'); await T.eq(`${page}.then((t) => [t.split('-Medium.subset.38.woff2').length - 1, t.indexOf('.subset.') > t.lastIndexOf('</dialog>')])`, [1, true], '드문 글자의 글꼴 규칙은 화면들 뒤에 한 벌');
     // 확장 프로그램 따위가 문서를 바꿔 놓아 React 가 처음부터 다시 그려도 화면이 비지 않는다(app/markup.tsx)
     const { identifier } = await T.c.send('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver((l, o) => { if (!document.querySelector('[data-screen="insider"]')) return; o.disconnect(); window.__first = document.getElementById('nov-page'); document.body.prepend('ext'); }).observe(document, { childList: true, subtree: true });` });
     await T.open(); await T.eq(`!!window.__first && window.__first !== document.getElementById('nov-page')`, true, 'React 가 처음부터 다시 그림'); T.c.logs.length = 0; // React 가 다시 그렸다고 알리는 오류(418)
@@ -463,6 +465,8 @@ export const SCENES = {
     await T.eq(`(() => { const home = new Set([...document.querySelectorAll('.home img')].map((i) => new URL(i.src).pathname)); return ${asked}.filter((p) => !home.has(p)); })()`, [], '첫 화면과 함께 부른 다른 화면의 그림');
     await T.eq(`${asked}.length > 5`, true, '홈의 그림은 부름');
     await T.eq(`[...document.querySelectorAll('.home img')].filter((i) => { const b = i.getBoundingClientRect(); return b.width && b.top < innerHeight && b.left < innerWidth && !(i.complete && i.naturalWidth); }).map((i) => i.getAttribute('src'))`, [], '처음 보이는 그림이 빠짐');
+    // 글꼴도 홈에 쓰는 굵기 둘의 홈 글자만 부른다. 나머지까지 함께 부르면 첫 화면의 글자와 그림이 그만큼 늦는다
+    await T.eq(`performance.getEntriesByType('resource').map((r) => r.name.match(/([^/]+?)(\\.[\\w-]+)?\\.woff2/)).filter(Boolean).map((m) => m[1]).sort()`, ['nov-sans-500-home', 'nov-sans-600-home'], '첫 화면과 함께 부른 글꼴');
     // 준비가 끝나 배치해 둔 화면(is-ready)도 멀리 있어서 그림을 부르지 않는다
     await T.c.ev(`document.querySelectorAll('.screen').forEach((s) => s.classList.add('is-ready')); 1`); await T.wait(500); await T.eq(`document.querySelector('[data-screen="news"]').scrollHeight > 1000`, true, '배치는 됨');
     await T.eq(`(() => { const home = new Set([...document.querySelectorAll('.home img')].map((i) => new URL(i.src).pathname)); return ${asked}.filter((p) => !home.has(p)); })()`, [], '배치해 두기만 했는데 부른 그림');
@@ -480,7 +484,7 @@ export const SCENES = {
       const { identifier } = await T.c.send('Page.addScriptToEvaluateOnNewDocument', { source: watchInk(first) }); await T.open(); await T.settle();
       const left = `${JSON.stringify(MAIN)}.filter((n) => !(n in __late))`;
       if (first) await T.at(first); else { for (let i = 0; i < 100 && (await T.c.ev(`${left}.length`)); i++) await T.wait(100); await T.eq(left, [], '한가할 때 준비하지 않은 화면'); }
-      await T.eq(`Object.entries(__late).filter(([n, k]) => k && n !== 'home')`, [], `글자를 안 잰 채 배치한 화면과 글자 수(먼저 누른 화면 ${first || '없음'})`); await T.eq('__soon', [], '준비 전에 배치한 화면'); await T.eq('__tall', 0, '배치하지 않은 화면의 높이를 잰 횟수'); await T.eq('__moving', [], '움직이는 동안 부른 그림');
+      await T.eq(`Object.entries(__late).filter(([n, k]) => k && n !== 'home')`, [], `글자를 안 잰 채 배치한 화면과 글자 수(먼저 누른 화면 ${first || '없음'})`); await T.eq('__soon', [], '준비 전에 배치한 화면'); await T.eq('__tall', 0, '배치하지 않은 화면의 높이나 자리를 잰 횟수'); await T.eq('__moving', [], '움직이는 동안 부른 그림');
       if (first === 'list') await T.eq(`(([a, b]) => a.children.length + b.children.length === 31 && Math.abs(a.lastElementChild.getBoundingClientRect().bottom - b.lastElementChild.getBoundingClientRect().bottom) < 300)(document.querySelectorAll('[data-screen="list"] .products-col'))`, true, '목록의 두 열이 고름');
       await T.c.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
     }
@@ -489,21 +493,19 @@ export const SCENES = {
     const { identifier } = await T.c.send('Page.addScriptToEvaluateOnNewDocument', { source: watchInk('news,list,detail') }); await T.c.send('Emulation.setCPUThrottlingRate', { rate: 6 }); await T.open(); await T.at('detail'); await T.stack('home', 'news', 'list', 'detail'); await T.wait(300); await T.back(); await T.at('list'); await T.c.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await T.c.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   },
   async 글꼴_나중에(T) {
-    // 글꼴이 아직 안 와도 준비가 시작되고, 오면 그 글꼴로 다시 준비한다. 글꼴 파일을 붙잡아 두었다가 놓아주므로 시간과 상관없다(PC 에 깔린 Pretendard 는 쓰지 않게 CSS 에서 local() 을 뺀다)
+    // 글꼴이 아직 안 와도 준비가 시작되고, 오면 그 글꼴로 다시 준비한다. 글꼴 파일을 붙잡아 두었다가 놓아주므로 시간과 상관없다
     const held = []; let open = false;
-    const off = T.c.on(async ({ method, params: { requestId, request, responseHeaders } = {} }) => {
+    const off = T.c.on(({ method, params: { requestId } = {} }) => {
       if (method !== 'Fetch.requestPaused') return;
-      if (/\.woff2/.test(request.url)) { if (open) T.c.send('Fetch.continueRequest', { requestId }); else held.push(requestId); return; }
-      const { body, base64Encoded } = await T.c.send('Fetch.getResponseBody', { requestId }); const css = Buffer.from(body, base64Encoded ? 'base64' : 'utf8').toString().replace(/local\([^)]*\),?/g, '');
-      T.c.send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: responseHeaders.filter((h) => !/^content-(encoding|length)$/i.test(h.name)), body: Buffer.from(css).toString('base64') });
+      if (open) T.c.send('Fetch.continueRequest', { requestId }); else held.push(requestId);
     });
-    await T.c.send('Network.enable'); await T.c.send('Network.setCacheDisabled', { cacheDisabled: true }); await T.c.send('Fetch.enable', { patterns: [{ urlPattern: '*pretendard*.css', requestStage: 'Response' }, { urlPattern: '*.woff2*', requestStage: 'Request' }] });
+    await T.c.send('Network.enable'); await T.c.send('Network.setCacheDisabled', { cacheDisabled: true }); await T.c.send('Fetch.enable', { patterns: [{ urlPattern: '*.woff2*', requestStage: 'Request' }] });
     const { identifier } = await T.c.send('Page.addScriptToEvaluateOnNewDocument', { source: watchInk('') });
     const until = async (left, label) => { for (let i = 0; i < 150 && (await T.c.ev(`${left}.length`)); i++) await T.wait(100); await T.eq(left, [], label); };
     const spot = `Math.round(document.querySelector('[data-screen="news"]').scrollTop)`;
     await T.c.go('about:blank'); await T.c.send('Page.navigate', { url: T.url }); for (let i = 0; i < 100 && !(await T.c.ev('!!(window.Nov && window.__late)')); i++) await T.wait(100); // load 는 글꼴을 기다리므로 T.open() 을 쓰지 않는다
     await until(`${JSON.stringify(MAIN)}.filter((n) => __unmeasured(n))`, '글꼴이 오기 전에 글자를 재 두지 않은 화면');
-    await T.eq('document.fonts.status', 'loading', '글꼴은 아직'); await T.eq(`Object.keys(__late).filter((n) => n !== 'home')`, [], '글꼴이 오는 중에 배치한 화면(오면 모두 다시 배치하느라 멈춘다)');
+    await T.eq('document.fonts.status', 'loading', '글꼴은 아직'); await T.eq(`[...document.fonts].filter((f) => f.status === 'loaded').length`, 0, '그때까지 온 글꼴'); await T.eq(String(held.length), 5, '붙잡아 둔 글꼴 파일(굵기 셋 + 홈의 굵기 둘)'); await T.eq(`Object.keys(__late).filter((n) => n !== 'home')`, [], '글꼴이 오는 중에 배치한 화면(오면 모두 다시 배치하느라 멈춘다)');
     // 그동안 보고 나온 화면은 접어 두되, 돌아오면 보던 자리다
     await T.c.ev(`Nov.go('news')`); await T.at('news'); await T.c.ev(`document.querySelector('[data-screen="news"]').scrollTop = 900`); await T.wait(60); await T.eq(spot, 900, '아래쪽까지 열림'); await T.c.ev(`Nov.go('watch')`); await T.at('watch'); await T.eq(`getComputedStyle(document.querySelector('[data-screen="news"]')).contentVisibility`, 'hidden', '보고 나온 화면은 접음'); await T.back(); await T.at('news'); await T.eq(spot, 900, '접었다 펴도 보던 자리'); await T.c.ev(`Nov.go('list')`); await T.at('list');
     // 글꼴이 오면 처음부터 다시 잰다
@@ -511,6 +513,50 @@ export const SCENES = {
     await until(`${JSON.stringify(MAIN)}.filter((n) => !document.querySelector('[data-screen="' + n + '"]').matches('.is-ready, .is-seen'))`, '글꼴이 온 뒤 준비하지 않은 화면'); await T.eq('document.fonts.status', 'loaded', '글꼴이 다 옴');
     await T.eq(`Object.entries(__late).filter(([n, k]) => k && n !== 'home' && n !== 'list')`, [], '새 글꼴로 안 잰 채 배치한 화면과 글자 수'); await T.back(); await T.at('news'); await T.eq(spot, 900, '글꼴이 온 뒤에도 보던 자리');
     await T.c.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }); await T.c.send('Fetch.disable'); await T.c.send('Network.setCacheDisabled', { cacheDisabled: false }); off();
+  },
+  async 글꼴_차례(T) {
+    // 홈의 작은 글꼴 둘만 먼저 받고, 나머지 화면의 글꼴은 보이는 그림이 다 온 뒤에 부른다. 그 전에 화면을 옮기거나 창을 열면 바로 부른다. 그림을 붙잡아 두었다가 놓아주므로 시간과 상관없다
+    let held = [], asked = [], open = false; const HOME = ['nov-sans-500-home', 'nov-sans-600-home'], REST = ['nov-sans-400', 'nov-sans-500', 'nov-sans-600'];
+    const off = T.c.on(({ method, params }) => {
+      const font = method === 'Network.requestWillBeSent' && params.request.url.match(/(nov-sans-[^./]+)[^/]*\.woff2/); if (font) asked.push(font[1]);
+      if (method === 'Fetch.requestPaused') { if (open || /\.woff2/.test(params.request.url)) T.c.send('Fetch.continueRequest', { requestId: params.requestId }).catch(() => {}); else held.push(params.requestId); }
+    });
+    const same = async (label, want) => { await T.wait(400); await T.eq(JSON.stringify(asked.splice(0).sort()), want, label); };
+    await T.c.send('Network.enable'); await T.c.send('Network.setCacheDisabled', { cacheDisabled: true }); await T.c.send('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*', requestStage: 'Request' }] });
+    for (const [first, act] of [['가만히', ''], ['뉴스를 누름', `Nov.go('news')`], ['창을 엶', `Nov.open(document.querySelector('dialog').id)`]]) {
+      open = false; await T.c.go('about:blank'); await T.wait(100); held = []; asked = []; await T.c.send('Page.navigate', { url: T.url }); for (let i = 0; i < 100 && !(await T.c.ev('!!(window.Nov && window.NovData)')); i++) await T.wait(100); // load 는 그림을 기다리므로 T.open() 을 쓰지 않는다
+      await same(`그림이 오기 전에 받은 글꼴(${first})`, HOME); if (act) { await T.c.ev(`${act}; 1`); await same(`${first} → 바로 부른 글꼴`, REST); }
+      open = true; held.forEach((requestId) => T.c.send('Fetch.continueRequest', { requestId }).catch(() => {})); await same(`그림이 온 뒤 부른 글꼴(${first})`, act ? [] : REST);
+    }
+    await T.c.send('Fetch.disable'); await T.c.send('Network.setCacheDisabled', { cacheDisabled: false }); off();
+  },
+  async 글꼴_글자(T) {
+    // 글꼴 파일에는 앱에 나오는 글자만 들었다. 문구를 고치고 다시 만들지 않으면(python _ref/tools/make-font.py) 여기서 틀린다
+    const { home, rest } = fontChars(), all = home + rest, asked = [];
+    const off = T.c.on(({ method, params }) => { const m = method === 'Network.requestWillBeSent' && params.request.url.match(/([^/]+?)\.woff2/); if (m) asked.push(m[1].replace(/(nov-sans-[^.]+)\..*/, '$1')); });
+    const taken = async () => { await T.wait(300); for (let i = 0; i < 50 && (await T.c.ev(`document.fonts.status !== 'loaded'`)); i++) await T.wait(100); return asked.splice(0).sort(); };
+    const same = async (label, want) => { const got = await taken(); await T.eq(JSON.stringify(got), want, label); };
+    await T.c.send('Network.enable'); await T.c.send('Network.setCacheDisabled', { cacheDisabled: true }); await T.open(); for (let i = 0; i < 100 && asked.length < 5; i++) await T.wait(100);
+    await same('앱이 뜬 뒤 받은 글꼴', ['nov-sans-400', 'nov-sans-500', 'nov-sans-500-home', 'nov-sans-600', 'nov-sans-600-home']);
+    // 글자마다 진짜로 무엇으로 그렸는지 Chrome 에 묻는다
+    await T.c.send('DOM.enable'); await T.c.send('CSS.enable');
+    for (const w of [400, 500, 600]) {
+      const ours = async (text) => { await T.c.ev(`(() => { document.getElementById('t-font')?.remove(); const d = document.createElement('div'); d.id = 't-font'; d.className = 'has-font'; d.style.cssText = 'position:fixed;top:0;left:0;width:300px;font-weight:${w}'; d.textContent = ${JSON.stringify(text)}; document.body.append(d); d.offsetHeight; })()`); await T.c.ev(`document.fonts.ready.then(() => 1)`); const { root } = await T.c.send('DOM.getDocument'); const { nodeId } = await T.c.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#t-font' }); return (await T.c.send('CSS.getPlatformFontsForNode', { nodeId })).fonts.every((f) => f.isCustomFont && f.familyName.startsWith('Nov Sans')); };
+      const missing = async (text) => (await ours(text)) ? '' : text.length < 2 ? text : (await missing(text.slice(0, text.length >> 1))) + (await missing(text.slice(text.length >> 1)));
+      await T.eq(JSON.stringify(await missing(all)), '', `굵기 ${w} 글꼴 파일에 없는 글자(→ python _ref/tools/make-font.py)`);
+    }
+    await T.c.ev(`document.getElementById('t-font').remove()`); await T.c.send('CSS.disable'); await T.c.send('DOM.disable'); await same('담은 글자를 모두 그리는 동안 더 받은 글꼴', []);
+    // 화면과 창을 모두 열어도 더 받지 않는다(js 가 만들어 내는 글까지)
+    await T.c.ev(`(async () => { const rest = () => new Promise((r) => setTimeout(r, 50)); for (const s of document.querySelectorAll('[data-screen]')) { Nov.go(s.dataset.screen); await rest(); } for (const p of NovData.list) { Nov.go('detail?p=' + p.id); await rest(); } for (const d of document.querySelectorAll('dialog')) { Nov.open(d.id); await rest(); Nov.closeAll(); await rest(); } })()`); // 옮기는 도중에 다음으로 가면 앞의 화면은 제자리에 놓인다
+    await T.eq(`document.querySelectorAll('.screen:not(.is-seen)').length`, 0, '안 열어 본 화면');
+    await same('화면과 창을 모두 열었을 때 더 받은 글꼴', []);
+    const texts = `[...document.querySelectorAll('body *')].filter((e) => e.matches('input:not([type="range"], [type="file"]), textarea') || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).filter((e) => !e.closest('script, style, noscript, .han, next-route-announcer'))`;
+    await T.eq(`[...new Set(${texts}.map((e) => getComputedStyle(e).fontWeight))].sort()`, ['400', '500', '600'], '쓰는 굵기(글꼴 파일을 만든 굵기와 같아야 한다)');
+    await T.eq(`${texts}.filter((e) => !/^"Nov Sans( Home)?", Pretendard,/.test(getComputedStyle(e).fontFamily)).map((e) => (e.closest('[data-screen], dialog') || e).outerHTML.slice(0, 80))`, [], '우리 글꼴이 안 켜진 글(js/app.js 의 fullFont)');
+    // 목록에 없는 글자를 칠 때만 그 글자가 든 조각 하나를 받는다
+    await T.open('help-chat'); await taken(); const say = async (text) => { await T.c.ev(`(() => { const e = document.querySelector('.screen:not(.is-hidden) input[type="text"]'); e.focus(); e.value = ''; })()`); await T.c.send('Input.insertText', { text }); };
+    await say('안녕하세요 Hello 123'); await same('흔한 글자를 쳤을 때', []); await say('뷁'); await same('드문 글자를 쳤을 때', ['Pretendard-Medium.subset.38']);
+    await T.c.send('Network.setCacheDisabled', { cacheDisabled: false }); off();
   },
   async 뒤로_새로고침(T) {
     await openHome(T); await T.tap('.ov-bell, .ovm-menu, .ov-menu'); await T.at('notice'); await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('menu')`); await T.settle(); await T.c.ev(`document.querySelector('[data-screen="menu"]').scrollTop=400`); await T.tap('고객센터'); await T.at('help'); await T.back(); await T.at('menu'); await T.eq(`document.querySelector('[data-screen="menu"]').scrollTop>300`, true, '돌아오면 보던 자리'); await T.tap('고객센터'); await T.c.send('Page.reload'); await T.wait(900); await T.c.ev(`window.__find||1`); await T.stack('home', 'menu', 'help'); await T.back(); await T.at('menu'); await T.back(); await T.at('home'); await T.c.ev('history.forward()'); await T.wait(500); await T.at('menu');

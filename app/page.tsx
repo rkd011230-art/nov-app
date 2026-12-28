@@ -1,6 +1,7 @@
 import Script from "next/script";
 import Markup from "./markup";
 // CSS 를 layout.tsx 에서 부르면 Next 가 오류 화면 몫으로 문서에 한 벌을 더 넣는다(README '그림 받는 순서')
+import "../css/font.css"; // 드문 글자의 font-rare.css 는 read-page.ts 가 문서 맨 뒤에 싣는다
 import "../css/base.css";
 import "../css/home.css";
 import "../css/list.css";
