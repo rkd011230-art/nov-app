@@ -256,7 +256,9 @@ export const SCENES = {
     // [보이는 카드, 켜진 점, 뒤의 회색 카드 수, 카드 왼쪽 자리]
     const now = `(() => { const s = document.querySelector('.br-stack'), on = [...s.querySelectorAll('.br-card')].map((e, i) => e.hidden ? 0 : i + 1).filter(Boolean); return [on.join(), [...document.querySelectorAll('.br-dot')].findIndex((d) => d.matches('.is-now')) + 1, [...s.querySelectorAll('.br-under')].filter((e) => getComputedStyle(e).opacity > 0.5).length, Math.round(s.querySelector('.br-card:not([hidden])').getBoundingClientRect().left - s.getBoundingClientRect().left)]; })()`;
     const push = async (x0, x1, y = 600) => { await T.drag(x0, y, x1, y); await T.wait(620); };
-    await T.open('briefing'); await T.eq(now, ['1', 1, 3, 0], '처음'); await T.wait(2100); await T.eq(now, ['1', 1, 3, 0], '살짝 움직인 뒤에도 1위');
+    // 들어가고 1초 뒤의 '살짝 움직임'이 끝난 뒤에 잰다(바쁜 컴퓨터에서는 재는 때가 늦어 그 순간이 찍힌다)
+    const still = () => T.c.ev(`new Promise((r) => { const go = () => document.querySelector('.br-card.is-side') ? setTimeout(go, 50) : r(); go(); })`);
+    await T.open('briefing'); await still(); await T.eq(now, ['1', 1, 3, 0], '처음'); await T.wait(2100); await still(); await T.eq(now, ['1', 1, 3, 0], '살짝 움직인 뒤에도 1위');
     await push(290, 120); await T.eq(now, ['2', 2, 3, 0], '왼쪽으로 밀면 2위'); await T.has('HBM4 생산 앞당겨져'); await T.not('호르무즈 해협은 중동 기름이');
     await push(120, 290); await T.eq(now, ['1', 1, 3, 0], '오른쪽으로 밀면 1위'); await push(120, 290); await T.eq(now, ['1', 1, 3, 0], '1위에서 더 밀면 제자리');
     await T.c.ev(`document.querySelector('.screen:not(.is-hidden)').scrollTop = 9999`); await push(290, 120, 400); await T.wait(300); await T.eq(`document.querySelector('.br-stack').getBoundingClientRect().top >= document.querySelector('.br-gnb').offsetHeight`, true, '새 카드의 처음부터'); await T.eq(now, ['2', 2, 3, 0], '아래에서 넘겨도 2위');
