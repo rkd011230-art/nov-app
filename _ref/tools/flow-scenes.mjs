@@ -69,6 +69,27 @@ const statusBar = (part, bar) => async (T) => {
   }
   await T.eq(JSON.stringify(wrong.slice(0, 5)), [], `상태바와 화면 맨 위의 색이 다른 화면 ${wrong.length}/${names.length}`);
 };
+// 새 아이콘: 밀어 올린 내용이 상태바 자리 전체로 흐리게 비친다. 내용 자리에 새까만 판·새하얀 판·줄무늬를 놓고 상태바 자리의 줄마다 잰다. iOS 26 에서만 켜지는 규칙(@supports not (overflow-anchor: none))은 직접 켠다
+const seeThrough = (part, bar) => async (T) => {
+  await T.open(); await iphone(T, bar); for (let i = 0; i < 60 && await T.c.ev(`!!document.querySelector('.is-later')`); i++) await T.wait(100);
+  await T.eq(`(() => { let on = 0; for (const s of document.styleSheets) for (const r of [...s.cssRules]) if (/^not.*overflow-anchor/.test(r.conditionText)) for (const x of r.cssRules) { s.insertRule(x.cssText, s.cssRules.length); on++; } return on; })()`, 1, 'iOS 26 에서 흐리는 규칙');
+  await T.c.ev(`(() => { window.__panel = document.createElement('div'); __panel.style.cssText = 'position: absolute; left: 0; right: 0; height: 900px; margin: 0; z-index: 1'; })()`);
+  const names = (await T.c.ev(`[...document.querySelectorAll('.screen')].map((s) => s.dataset.screen)`)).filter((_, i) => i % 3 === part), wrong = [], width = await T.c.ev('innerWidth');
+  const rows = async (background) => { // 줄마다 [가운데 값, 가장 밝은 곳 - 가장 어두운 곳]
+    await T.c.ev(`__panel.style.background = '${background}'; 1`); await T.wait(30); const { data } = await T.c.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height: bar + 12, scale: 1 } });
+    return T.c.ev(`(async () => { const shot = await createImageBitmap(await (await fetch('data:image/png;base64,${data}')).blob()), g = new OffscreenCanvas(shot.width, shot.height).getContext('2d'); g.drawImage(shot, 0, 0);
+      return Array.from({ length: shot.height }, (_, y) => { const d = g.getImageData(40, y, shot.width - 80, 1).data, v = []; for (let i = 1; i < d.length; i += 4) v.push(d[i]); v.sort((a, b) => a - b); return [v[v.length >> 1], v[Math.floor(v.length * 0.95)] - v[Math.floor(v.length * 0.05)]]; }); })()`);
+  };
+  for (const name of names) {
+    const head = await T.c.ev(`(() => { ${show(name)}; const s = document.querySelector('.screen:not(.is-hidden)'), app = s.querySelector('.app') || s.firstElementChild; let head = false; app.style.minHeight = '3000px';
+      for (const e of s.querySelectorAll('*')) { const c = getComputedStyle(e); if (c.position === 'sticky' && c.top !== 'auto' && !e.matches('.top-veil')) { e.parentElement.style.minHeight = '3000px'; head ||= !!e.querySelector('a, button'); } }
+      app.append(__panel); s.scrollTop = 700; __panel.style.top = -300 - app.getBoundingClientRect().top + 'px'; return head; })()`);
+    const black = await rows('#000'), white = await rows('#fff'), stripes = await rows('repeating-linear-gradient(90deg, #000 0 6px, #fff 6px 12px)'), clock = black.slice(0, bar - 8);
+    const seen = Math.min(...clock.map(([k], y) => white[y][0] - k)) / 255, sharp = Math.max(...stripes.slice(0, bar - 8).map((r) => r[1])) / 255, dark = Math.min(...clock.map(([k]) => k)), under = (white[bar + 10][0] - black[bar + 10][0]) / 255;
+    if (seen < 0.3 || sharp > 0.1 || dark < 116 || (head ? under > 0.1 : under < 0.9)) wrong.push(`${name} 비침 ${seen.toFixed(2)} 줄무늬 ${sharp.toFixed(2)} 새까만 것 위 ${dark} 상태바 아래 ${under.toFixed(2)}`);
+  }
+  await T.eq(JSON.stringify(wrong.slice(0, 5)), [], `상태바 자리가 흐리게 비치지 않는 화면 ${wrong.length}/${names.length}`);
+};
 
 export const SCENES = {
   async 주문_구매(T) {
@@ -797,6 +818,7 @@ export const SCENES = {
   },
   아이폰_상태바1: statusBar(0, 0), 아이폰_상태바2: statusBar(1, 0), 아이폰_상태바3: statusBar(2, 0),
   아이폰_새상태바1: statusBar(0, 47), 아이폰_새상태바2: statusBar(1, 47), 아이폰_새상태바3: statusBar(2, 62),
+  아이폰_비침1: seeThrough(0, 47), 아이폰_비침2: seeThrough(1, 62), 아이폰_비침3: seeThrough(2, 47),
   async 아이폰_새아이콘(T) {
     // 홈 화면에 추가할 때 아이콘에 적힐 상태바 태그: iOS 26 이상의 사파리에서만 넣는다. 다 뜬 뒤에도 하나뿐이다
     const tags = `[...document.querySelectorAll('[name="apple-mobile-web-app-status-bar-style"]')].map((m) => m.content)`;
@@ -806,11 +828,11 @@ export const SCENES = {
     await T.open(); await T.eq(tags, ['black-translucent'], 'iOS 26 이상의 사파리');
     const past = await before(`const can = CSS.supports.bind(CSS); CSS.supports = (...a) => !/anchor-name/.test(a) && can(...a)`);
     await T.open(); await T.eq(tags, [], '옛 아이폰의 사파리'); await undo(past); await undo(safari);
-    // 밀어 올리면 내용이 상태바 뒤로 비치고, 머리가 붙어 있는 화면은 머리 바탕이 상태바 뒤까지 이어진다
-    for (const [name, y, behind] of [['', 260, true], ['news', 200, true], ['invest', 200, true], ['list', 260, false], ['watch', 420, false], ['ai-chat', 60, false]]) {
+    // 밀어 올리면 내용이 상태바 뒤로 비친다. 머리가 붙어 있는 화면도(모든 화면은 아이폰_비침 이 본다)
+    for (const [name, y] of [['', 260], ['news', 200], ['invest', 200], ['list', 260], ['watch', 420], ['briefing', 260]]) {
       await T.open(name); await iphone(T, 47); await T.c.ev(`document.querySelector('.screen:not(.is-hidden)').scrollTop = ${y}`); await T.wait(80);
       const off = await fromTop(T, 47, await T.c.ev(TOP)), through = off.filter((d) => d > 12).length / off.length;
-      await T.eq(behind ? `${through} > 0.05` : `${through} < 0.01`, true, `${name || 'home'} 상태바 뒤로 비치는 점 ${(through * 100).toFixed(1)}%`);
+      await T.eq(`${through} > 0.05`, true, `${name || 'home'} 상태바 뒤로 비치는 점 ${(through * 100).toFixed(1)}%`);
     }
     await T.open('watch'); await iphone(T, 62); await T.c.ev(`document.querySelector('.screen:not(.is-hidden)').scrollTop = 420`); await T.wait(80); await T.eq(`document.querySelector('.wt-topics').getBoundingClientRect().top`, 70, '붙은 칩 줄은 상태바 아래 8');
     // 창: 아무리 길어도 상태바 밑으로 안 들어가고, 어둠은 상태바 뒤까지 덮는다
