@@ -15,7 +15,7 @@
 .ins-sub { margin: 2px 16px 0; color: var(--text-sub); }
 
 .ins-list { display: flex; flex-direction: column; gap: 8px; margin: 33px 16px 0; }
-.ins-card { position: relative; height: 76px; border-radius: 8px; background: #fff; }
+.ins-card { position: relative; height: 76px; border-radius: 16px; background: #fff; }
 .ins-card.is-open { height: 266px; }
 .ins-card > * { position: absolute; }
 .ins-logo { left: 16px; top: 16px; z-index: 1; border-radius: 50%; } /* z-index: 타임라인의 회색 줄이 로고 뒤로 들어간다 */

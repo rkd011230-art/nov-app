@@ -170,7 +170,7 @@
   position: absolute; right: calc(50% + 67px); top: 27px; height: 21px; padding: 0 6px;
   display: flex; align-items: center; border-radius: 8px; background: #f1f7fd; color: #1d75f4;
 }
-.dt-gauge-num { position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 40px; line-height: 52px; font-weight: 600; color: #2380f8; }
+.dt-gauge-num { position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 40px; line-height: 52px; font-weight: 600; color: var(--brand); }
 /* 여섯 칸 가운데 켜진 칸(gauge-1·3·4·5·6.svg)마다 이름표 자리가 다르다 */
 .dt-gauge--1 .dt-gauge-chip { right: calc(50% + 70px); top: 96px; }
 .dt-gauge--3 .dt-gauge-chip { right: auto; left: calc(50% - 35.5px); top: -22px; translate: -50% 0; }
@@ -194,7 +194,7 @@
 .dt-risk-card > strong { position: absolute; left: 15px; top: 127px; font-size: 24px; line-height: 31px; font-weight: 600; }
 .dt-dots { display: flex; justify-content: center; gap: 3px; margin-top: 7px; }
 .dt-dots span { width: 6px; height: 6px; border-radius: 50%; background: #f1f7fd; }
-.dt-dots span.is-on { background: #2380f8; }
+.dt-dots span.is-on { background: var(--brand); }
 
 /* ── 누적 수익률 ─────────────────────────── */
 .dt-return-head { display: flex; justify-content: space-between; align-items: center; margin: 79px 16px 0; height: 27px; }
@@ -205,7 +205,7 @@
   min-width: 34px; left: var(--c); translate: -50% 0; color: var(--text-badge); white-space: nowrap;
 }
 .dt-seg button[aria-pressed="true"] { background: #fff; }
-.dt-big { margin-top: 47px; text-align: center; color: #2380f8; font-size: 40px; font-weight: 600; line-height: 52px; }
+.dt-big { margin-top: 47px; text-align: center; color: var(--brand); font-size: 40px; font-weight: 600; line-height: 52px; }
 .dt-big b { font-size: 40px; font-weight: 600; }
 .dt-big small { font-size: 24px; line-height: 0; } /* 작은 % 가 줄 높이를 늘리지 않게 */
 .dt-return-desc { margin-top: 10px; }
@@ -242,9 +242,9 @@
 .dt-inv-title { margin-top: 80px; }
 .dt-inv-head { margin: 48px 16px 0; color: var(--text-title); }
 .dt-ratio { position: relative; height: 12px; margin: 12px 16px 0; border-radius: 6px; background: #e0e3eb; overflow: hidden; }
-.dt-ratio span { position: absolute; left: 0; top: 0; bottom: 0; width: 70.12%; border-radius: 6px; background: #2380f8; }
+.dt-ratio span { position: absolute; left: 0; top: 0; bottom: 0; width: 70.12%; border-radius: 6px; background: var(--brand); }
 .dt-ratio-labels { display: flex; justify-content: space-between; margin: 8px 16px 0; }
-.dt-ratio-labels span:first-child { color: #2380f8; }
+.dt-ratio-labels span:first-child { color: var(--brand); }
 .dt-ratio-labels span:last-child { color: var(--text-sub); }
 
 .dt-hold { position: relative; margin: 24px 16px 0; height: 160px; border-radius: 16px; background: #f1f7fd; }
@@ -255,10 +255,10 @@
 .dt-hold li { position: relative; height: 20px; display: flex; justify-content: space-between; color: var(--text-body); }
 .dt-hold li + li { margin-top: 16px; }
 .dt-hold li b { font-weight: 600; color: var(--text-title); }
-.dt-hold li.is-best b { color: #2380f8; }
+.dt-hold li.is-best b { color: var(--brand); }
 .dt-hold .bar { position: absolute; left: 96px; right: 80px; top: 6px; height: 8px; }
 .dt-hold .bar i { display: block; height: 100%; border-radius: 4px; background: #cae3ff; }
-.dt-hold li.is-best .bar i { background: #2380f8; }
+.dt-hold li.is-best .bar i { background: var(--brand); }
 .dt-hold li.is-lost b { color: var(--text-sub); }
 .dt-hold li.is-lost .bar i { background: #cfd4dc; }
 .dt-disclaimer { margin: 16px 16px 0; color: var(--text-sub); }

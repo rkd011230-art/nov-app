@@ -17,8 +17,9 @@
 .list-header > button,
 .list-search { position: absolute; translate: 0 var(--top-shift); }
 
-.list-back { left: 15px; top: 59px; width: 32px; height: 32px; }
-.list-menu { right: 16px; top: 59px; width: 32px; height: 32px; }
+/* 다른 화면의 뒤로·메뉴와 같은 그림(24)·누르는 자리(44)·좌우 자리. 위는 검색창과 가운데를 맞춘다 */
+.list-back { left: 0; top: 53px; }
+.list-menu { right: 8px; top: 53px; }
 
 /* 검색창: 360 은 54.16~W-59.61, 393 은 58~W-64 */
 .list-search {
