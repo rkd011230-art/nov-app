@@ -1,7 +1,7 @@
 /* 102 내부자 거래 인사이트 — Figma 360 `1893:4585` / 393 `1979:8824`
    카드 안 자리는 두 시안, 접힘·펼침이 모두 같다. 카드만 늘어나고 등락·화살표는 오른쪽 고정. 맨 위 등 그림은 가운데·스크롤 고정. 화면 높이 1118 */
 
-.ins { background: var(--brand-surface); padding-bottom: calc(131px + var(--safe-bottom)); }
+.ins { background: var(--bg); padding-bottom: calc(131px + var(--safe-bottom)); }
 .ins-lamp { position: sticky; top: 0; z-index: 3; height: 0; pointer-events: none; }
 /* 등 그림 = 빛(아래로 갈수록 더 번지는 Figma 점진 흐림 → SVG 로 못 그려 Figma 렌더 3배 PNG) + 줄 + 원판. 모두 화면 가운데.
    원판은 360 폭 153.55 → 393 폭 169 로 늘어난다(그림 173 = 원판 + 흐림 둘레). 빛·줄은 두 시안이 같다 */

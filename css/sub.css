@@ -1,12 +1,12 @@
 /* Nov · 새 화면(110~260)이 함께 쓰는 모양
-   바탕 #f1f7fd · 흰 카드(둥글기 16, 안쪽 20) · 선 #dbe0e9. 글자·버튼·칩은 base.css 의 것을 그대로 쓴다 */
+   바탕 --bg · 흰 카드(둥글기 16, 안쪽 20) · 선 #dbe0e9. 글자·버튼·칩은 base.css 의 것을 그대로 쓴다 */
 :root { --line: #dbe0e9; }
 [hidden] { display: none !important; }
 /* 새 화면은 안 볼 때 아예 그리지 않는다(100장이 넘어서). 스크롤 자리는 js/app.js 가 기억한다 */
 .screen--sub.is-hidden { display: none; }
 
-/* ── 화면 틀: 상태바 자리 54 + 머리 58, 바탕은 옅은 하늘색 ── */
-.sub { --pb: 34px; display: flex; flex-direction: column; min-height: 100%; background: var(--brand-surface); padding-bottom: calc(var(--pb) + var(--safe-bottom)); }
+/* ── 화면 틀: 상태바 자리 54 + 머리 58, 바탕은 옅은 회색 ── */
+.sub { --pb: 34px; display: flex; flex-direction: column; min-height: 100%; background: var(--bg); padding-bottom: calc(var(--pb) + var(--safe-bottom)); }
 .sub:has(.foot) { --pb: 32px; }
 [data-screen="propensity"] .sub:has([data-when="after"]:not([hidden])) { padding-bottom: calc(40px + var(--safe-bottom)); } /* 설문을 마치면 맨 아래에 다시 하기 카드가 온다 */
 .sub > *, :where(.sub) .part > * { flex: none; margin-left: 16px; margin-right: 16px; }
@@ -17,7 +17,7 @@
 .sub--top { padding-top: calc(54px + var(--top-shift)); }
 .sub--top > .top-veil { margin-top: calc(-54px - var(--top-shift)); margin-bottom: 0; }
 .gnb { position: relative; height: 58px; margin: calc(54px + var(--top-shift)) 0 0 !important; }
-.gnb::before { content: ""; position: absolute; left: 0; right: 0; top: calc(-54px - var(--top-shift)); bottom: 0; background: linear-gradient(180deg, rgba(244, 249, 255, 0.95) 80%, rgba(244, 249, 255, 0.05) 100%); }
+.gnb::before { content: ""; position: absolute; left: 0; right: 0; top: calc(-54px - var(--top-shift)); bottom: 0; background: var(--head-veil); }
 .gnb .icon-btn { position: absolute; left: 0; top: -5px; }
 .gnb-end { position: absolute; right: 16px; top: 7px; --tap: -12px -10px; }
 .sub-title { margin-top: 19px; font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
@@ -137,6 +137,7 @@ button.card { text-align: left; }
 .pill--x > button { display: flex; --tap: -15px -16px -15px -6px; }
 [data-clear-recent] { z-index: 1; } /* 바로 아래 칩이 '전체 삭제' 자리를 덮지 않게 */
 .chip--blk { display: flex; width: fit-content; }
+.sub > .chip, .sub > .part > .chip { background: var(--card); } /* 카드 없이 바탕 위에 바로 놓인 태그: 회색 바탕에 묻히지 않게 흰색 */
 .pill[aria-pressed="true"] { background: var(--text-badge); color: var(--text-ondark); }
 .tg { position: relative; width: 46px; height: 28px; border-radius: 14px; background: #dadada; transition: background 0.18s; }
 .tg i { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); transition: transform 0.18s; }
@@ -429,7 +430,8 @@ button.card { text-align: left; }
 .ratio-keys i { width: 8px; height: 8px; border-radius: 50%; }
 .idx-period { margin: 23px 31px 0 28px !important; }
 .idx-period span { display: block; }
-.sub--index { background: linear-gradient(180deg, #fff calc(500px + var(--top-shift)), var(--brand-surface) 0); }
+/* 위 500 은 흰 바탕이라 머리도 흰색 */
+.sub--index { --head-veil: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 80%, rgba(255, 255, 255, 0.05) 100%); background: linear-gradient(180deg, #fff calc(500px + var(--top-shift)), var(--bg) 0); }
 
 /* 필터 시트 */
 .grip--52.grip { width: 52px; background: #dadada; }
@@ -438,7 +440,7 @@ button.card { text-align: left; }
 .grip::after { content: ""; position: absolute; inset: -12px -120px; }
 .flt-head { display: flex; align-items: center; justify-content: space-between; height: 26px; margin: 14px 16px 18px; }
 .flt { display: flex; height: 348px; background: var(--card); }
-.flt-cats { flex: none; width: 104px; background: var(--brand-surface); }
+.flt-cats { flex: none; width: 104px; background: var(--bg); }
 .flt-cats button { position: relative; display: flex; align-items: flex-start; width: 100%; height: 52px; padding-left: 16px; padding-top: 16px; text-align: left; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-sub); }
 .flt-cats [aria-selected="true"] { background: var(--card); font-weight: 600; color: var(--text-title); }
 .flt-cats [aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 14px; width: 3px; height: 24px; border-radius: 0 2px 2px 0; background: var(--brand); }
@@ -546,7 +548,7 @@ button.card { text-align: left; }
 }
 .dlg::-webkit-scrollbar, .sheet::-webkit-scrollbar { display: none; }
 .dlg { --pt: 18px; --px: 24px; --pb: 24px; inset: 0; width: min(100vw - 48px, 392px); max-height: calc(100% - 48px); border-radius: 28px; background: var(--card); }
-.sheet { --pt: 10px; --px: 16px; --pb: 34px; inset: auto 0 0; width: min(100vw, 440px); max-height: calc(100% - 40px); border-radius: 28px 28px 0 0; background: var(--brand-surface); }
+.sheet { --pt: 10px; --px: 16px; --pb: 34px; inset: auto 0 0; width: min(100vw, 440px); max-height: calc(100% - 40px); border-radius: 28px 28px 0 0; background: var(--bg); }
 .dlg::backdrop, .sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
 .dlg[open] { animation: dlg-in 0.18s ease-out; }
 .sheet[open] { animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }

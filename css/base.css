@@ -2,10 +2,11 @@
    자간: 14px 이상 -2%, 13px 이하 -1%
    줄높이: Figma 는 퍼센트 줄높이를 정수 px 로 반올림하므로 px 로 적는다 */
 :root {
-  --bg: #f3f4f6;
+  --bg: #f3f4f6; /* 화면과 시트의 넓은 바탕 */
+  --head-veil: linear-gradient(180deg, rgba(243, 244, 246, 0.95) 80%, rgba(243, 244, 246, 0.05) 100%); /* 머리(뒤로 줄)의 바탕: 화면 바탕이 아래로 옅어진다 */
   --card: #ffffff;
   --brand: #2b8eff;
-  --brand-surface: #f1f7fd;
+  --brand-surface: #f1f7fd; /* 흰 카드 안의 강조 상자·테두리 버튼. 화면 바탕에는 쓰지 않는다 */
   --brand-text: #2a7abf;
   --dark: #212c35;
   --dark-inner: #202c37;
@@ -137,14 +138,12 @@ em { font-style: normal; }
    - 옛 아이콘(default): 화면이 상태바 아래에서 시작하고 --bar 는 0 이다
    어느 쪽이든 디자인의 상태바 자리를 접고 상태바 아래에 숨 쉴 틈 8만 둔다(상태바 47 + 8 ≒ 디자인 54) */
 .is-ios-app { --bar: env(safe-area-inset-top, 0px); }
-.is-ios-app .screen { --top-shift: calc(var(--bar) + 8px - var(--sb-h)); --safe-bottom: env(safe-area-inset-bottom, 0px); --top: #f4f9ff; }
+.is-ios-app .screen { --top-shift: calc(var(--bar) + 8px - var(--sb-h)); --safe-bottom: env(safe-area-inset-bottom, 0px); --top: var(--bg); }
 .is-ios-app .top-veil { height: calc(var(--bar) + 12px); margin-bottom: calc(-12px - var(--bar)); }
 /* iOS 26 부터는 theme-color 를 안 보고 맨 위에 붙은 요소(.top-veil)의 background-color 로 상태바를 칠한다(높이가 10 을 넘을 때만).
    → 띠에 그 화면 맨 위의 색(--top)을 적어 둔다: 상태바와 화면이 한 색으로 이어지고, 밀어 올린 내용은 그 색으로 옅어진다.
    background-clip: text 라서 적은 색은 읽히기만 하고 그려지지 않는다. @supports 는 iOS 26 을 가린다(그 전 아이폰은 그대로) */
-.is-ios-app :is(.home, .detail) { --top: var(--card); }
-.is-ios-app :is(.list, .nw) { --top: var(--bg); }
-.is-ios-app :is(.ai, .ins, .sub--top) { --top: var(--brand-surface); }
+.is-ios-app :is(.home, .detail, .sub--index) { --top: var(--card); }
 @supports (anchor-name: --a) {
   .is-ios-app .top-veil {
     background: linear-gradient(180deg, var(--top), transparent), var(--top);

@@ -5,14 +5,14 @@
 .aic { --k1: min(var(--k), 33px); background: #000; }
 .aic-sheet {
   position: relative; min-height: max(calc(859px + var(--top-shift)), 100vh);
-  border-radius: 0 0 20px 20px; background: var(--brand-surface);
+  border-radius: 0 0 20px 20px; background: var(--bg);
 }
 /* 한마디라도 물었으면(.is-talk) 대화가 이 화면에서 아래로 길어진다: 입력창과 탭바는 아래에 붙고 대화는 그 밑으로 지나간다 */
 .aic-sheet.is-talk { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 
 .aic-gnb {
   position: sticky; top: 0; z-index: 4; height: calc(112px + var(--top-shift));
-  background: linear-gradient(180deg, rgba(244, 249, 255, 0.95) 80%, rgba(244, 249, 255, 0.05) 100%);
+  background: var(--head-veil);
 }
 .aic-gnb > * { position: absolute; translate: 0 var(--top-shift); }
 .aic-back { left: 0; top: 49px; }
@@ -66,8 +66,8 @@
 /* 물은 뒤의 입력창 + 탭바: 다른 탭 화면처럼 아래 32 에 붙는다 */
 .is-talk .talk-dock {
   position: sticky; bottom: 0; z-index: 3; display: flex; flex-direction: column; margin-top: auto; padding-bottom: 32px;
-  border-radius: 0 0 20px 20px; background: var(--brand-surface);
+  border-radius: 0 0 20px 20px; background: var(--bg);
 }
-.is-talk .talk-dock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; background: linear-gradient(0deg, var(--brand-surface), rgba(241, 247, 253, 0)); pointer-events: none; }
+.is-talk .talk-dock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; background: linear-gradient(0deg, var(--bg), rgba(243, 244, 246, 0)); pointer-events: none; }
 .is-talk .aic-ask { position: relative; left: 0; right: 0; top: 0; translate: none; margin: 0 16px; }
 .is-talk .aic-tabs { position: static; translate: none; margin: 12px auto 0; }

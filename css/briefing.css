@@ -3,13 +3,13 @@
    Figma 는 카드가 화면(852) 밖으로 이어진다 → 웹은 본문이 다 들어가게 카드 높이를 늘린다(최소 580).
    카드를 옆으로 밀면 다음 소식(1위~10위) → js/briefing.js */
 
-.br { background: var(--brand-surface); padding-bottom: calc(24px + var(--safe-bottom)); }
+.br { background: var(--bg); padding-bottom: calc(24px + var(--safe-bottom)); }
 
 /* 뒤로 띠 (0~112, 스크롤 고정) */
 .br-gnb {
   position: sticky; top: 0; z-index: 4; pointer-events: none;
   height: calc(112px + var(--top-shift)); margin-bottom: calc(-112px - var(--top-shift));
-  background: linear-gradient(180deg, rgba(244, 249, 255, 0.95) 80%, rgba(244, 249, 255, 0.05) 100%);
+  background: var(--head-veil);
 }
 .br-back { position: absolute; left: 0; top: 49px; translate: 0 var(--top-shift); pointer-events: auto; }
 

@@ -10,7 +10,7 @@
 /* ── 위 시트 (0~188) ─────────────────────── */
 .ai-top {
   position: relative; height: calc(188px + var(--top-shift));
-  border-radius: 0 0 28px 28px; background: var(--brand-surface);
+  border-radius: 0 0 28px 28px; background: var(--bg);
 }
 .ai-top > * { position: absolute; translate: 0 var(--top-shift); }
 .ai-title { left: 16px; top: 75px; font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
@@ -61,7 +61,7 @@
 .ai-days-track small { font-size: 12px; line-height: 17px; font-weight: 400; letter-spacing: var(--ls-s); color: var(--text-sub); margin-bottom: -1px; }
 .ai-days-fade {
   left: 0; top: 63px; width: 54px; height: 54px; pointer-events: none;
-  background: linear-gradient(90deg, #f4f9ff 57.273%, rgba(244, 249, 255, 0) 92.727%); /* Figma -90deg 7.27%→42.73% */
+  background: linear-gradient(90deg, var(--bg) 57.273%, rgba(243, 244, 246, 0) 92.727%); /* Figma -90deg 7.27%→42.73% */
 }
 .ai-days-fade--r { left: auto; right: 0; rotate: 180deg; }
 .ai-days-prev, .ai-days-next { top: 83px; width: 14px; height: 14px; --tap: -15px; }

@@ -7,7 +7,7 @@
 /* ── 머리 (0~124) ─────────────────────────── */
 .wt-head {
   position: relative; height: calc(124px + var(--top-shift));
-  background: linear-gradient(180deg, rgba(244, 249, 255, 0.95) 80%, rgba(244, 249, 255, 0.05) 100%);
+  background: var(--head-veil);
 }
 .wt-head > * { position: absolute; translate: 0 var(--top-shift); }
 .wt-title { left: 16px; top: 75px; font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
