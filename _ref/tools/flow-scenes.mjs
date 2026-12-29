@@ -376,11 +376,31 @@ export const SCENES = {
     await openHome(T); await both(true);
   },
   async 홈_뉴스_카드(T) {
-    await T.open(); await T.has('호르무즈 해협 개방,', '반도체 랠리'); await T.eq(`(()=>{const c=document.querySelector('.news-card--1').getBoundingClientRect(),i=document.querySelector('.news-card--1 img'),b=i.getBoundingClientRect();return [i.naturalWidth,b.left-c.left,b.top-c.top,b.width,b.height].map(Math.round)})()`, [348, 67, 70, 116, 116], '1번 카드 그림');
-    await T.tap('호르무즈 해협 개방'); await T.at('briefing'); await T.back(); await T.at('home');
+    await T.open(); await T.has('미국의 셧다운 여파,', '나스닥 -3% 기록'); await T.eq(`(()=>{const c=document.querySelector('.news-card--1').getBoundingClientRect(),i=document.querySelector('.news-card--1 img'),b=i.getBoundingClientRect();return [i.naturalWidth,b.left-c.left,b.top-c.top,b.width,b.height].map(Math.round)})()`, [540, 67, 70, 116, 116], '1번 카드 그림');
     const seen = `Math.round(document.querySelector('[data-screen="home"]').scrollTop)`, side = `Math.round(document.querySelector('.news').scrollLeft)`;
-    await T.c.ev(`document.querySelector('.news-card--3').scrollIntoView({block:'center',inline:'center',behavior:'instant'})`); await T.wait(100); await T.tap('저축식 투자의 시작!'); await T.at('basics'); await T.stack('home', 'basics'); const y = await T.c.ev(seen), x = await T.c.ev(side);
-    await T.back(); await T.at('home'); await T.eq(`[${seen},${side},${y} > 0,${x} > 0]`, [y, x, true, true], '보던 자리로 돌아옴');
+    // 카드마다 자기 글이 열리고, 뒤로 가면 보던 자리다
+    for (const [n, title, screen, text] of [[1, '미국의 셧다운 여파', 'column-shutdown', '셧다운이란'], [2, '첫 부동산 정책', 'column', '둘째, 다주택·투자'], [3, '저축식 투자의 시작!', 'basics', '투자상식']]) {
+      await T.c.ev(`document.querySelector('.news-card--${n}').scrollIntoView({block:'center',inline:'center',behavior:'instant'})`); await T.wait(100); await T.tap(title); await T.at(screen); await T.has(text); await T.stack('home', screen); const y = await T.c.ev(seen), x = await T.c.ev(side);
+      await T.back(); await T.at('home'); await T.eq(`[${seen},${side},${y} > 0,${x} > 0]`, [y, x, true, n > 1], `${n}번 카드에서 보던 자리로 돌아옴`);
+    }
+  },
+  async 칼럼_셧다운(T) {
+    const at = (name) => `document.querySelector('[data-screen="${name}"]')`, saved = (name) => `(() => { const b = ${at(name)}.querySelector('[data-act="save"]'); return [b.textContent, b.getAttribute('aria-pressed')]; })()`, OFF = ['저장하기', 'false'], ON = ['저장했어요', 'true'];
+    await T.open(); await T.tap('미국의 셧다운 여파'); await T.at('column-shutdown'); const y = await T.c.ev(`${at('home')}.scrollTop`);
+    await T.has('정부는 멈췄지만 기업은 그대로 일하고 있어요', '하루에 3% 내렸어요.', '앞일을 알기 어려워진 불안이 먼저', '첫째, 왜 내렸나', '둘째, 왜 나스닥인가', '마지막, 내 투자', '지난 한 주 동안 1.2% 올랐어요', '이런 날, 용선님은 어떻게 하실 건가요?'); await T.not('김두선', '다주택');
+    await T.eq(`${at('column-shutdown')}.querySelector('.pair').innerHTML === ${at('index-sp500')}.querySelector('.pair').innerHTML`, true, '관련 상품이 S&P500 화면의 두 카드와 같음'); await T.shot('column-shutdown');
+    // 관련 상품은 자기 상세로 가고, 뒤로 오면 글의 보던 자리다
+    for (const [i, id, price] of [[0, 'core-sp500', '28,005원'], [1, 'nova-noble', '3,540원']]) {
+      const down = await T.c.ev(`(() => { ${at('column-shutdown')}.querySelectorAll('.product-link')[${i}].scrollIntoView({ block: 'center', behavior: 'instant' }); return ${at('column-shutdown')}.scrollTop; })()`);
+      await T.tap('.product-link', i); await T.at('detail'); await T.stack('home', 'column-shutdown', 'detail'); await T.eq('Nov.item()', id, '열린 상품'); await T.has(price);
+      await T.back(); await T.at('column-shutdown'); await T.eq(`[Math.abs(${at('column-shutdown')}.scrollTop - ${down}) < 1, ${down} > 0]`, [true, true], '글의 보던 자리');
+    }
+    // 저장은 칼럼마다 따로다
+    await T.tap('저장하기'); await T.eq(saved('column-shutdown'), ON, '셧다운 저장'); await T.eq(saved('column'), OFF, '부동산은 그대로');
+    await T.back(); await T.at('home'); await T.eq(`Math.abs(${at('home')}.scrollTop - ${y}) < 1`, true, '홈의 보던 자리');
+    await T.tap('첫 부동산 정책'); await T.at('column'); await T.eq(saved('column'), OFF, '부동산은 아직'); await T.tap('저장하기'); await T.eq(saved('column'), ON, '부동산 저장'); await T.back();
+    await T.tap('미국의 셧다운 여파'); await T.at('column-shutdown'); await T.eq(saved('column-shutdown'), ON, '다시 와도 저장됨'); await T.tap('저장했어요'); await T.eq(saved('column-shutdown'), OFF, '셧다운만 풀림'); await T.eq(saved('column'), ON, '부동산은 저장된 채');
+    await T.tap('뒤로'); await T.at('home'); await T.stack('home');
   },
   async 같은_가격(T) {
     // 같은 상품(data-fav 가 같은 것)은 어느 화면에서나 가격도 등락도 같다. 홈 카드는 % 만 적는다
