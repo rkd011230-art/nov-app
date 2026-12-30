@@ -117,13 +117,15 @@ export const SCENES = {
     const low = `(()=>{const b=document.querySelector('.dt-buy .btn').getBoundingClientRect();return Math.round(innerHeight-b.bottom)})()`; // 버튼 밑에 남은 자리
     const to = (y) => T.c.ev(`document.querySelector('[data-screen="detail"]').scrollTop=${y}`);
     await T.open(); await T.c.ev(`Nov.go('detail')`); await T.settle(); await T.eq(low, 32, '맨 위에서도 아래 32'); await to(1500); await T.eq(low, 32, '가운데에서도 아래 32'); await to(99999); await T.eq(low, 32, '끝에서도 아래 32');
-    await T.eq(`(()=>{const a=document.querySelector('.dt-disclaimer').getBoundingClientRect(),b=document.querySelector('.dt-own').getBoundingClientRect();return Math.round(b.top-a.bottom)})()`, 40, '끝까지 내리면 마지막 글이 보유 줄 위 40');
+    await T.eq(`(()=>{const a=document.querySelector('.dt-dots').getBoundingClientRect(),b=document.querySelector('.dt-own').getBoundingClientRect();return Math.round(b.top-a.bottom)})()`, 40, '요약 탭 끝까지 내리면 마지막 요소가 보유 줄 위 40');
+    await T.tap('수익·분배'); await to(99999); await T.eq(low, 32, '수익·분배 탭 끝에서도 아래 32');
+    await T.eq(`(()=>{const a=document.querySelector('.dt-disclaimer').getBoundingClientRect(),b=document.querySelector('.dt-own').getBoundingClientRect();return Math.round(b.top-a.bottom)})()`, 40, '수익·분배 탭 끝까지 내리면 마지막 글이 보유 줄 위 40');
     // 가진 상품이면 버튼 위에 보유 한 줄과 판매하기가 있다(2026-12-30). 가지지 않은 상품은 구매하기만
     await T.has('1주 보유 중', '살 때보다 +280원'); const wide = (await T.c.ev('innerWidth')) - 32; await T.eq(`[...document.querySelectorAll('.dt-buy > *')].map((e) => Math.round(e.getBoundingClientRect().width))`, [wide, 100, wide - 108], '보유 줄 · 판매하기 100 · 구매하기');
     await T.tap('판매하기'); await T.at('order-sell'); await T.stack('home', 'detail', 'order-sell'); await T.back(); await T.at('detail');
     await T.tap('상세정보'); await T.eq(low, 32, '상세정보 탭에서도 아래 32');
     await T.tap('구매하기'); await T.at('order-buy'); await T.stack('home', 'detail', 'order-buy'); await T.has('CoRE 미국S&P500배당귀족커버드콜', '7,560원', '1주');
-    const seen = await T.c.ev(`document.querySelector('[data-screen="detail"]').scrollTop`); await T.back(); await T.at('detail'); await T.eq(`[document.querySelector('[data-screen="detail"]').scrollTop === ${seen}, ${seen} > 0, document.getElementById('dt-tab2').getAttribute('aria-selected')].join()`, 'true,true,true', '돌아오면 보던 자리·보던 탭'); await T.tap('구매하기');
+    const seen = await T.c.ev(`document.querySelector('[data-screen="detail"]').scrollTop`); await T.back(); await T.at('detail'); await T.eq(`[document.querySelector('[data-screen="detail"]').scrollTop === ${seen}, ${seen} > 0, document.getElementById('dt-tab3').getAttribute('aria-selected')].join()`, 'true,true,true', '돌아오면 보던 자리·보던 탭'); await T.tap('구매하기');
     await T.tap('[data-open="dlg-order-buy"]'); await T.tap('7,560원 주문하기'); await face(T, '1주 · 총 7,560원'); await T.at('order-buy-done'); await T.stack('home', 'detail', 'order-buy-done'); await T.back(); await T.at('detail'); await T.back(); await T.at('home');
     await T.open('detail?p=core-sp500'); await T.not('보유 중'); await T.eq(`[...document.querySelectorAll('.dt-buy > *')].filter((e) => e.getClientRects().length).map((e) => [e.textContent, Math.round(e.getBoundingClientRect().width)])`, [['구매하기', wide]], '가지지 않은 상품은 구매하기만'); await T.eq(`Math.round(innerHeight - document.querySelector('.dt-go').getBoundingClientRect().bottom)`, 32, '가지지 않은 상품도 아래 32');
   },
@@ -629,7 +631,7 @@ export const SCENES = {
   async 분배금과_금액(T) {
     // 위쪽 분배율은 표의 최근 12번(예정 포함)을 더한 값
     await T.open('detail'); await T.eq(`(()=>{const m=[...document.querySelectorAll('#pay-rows > li:not(.dt-year)')].slice(0,12).map(e=>Math.round(parseFloat(e.lastElementChild.textContent)*10));return [m.length,(m.reduce((s,x)=>s+x,0)/10).toFixed(1)+'%',document.querySelector('.dt-stats dd').textContent]})()`, [12, '15.4%', '15.4%'], '위쪽 분배율 = 최근 12번의 합');
-    await T.open('detail'); await T.has('5월 8일까지 구매하면', '1주당 약 110원을 받아요.'); await T.tap('.dt-pay-more button');
+    await T.open('detail'); await T.tap('수익·분배'); await T.has('5월 8일까지 구매하면', '1주당 약 110원을 받아요.'); await T.tap('.dt-pay-more button');
     await T.eq(`(()=>{const r=[...document.querySelectorAll('#pay-rows > li')].filter(e=>e.getClientRects().length).map(e=>[e.classList.contains('dt-year'),Math.round(parseFloat(e.lastElementChild.textContent)*10)]),y=r.findIndex((x,i)=>i&&x[0]);return [r.length,r[0][1],r.slice(1,y).reduce((s,x)=>s+x[1],0)]})()`, [14, 74, 74], '줄 수·2026년·달의 합');
     // 110원 ÷ 7,560원 = 1.5%, 3월 150원 = 2.0%: 분배금 내역 화면과 맞다
     await T.open('dividends'); await T.has('110원', '150원');
@@ -774,23 +776,86 @@ export const SCENES = {
     const top = (name) => `Math.round(document.querySelector('[data-screen="${name}"]').scrollTop)`;
     const NOW = `document.querySelector('.dt-name').textContent`;
     await T.open(); await T.tap('용선님과 비슷한 투자자가 선택한 상품'); await T.at('list'); await T.eq(`document.querySelectorAll('.products .product').length`, 31, '모든 상품');
-    await T.tap('CoRE 바이오'); await T.at('detail'); await T.stack('home', 'list', 'detail'); await T.eq('location.hash', '#/detail?p=core-bio'); await T.has('15,800원', '200원 (+1.3%)', '2등급으로 높은 위험 수준으로 평가했어요.', '분배금을 나눠 주지 않고'); await T.eq(top('detail'), 0, '맨 위부터');
+    await T.tap('CoRE 바이오'); await T.at('detail'); await T.stack('home', 'list', 'detail'); await T.eq('location.hash', '#/detail?p=core-bio'); await T.has('15,800원', '200원 (+1.3%)', '2등급으로 높은 위험 수준으로 평가했어요.'); await T.eq(top('detail'), 0, '맨 위부터');
+    await T.tap('수익·분배'); await T.has('분배금을 나눠 주지 않고');
     await T.tap('1년'); await T.c.ev(`document.querySelector('[data-screen="detail"]').scrollTop=900`); await T.wait(60); await T.back(); await T.at('list');
-    await T.tap('NOVA 배당주'); await T.at('detail'); await T.eq(NOW, 'NOVA 배당주'); await T.eq(top('detail'), 0, '다른 상품도 맨 위부터'); await T.has('300원 (+1.3%)', '5월 8일까지 구매하면'); await T.tap('상세정보'); await T.has('노바자산운용'); await T.shot('detail-info');
+    await T.tap('NOVA 배당주'); await T.at('detail'); await T.eq(NOW, 'NOVA 배당주'); await T.eq(top('detail'), 0, '다른 상품도 맨 위부터'); await T.eq(`document.getElementById('dt-tab1').getAttribute('aria-selected')`, 'true', '다른 상품은 요약 탭부터'); await T.has('300원 (+1.3%)', '투자 비중 정보'); await T.tap('수익·분배'); await T.has('5월 8일까지 구매하면'); await T.tap('상세정보'); await T.has('노바자산운용'); await T.shot('detail-info');
     await T.tap('구매하기'); await T.at('order-buy'); await T.has('NOVA 배당주', '23,500원'); await T.eq('location.hash', '#/order-buy?p=nova-div'); await T.back(); await T.at('detail'); await T.eq(NOW, 'NOVA 배당주'); await T.back(); await T.at('list');
     const y = await T.c.ev(`(()=>{const s=document.querySelector('[data-screen="list"]');s.scrollTop=1500;return Math.round(s.scrollTop)})()`); await T.wait(60); await T.c.ev(`[...document.querySelectorAll('.products .product-link')].find(a=>{const b=a.getBoundingClientRect();return b.top>200&&b.top<500}).click()`); await T.settle(); await T.at('detail'); await T.back(); await T.at('list'); await T.eq(top('list'), y, '목록은 보던 자리');
     // 없는 상품 이름이면 기준 상품, 새로 열어도 그 상품
     await T.open('detail?p=nova-gold'); await T.eq(NOW, 'NOVA 금'); await T.has('57,800원'); await T.open('detail?p=nope'); await T.eq(NOW, 'CoRE 미국S&P500배당귀족커버드콜(합성)'); await T.open('detail'); await T.has('7,560원', '250원 (+3.42%)');
-    // 더보기 둘: 담은 비중 · 분배금
-    await T.open('detail?p=nova-reits'); await T.eq(`getComputedStyle(document.querySelector('.detail')).visibility`, 'visible'); await T.tap('더보기'); await T.has('맥쿼리인프라', '한 달'); await T.tap('.dt-pay-more button'); await T.eq(`document.querySelectorAll('#pay-rows li').length-[...document.querySelectorAll('#pay-rows li')].filter(e=>e.getClientRects().length).length`, 0, '분배금 다 보임');
+    // 더보기 둘: 담은 비중(요약 탭) · 분배금(수익·분배 탭)
+    await T.open('detail?p=nova-reits'); await T.eq(`getComputedStyle(document.querySelector('.detail')).visibility`, 'visible'); await T.tap('더보기'); await T.has('맥쿼리인프라', '한 달'); await T.tap('수익·분배'); await T.tap('.dt-pay-more button'); await T.eq(`document.querySelectorAll('#pay-rows li').length-[...document.querySelectorAll('#pay-rows li')].filter(e=>e.getClientRects().length).length`, 0, '분배금 다 보임');
     // 31개 모두: 빈 곳이나 이상한 글이 없다
     await T.eq(`(async()=>{const bad=[];for(const p of NovData.list){Nov.go('detail?p='+p.id);while(Nov.moving())await new Promise(r=>setTimeout(r,20));const d=document.querySelector('.detail'),t=d.innerText;if(/undefined|NaN|null|\\[object/.test(t)||d.querySelector('.dt-name').textContent!==p.n||[...d.querySelectorAll('img')].some(i=>!i.getAttribute('src'))||d.closest(".screen").scrollWidth>innerWidth)bad.push(p.id)}return bad})()`, [], '이상한 상세');
+  },
+  // 상품 상세 3탭(요약 · 수익·분배 · 상세정보): 탭바 한 줄 배치, 전환·구역 노출, 재진입 초기화, 무분배 상품
+  async 상세_3탭(T) {
+    const state = `(() => {
+      const tabs = [...document.querySelectorAll('[data-screen="detail"] .dt-tab')];
+      const panels = [1, 2, 3].map((i) => !document.getElementById('dt-panel' + i).hidden);
+      return {
+        names: tabs.map((t) => t.textContent.trim()),
+        selected: tabs.map((t) => t.getAttribute('aria-selected') === 'true'),
+        panels,
+      };
+    })()`;
+    const barOk = `(() => {
+      const bar = document.querySelector('[data-screen="detail"] .dt-tabs');
+      const rs = [...bar.querySelectorAll('.dt-tab')].map((t) => t.getBoundingClientRect());
+      const oneLine = rs.every((r) => Math.abs(r.top - rs[0].top) <= 0.5 && Math.round(r.height) === 24);
+      const spaced = rs[0].right < rs[1].left && rs[1].right < rs[2].left;
+      const fits = bar.scrollWidth <= bar.clientWidth && rs[2].right <= innerWidth - 16;
+      return [rs.length, oneLine, spaced, fits];
+    })()`;
+    await T.open('detail');
+    await T.eq(barOk, [3, true, true, true], '3탭이 한 줄에 넘침 없이 배치됨');
+    await T.eq(state, { names: ['요약', '수익·분배', '상세정보'], selected: [true, false, false], panels: [true, false, false] }, '처음은 요약 탭');
+    await T.has('투자 비중 정보', '분석한 위험수준');
+    await T.not('누적 수익률', '분배금 내역', '기본 정보');
+
+    await T.tap('수익·분배');
+    await T.eq(state, { names: ['요약', '수익·분배', '상세정보'], selected: [false, true, false], panels: [false, true, false] }, '수익·분배 탭 전환');
+    await T.has('누적 수익률', '분배금 내역', '이 상품을 산 투자자의 수익률');
+    await T.not('투자 비중 정보', '분석한 위험수준', '기본 정보');
+
+    await T.tap('상세정보');
+    await T.eq(state, { names: ['요약', '수익·분배', '상세정보'], selected: [false, false, true], panels: [false, false, true] }, '상세정보 탭 전환');
+    await T.has('기본 정보', '거래 정보', '상품 문서');
+    await T.not('투자 비중 정보', '누적 수익률', '분배금 내역');
+
+    await T.tap('요약');
+    await T.eq(state, { names: ['요약', '수익·분배', '상세정보'], selected: [true, false, false], panels: [true, false, false] }, '요약 탭 복귀');
+    await T.has('투자 비중 정보', '분석한 위험수준');
+    await T.not('누적 수익률', '기본 정보');
+
+    // 상품 A에서 탭 2를 본 뒤 뒤로 가서 상품 B를 열 때와 같은 상품에 재진입할 때 모두 첫 탭(요약)으로 초기화된다
+    await T.open('list');
+    await T.tap('CoRE 바이오'); await T.at('detail');
+    await T.tap('수익·분배');
+    await T.eq(state, { names: ['요약', '수익·분배', '상세정보'], selected: [false, true, false], panels: [false, true, false] }, '상품 A에서 수익·분배 탭');
+    await T.back(); await T.at('list');
+    await T.tap('NOVA 배당주'); await T.at('detail');
+    await T.eq(state, { names: ['요약', '수익·분배', '상세정보'], selected: [true, false, false], panels: [true, false, false] }, '상품 B 진입 시 요약 탭으로 초기화');
+    await T.tap('상세정보');
+    await T.back(); await T.at('list');
+    await T.tap('NOVA 배당주'); await T.at('detail');
+    await T.eq(state, { names: ['요약', '수익·분배', '상세정보'], selected: [true, false, false], panels: [true, false, false] }, '같은 상품 재진입 시에도 요약 탭으로 초기화');
+
+    // 무분배 상품(core-200-2x): 수익·분배 탭에서 분배금 표가 숨겨지고 누적 수익률 + 투자자 수익률이 자연스럽게 보인다
+    await T.open('detail?p=core-200-2x');
+    await T.eq(barOk, [3, true, true, true], '무분배 상품 탭바 한 줄 배치');
+    await T.tap('수익·분배');
+    await T.has('누적 수익률', '분배금 내역', '0원', '분배금을 나눠 주지 않고', '이 상품을 산 투자자의 수익률');
+    await T.eq(`[document.getElementById('pay-rows').hidden, document.querySelector('.dt-pay-more').hidden, document.querySelector('.dt-pay-title .dt-note').hidden]`, [true, true, true], '무분배 상품은 분배금 표·더보기·기준주석 숨김');
+    await T.eq(`document.querySelector('[data-screen="detail"]').scrollWidth <= innerWidth`, true, '무분배 상품 수익·분배 탭 가로 넘침 없음');
   },
   // 누적 수익률 칸과 차트 기간
   async 상세_기간(T) {
     const on = (want) => T.eq(`[...document.querySelectorAll('[data-screen="detail"] .dt-period [aria-pressed="true"]')].map(e=>e.textContent.trim())`, want, '켜진 기간');
     await T.open('list'); await T.tap('CoRE 바이오'); await T.at('detail'); await on(['1일']);
     await T.tap('.dt-period button', 1); await on(['1주']); await T.has('1주 전보다 320원 (+2.1%)'); await T.tap('.dt-period button', 2); await T.has('3달 전보다 -590원 (-3.6%)'); await T.eq(`document.querySelector('.dt-change').classList.contains('is-down')`, true, '내리면 파랑'); await T.shot('span-3m');
+    await T.tap('수익·분배');
     await T.tap('.dt-seg button', 2); await T.has('-3.6%', '가격이 내린 만큼만 계산했어요.'); await T.tap('상장이후'); await T.has('58.0%', '가격이 오른 만큼만 계산했어요.');
     // 볼 기간 시트: 칩과 언제부터가 맞물린다
     await T.tap('볼 기간 정하기'); await T.at('detail + dlg-span'); await T.has('2025년 10월', '오늘까지 6달을 보여드려요.', '6달 보기'); await T.tap('3년'); await T.has('2023년 4월', '3년 보기'); await T.tap('한 달 뒤부터'); await T.has('2023년 5월'); await T.eq(`document.querySelectorAll('[data-act="span-pick"][aria-pressed="true"]').length`, 0, '칩에 없는 기간'); await T.tap('한 달 앞부터'); await T.eq(`document.querySelector('[data-act="span-pick"][aria-pressed="true"]').textContent`, '3년'); await T.shot('span-sheet');
@@ -1096,8 +1161,11 @@ export const SCENES = {
         wrong.push(...r.wrong); old.push(...r.old); light += r.light; if (r.dark > 0) dark.push(n);
         if (n === 'detail') {
           document.getElementById('dt-tab2').click();
-          const r2 = __checkBlues(s, 'detail-info');
-          wrong.push(...r2.wrong); old.push(...r2.old); light += r2.light; if (r2.dark > 0) dark.push('detail-info');
+          const r2 = __checkBlues(s, 'detail-return');
+          wrong.push(...r2.wrong); old.push(...r2.old); light += r2.light; if (r2.dark > 0) dark.push('detail-return');
+          document.getElementById('dt-tab3').click();
+          const r3 = __checkBlues(s, 'detail-info');
+          wrong.push(...r3.wrong); old.push(...r3.old); light += r3.light; if (r3.dark > 0) dark.push('detail-info');
           document.getElementById('dt-tab1').click();
         }
       }

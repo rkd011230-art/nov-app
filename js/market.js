@@ -77,7 +77,7 @@
     one('img', cards[2]).outerHTML = art(v.art);
     cards[2].classList.add('dt-card--art');
 
-    // 쉽게 알아보기
+    // 요약(소개·분배율·거래빈도)
     if (MARK[p.brand]) { var mark = one('.dt-info-logo', page); mark.src = 'assets/' + MARK[p.brand]; mark.alt = p.brand; }
     put('.dt-info h2', v.name);
     put('.dt-info > p', v.intro);
