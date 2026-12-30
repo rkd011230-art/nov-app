@@ -401,9 +401,8 @@ export const SCENES = {
   async 에이아이(T) {
     const lines = `document.querySelectorAll('[data-talk] li').length`, chips = `[...document.querySelectorAll('[data-talk-more] button')].map(b=>b.dataset.v).join('|')`;
     // 물어도 화면이 넘어가지 않고 같은 화면에서 대화가 늘어난다. 입력칸은 묻기 전에도 물은 뒤에도 탭바 위 같은 자리다
-    const [w, h] = await T.c.ev('[innerWidth, innerHeight]');
     const askBox = `(() => { const a = document.querySelector('.aic-ask').getBoundingClientRect(), t = document.querySelector('.aic-tabs').getBoundingClientRect(); return [Math.round(a.top), Math.round(a.bottom), Math.round(t.top - a.bottom), Math.round(innerHeight - t.bottom)]; })()`;
-    await T.open('home'); await T.c.ev(`Nov.go('ai-chat')`); await T.settle(); await T.eq(`document.querySelectorAll('[data-talk-more] button').length`, 3, '처음 질문 셋');
+    await T.open('home'); const [w, h] = await T.c.ev('[innerWidth, innerHeight]'); await T.c.ev(`Nov.go('ai-chat')`); await T.settle(); await T.eq(`document.querySelectorAll('[data-talk-more] button').length`, 3, '처음 질문 셋');
     await T.eq(askBox, [h - 152, h - 104, 12, 32], '묻기 전 입력칸 자리');
     const beforeAsk = await T.c.ev(askBox);
     await T.c.size(w, 852); await T.wait(60); await T.eq(askBox, [700, 748, 12, 32], '852 묻기 전 입력칸 y 700~748'); await T.c.size(w, h); await T.wait(60);
