@@ -440,6 +440,8 @@
     var rate = day ? (p.p[1] < 0 ? -1 : 1) * Math.abs(p.p[2]) : rateAt(p, s[1]);
     var was = day ? p.p[0] - p.p[1] : snap(p.p[0] / (1 + rate / 100), p.p[0]) || 1;
     if (p.p[0] === was && rate) was -= rate > 0 ? 1 : -1;
+    // 호가 단위로 맞춘 기준가(was)에서 등락률을 다시 계산해 변동 금액과 퍼센트를 맞춘다(1일과 같은 규칙)
+    if (!day) { var exact = (p.p[0] - was) / was * 100; rate = (exact < 0 ? -1 : 1) * Math.round(Math.abs(exact) * 10) / 10; }
     var up = p.p[0] >= was;
     var born = !day && s[1] >= months(p); // 그만큼 오래되지 않은 상품은 상장한 날부터
     var pts = wave(p.id + (day ? '' : s[0]), day || s[1] < 1 ? 24 : 36, (day ? 0.32 : 0.42) + Math.min(0.3, p.vol / 20));

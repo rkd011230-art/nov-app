@@ -1237,6 +1237,8 @@
     var from = (chip || askInput).getBoundingClientRect(), oldAsk = askForm.getBoundingClientRect(), oldTabs = tabs.getBoundingClientRect();
     dropChips(chip);
     sheet.classList.add('is-talk');
+    askForm.style.removeProperty('--y');
+    sheet.style.removeProperty('--kb-pad');
     askInput.placeholder = '이어서 물어보세요';
     askInput.removeAttribute('data-autofocus'); // 답에서 다른 화면을 보고 돌아올 때 키보드가 대화를 가리지 않게
 
@@ -1296,14 +1298,27 @@
   // 안드로이드·PC 에는 navigator.standalone 이 없다
   function overKeyboard() {
     var typing = document.activeElement === askInput && !sheet.classList.contains('is-talk');
-    if (navigator.standalone === undefined || !(typing || askForm.style.getPropertyValue('--y'))) return;
+    if (navigator.standalone === undefined || !(typing || askForm.style.getPropertyValue('--y') || sheet.style.getPropertyValue('--kb-pad'))) return;
     var old = askForm.getBoundingClientRect(), view = window.visualViewport;
     askForm.style.removeProperty('--y');
-    if (typing) {
+    if (!typing) {
+      sheet.style.removeProperty('--kb-pad');
+    } else {
       var end = view.offsetTop + view.height - old.height;
-      var gap = function () { return (end - more.getBoundingClientRect().bottom) / 2; };
-      if (gap() < 12) sheet.closest('.screen').scrollTop += 24 - gap() * 2; // 작은 폰: 질문도 함께 올린다
-      askForm.style.setProperty('--y', end - Math.max(gap(), 12) - sheet.getBoundingClientRect().top - askForm.offsetTop + 'px');
+      var base = askForm.getBoundingClientRect();
+      if (base.top > end) {
+        var gap = function () { return (end - more.getBoundingClientRect().bottom) / 2; };
+        if (gap() < 12) {
+          var page = sheet.closest('.screen'), need = Math.ceil(24 - gap() * 2);
+          var cur = parseFloat(sheet.style.getPropertyValue('--kb-pad')) || 0;
+          sheet.style.setProperty('--kb-pad', Math.max(cur, page.scrollTop + need) + 'px');
+          page.scrollTop += need; // 작은 폰: 질문도 함께 올린다
+          base = askForm.getBoundingClientRect();
+        }
+        askForm.style.setProperty('--y', end - Math.max(gap(), 12) - base.top + 'px');
+      } else {
+        sheet.style.removeProperty('--kb-pad');
+      }
     }
     slide(askForm, old);
   }
@@ -1318,6 +1333,8 @@
     more.setAttribute('aria-label', '이런 걸 물어보세요');
     more.hidden = false;
     sheet.classList.remove('is-talk');
+    askForm.style.removeProperty('--y');
+    sheet.style.removeProperty('--kb-pad');
     askInput.value = askInput.placeholder = '';
     askInput.setAttribute('data-autofocus', '');
     sheet.closest('.screen').scrollTop = 0;

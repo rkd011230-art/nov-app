@@ -400,10 +400,18 @@ export const SCENES = {
   },
   async 에이아이(T) {
     const lines = `document.querySelectorAll('[data-talk] li').length`, chips = `[...document.querySelectorAll('[data-talk-more] button')].map(b=>b.dataset.v).join('|')`;
-    // 물어도 화면이 넘어가지 않고 같은 화면에서 대화가 늘어난다
-    await T.open('home'); await T.c.ev(`Nov.go('ai-chat')`); await T.settle(); await T.eq(`document.querySelectorAll('[data-talk-more] button').length`, 3, '처음 질문 셋'); await T.c.ev(`(window.__hi=document.querySelector('[data-talk] li'),window.__top=0,document.querySelector('[data-screen="ai-chat"]').addEventListener('scroll',e=>{__top=Math.max(__top,e.target.scrollTop)}),1)`);
+    // 물어도 화면이 넘어가지 않고 같은 화면에서 대화가 늘어난다. 입력칸은 묻기 전에도 물은 뒤에도 탭바 위 같은 자리다
+    const [w, h] = await T.c.ev('[innerWidth, innerHeight]');
+    const askBox = `(() => { const a = document.querySelector('.aic-ask').getBoundingClientRect(), t = document.querySelector('.aic-tabs').getBoundingClientRect(); return [Math.round(a.top), Math.round(a.bottom), Math.round(t.top - a.bottom), Math.round(innerHeight - t.bottom)]; })()`;
+    await T.open('home'); await T.c.ev(`Nov.go('ai-chat')`); await T.settle(); await T.eq(`document.querySelectorAll('[data-talk-more] button').length`, 3, '처음 질문 셋');
+    await T.eq(askBox, [h - 152, h - 104, 12, 32], '묻기 전 입력칸 자리');
+    const beforeAsk = await T.c.ev(askBox);
+    await T.c.size(w, 852); await T.wait(60); await T.eq(askBox, [700, 748, 12, 32], '852 묻기 전 입력칸 y 700~748'); await T.c.size(w, h); await T.wait(60);
+    await T.c.ev(`(window.__hi=document.querySelector('[data-talk] li'),window.__top=0,document.querySelector('[data-screen="ai-chat"]').addEventListener('scroll',e=>{__top=Math.max(__top,e.target.scrollTop)}),1)`);
     await T.tap('가스터빈이 뭔지 궁금해'); await T.eq('Nov.moving()', false, '화면 전환 없음'); await T.at('ai-chat'); await T.stack('home', 'ai-chat'); await T.eq('location.hash', '#/ai-chat'); await T.eq(lines, 3, '인사 · 물음 · 답 쓰는 중'); await T.eq(`document.querySelector('[data-talk] li')===window.__hi&&document.querySelector('.talk-me').innerText.trim()==='가스터빈이 뭔지 궁금해'`, true, '인사말 아래에 붙음'); await T.eq(`document.activeElement.matches('.talk-me')`, true, '입력창에서 포커스가 빠져 키보드가 내려감'); await T.shot('ai-wait');
-    await T.wait(1300); await T.has('날개를 돌리고', '리밸런싱 내역 보기'); await T.eq(chips, '금리인상이 나하고 무슨 상관이 있을까?|리밸런싱이 뭐예요?', '이어서 물을 것'); await T.eq('__top', 0, '첫 물음에 화면이 튀지 않음'); await T.shot('ai1');
+    await T.wait(1300); await T.has('날개를 돌리고', '리밸런싱 내역 보기'); await T.eq(chips, '금리인상이 나하고 무슨 상관이 있을까?|리밸런싱이 뭐예요?', '이어서 물을 것'); await T.eq('__top', 0, '첫 물음에 화면이 튀지 않음'); await T.eq(askBox, beforeAsk, '답변 후에도 입력칸 세로 위치가 같음'); await T.shot('ai1');
+    // 852 높이(Figma 기준)에서도 묻기 전·답변 후 입력칸이 y 700~748 로 같다
+    await T.c.size(w, 852); await T.wait(60); await T.eq(askBox, [700, 748, 12, 32], '852 답변 후 입력칸 y 700~748'); await T.c.size(w, h); await T.wait(60);
     await T.tap('리밸런싱이 뭐예요?'); await T.at('ai-chat'); await T.wait(1700); await T.has('리밸런싱이 뭐예요?', '왜 나눠 담아요?'); await T.eq(lines, 5, '앞 대화 아래로 이어짐'); await T.eq(`[...document.querySelectorAll('.talk-ai')].filter(e=>!e.innerText.trim()).length`, 0, '빈 말풍선 없음'); await T.eq(`(()=>{const a=document.querySelector('[data-talk-more]').getBoundingClientRect(),b=document.querySelector('.aic-ask').getBoundingClientRect();return b.top-a.bottom>=15})()`, true, '칩과 입력창 사이'); await T.eq(`(()=>{const b=document.querySelector('.aic-tabs').getBoundingClientRect();return Math.round(innerHeight-b.bottom)})()`, 32, '입력창과 탭바는 아래에 붙어 있음'); await T.shot('ai2');
     await T.type('[data-ai-form] input', '비트코인 사도 돼?'); await T.enter(); await T.wait(1700); await T.has('비트코인 사도 돼?'); await T.eq(`[...document.querySelectorAll('.talk-ai')].pop().innerText.trim().length>10`, true, '모르는 물음에도 답'); await T.shot('ai3'); await T.type('[data-ai-form] input', '배당금이 뭐야'); await T.enter(); await T.wait(1700); await T.has('배당금이 뭐야', '분배금은 왜 달마다 다를까요?'); await T.eq(lines, 9, '말풍선 수');
     // 답에서 다른 화면을 보고 와도, 거기서 다시 물으러 와도 하던 대화 그대로. 나갔다가 새로 들어오면 처음부터
@@ -538,6 +546,8 @@ export const SCENES = {
     await T.eq(`__differ(document, '[data-screen="list"] .product')`, [], '목록 31개');
     // 오른 퍼센트 = 오른 돈 ÷ 어제 가격(지금 가격 - 오른 돈). 적힌 자릿수로 반올림해서 31개 모두 같다
     await T.eq(`NovData.list.length`, 31, '상품 수'); await T.eq(`NovData.list.filter((p) => { const real = Math.abs(p.p[1] / (p.p[0] - p.p[1]) * 100), digits = Math.max(1, (String(p.p[2]).split('.')[1] || '').length); return Math.abs(real - Math.abs(p.p[2])) > 0.5 / 10 ** digits + 1e-9; }).map((p) => p.id + ' ' + p.p.join(' '))`, [], '퍼센트가 계산과 다른 상품');
+    // 상품 상세 기간(1주·3달·1년·5년 및 자주 보는 기간 1달·6달·올해·3년·상장 이후) 퍼센트 = 변동 금액 ÷ (현재가 - 변동 금액) 반올림 소수 첫째 자리
+    await T.eq(`(() => { const bad = []; for (const p of NovData.list) { const maxM = NovData.months(p), keys = ['1주', '3달', '1년', '5년', { t: '1달', m: 1 }, { t: '6달', m: 6 }, { t: '올해', m: 3.6 }, ...(maxM >= 36 ? [{ t: '3년', m: 36 }] : []), { t: '상장 이후', m: maxM }]; for (const k of keys) { const c = NovData.span(p, k, 358), chg = p.p[0] - c.was, want = (chg < 0 ? '-' : '+') + Math.abs(chg / c.was * 100).toFixed(1) + '%', got = c.text.match(/\\(([+-]?[\\d.]+%)\\)/)[1]; if (got !== want) bad.push(p.id + ' ' + (k.t || k) + ' ' + got + '≠' + want); } } return bad; })()`, [], '상세 기간 퍼센트가 금액 계산과 다른 상품');
     // 진짜로 눌러 열린 상세의 이름·가격
     for (const [screen, box, , label] of PLACES) {
       await T.c.ev(`Nov.go('${screen}')`); await T.settle(); const last = `[...document.querySelectorAll('[data-screen="${screen}"] ${box}')].filter((e) => !e.hidden)[1]`, want = await T.c.ev(`((b) => [NovData.byName(b.dataset.item || b.querySelector('[data-fav]').dataset.fav).n, b.querySelector('.product-price, .pick-price, .wt-price, .watch-price .t-20s').textContent])(${last})`);
@@ -950,17 +960,17 @@ export const SCENES = {
     // [화면, 도구 막대가 빠진 보이는 높이, 그려진 막대의 윗변(키보드 위 57), 새 아이콘이면 상태바]
     for (const [height, seen, bar, top0 = 0] of [[844, 448, 459, 47], [874, 471, 482, 62], [797, 401, 412], [873, 459, 470], [647, 319, 330]]) {
       await T.c.size(w, height); await T.open('ai'); await T.c.ev(phone); await iphone(T, top0);
-      await T.tap('.ai-ask'); await T.at('ai-chat'); await T.eq(typing, 'aic-input', `${height} 들어가면 바로 칠 수 있음`); await T.eq(place('.aic-ask'), [439 + top0, 487 + top0], `${height} 키보드가 뜨기 전 자리`);
+      await T.tap('.ai-ask'); await T.at('ai-chat'); await T.eq(typing, 'aic-input', `${height} 들어가면 바로 칠 수 있음`); await T.eq(place('.aic-ask'), [height - 152, height - 104], `${height} 키보드가 뜨기 전 자리`);
       await keyboard(seen); const [[top, end], [, chips]] = await T.c.ev(`[${place('.aic-ask')}, ${place('.talk-more')}]`);
       await T.eq(`${end} <= ${bar} && ${top} >= ${chips}`, true, `${height} 입력창 ${top}~${end} 이 질문(${chips})과 도구 막대(${bar}) 사이`); await T.shot(`ios-keyboard-${height}`);
       await keyboard(seen + 68); await T.eq(`${place('.aic-ask')}[0] + 36 <= ${bar}`, true, `${height} 막대가 보이는 높이에서 안 빠져도 치는 글자가 보임`);
     }
-    await T.c.size(w, 797); await keyboard(401); await T.c.ev(`document.activeElement.blur()`); await keyboard(797); await T.c.ev(`document.querySelector('[data-screen="ai-chat"]').scrollTop = 0`); await T.eq(place('.aic-ask'), [439, 487], '키보드를 내리면 제자리');
-    await T.c.ev(`document.querySelector('.aic-input').focus({ preventScroll: true })`); await keyboard(401, 262); await T.eq(place('.aic-ask'), [439, 487], '아이폰이 화면을 밀어 올렸으면(직접 누름) 그대로');
+    await T.c.size(w, 797); await keyboard(401); await T.c.ev(`document.activeElement.blur()`); await keyboard(797); await T.c.ev(`document.querySelector('[data-screen="ai-chat"]').scrollTop = 0`); await T.eq(place('.aic-ask'), [645, 693], '키보드를 내리면 제자리');
+    await T.c.ev(`document.querySelector('.aic-input').focus({ preventScroll: true })`); await keyboard(401, 396); await T.eq(place('.aic-ask'), [645, 693], '아이폰이 화면을 밀어 올렸으면(직접 누름) 그대로');
     await keyboard(401); await T.type('.aic-input', 'ETF가 뭐예요?'); await T.enter(); await keyboard(797); await T.has('ETF가 뭐예요?');
-    await T.eq(`[${typing}, document.querySelector('.aic-ask').style.length, innerHeight - ${place('.talk-dock')}[1]]`, ['talk-me', 0, 0], '묻고 나면 키보드가 내려가고 입력창은 바닥');
+    await T.eq(`[${typing}, document.querySelector('.aic-ask').style.length, document.querySelector('.aic-sheet').style.length, innerHeight - ${place('.talk-dock')}[1]]`, ['talk-me', 0, 0, 0], '묻고 나면 키보드가 내려가고 입력창은 바닥');
     // 안드로이드·PC(navigator.standalone 없음): 보이는 높이가 줄어도 그대로
-    await T.open('ai'); await T.tap('.ai-ask'); await T.at('ai-chat'); await keyboard(401); await T.eq(place('.aic-ask'), [485, 533], '안드로이드·PC 는 그대로');
+    await T.open('ai'); await T.tap('.ai-ask'); await T.at('ai-chat'); await keyboard(401); await T.eq(place('.aic-ask'), [645, 693], '안드로이드·PC 는 그대로');
     await T.c.size(w, h);
   },
   아이폰_상태바1: statusBar(0, 0), 아이폰_상태바2: statusBar(1, 0), 아이폰_상태바3: statusBar(2, 0),
