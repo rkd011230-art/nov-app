@@ -33,7 +33,7 @@
 .br-summary { margin: 49px 16px 0; color: #000; }
 .br-summary p { position: relative; white-space: pre; }
 .br-summary p + p { margin-top: 1px; }
-.br-summary em { color: #2d8fff; }
+.br-summary em { color: var(--brand); }
 .br-summary img { position: absolute; top: 4px; }
 
 /* 카드 묶음: 맨 위 카드 한 장 + 뒤에 기울어진 회색 카드. 회색 카드는 남은 소식이 셋보다 적으면 그만큼 빠진다

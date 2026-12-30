@@ -82,7 +82,7 @@
   -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px);
 }
 .ov-pill--52 span {
-  background: linear-gradient(90deg, #2b8eff 8.621%, #1a5599 93.103%);
+  background: linear-gradient(90deg, var(--brand) 8.621%, #1a5599 93.103%);
   -webkit-background-clip: text; background-clip: text;
   color: transparent;
 }
@@ -284,7 +284,7 @@
 .ovm-name { left: 72px; top: 56px; color: var(--text-body); opacity: 0.5; white-space: nowrap; }
 .ovm-greet { left: 72px; top: 70px; color: var(--text-body); white-space: nowrap; }
 .ovm-greet em {
-  background: linear-gradient(90deg, #2b8eff 0%, #1a5599 146.76%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  background: linear-gradient(90deg, var(--brand) 0%, #1a5599 146.76%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .ovm-bell { right: 61px; top: 53px; }
 .ovm-menu { right: 13px; top: 53px; }

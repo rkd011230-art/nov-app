@@ -487,7 +487,7 @@ export const SCENES = {
     const at = (name) => `document.querySelector('[data-screen="${name}"]')`, saved = (name) => `(() => { const b = ${at(name)}.querySelector('[data-act="save"]'); return [b.textContent, b.getAttribute('aria-pressed')]; })()`, OFF = ['저장하기', 'false'], ON = ['저장했어요', 'true'];
     await T.open(); await T.tap('미국의 셧다운 여파'); await T.at('column-shutdown'); const y = await T.c.ev(`${at('home')}.scrollTop`);
     await T.has('정부는 멈췄지만 기업은 그대로 일하고 있어요', '하루에 3% 내렸어요.', '앞일을 알기 어려워진 불안이 먼저', '첫째, 왜 내렸나', '둘째, 왜 나스닥인가', '마지막, 내 투자', '지난 한 주 동안 1.2% 올랐어요', '이런 날, 용선님은 어떻게 하실 건가요?'); await T.not('김두선', '다주택');
-    await T.eq(`${at('column-shutdown')}.querySelector('.pair').innerHTML === ${at('index-sp500')}.querySelector('.pair').innerHTML`, true, '관련 상품이 S&P500 화면의 두 카드와 같음'); await T.shot('column-shutdown');
+    await T.eq(`${at('column-shutdown')}.querySelector('.pair').innerHTML.replace(/ loading="lazy"/g, '') === ${at('index-sp500')}.querySelector('.pair').innerHTML.replace(/ loading="lazy"/g, '')`, true, '관련 상품이 S&P500 화면의 두 카드와 같음'); await T.shot('column-shutdown');
     // 관련 상품은 자기 상세로 가고, 뒤로 오면 글의 보던 자리다
     for (const [i, id, price] of [[0, 'core-sp500', '28,005원'], [1, 'nova-noble', '3,540원']]) {
       const down = await T.c.ev(`(() => { ${at('column-shutdown')}.querySelectorAll('.product-link')[${i}].scrollIntoView({ block: 'center', behavior: 'instant' }); return ${at('column-shutdown')}.scrollTop; })()`);
@@ -899,7 +899,7 @@ export const SCENES = {
     }))`, [['#F04452', '0.12', '#EE0101 0.7,#FF0000 0', true, true, 152, 63], ['#F04452', '0.12', '#EE0101 0.7,#FF0000 0', true, true, 152, 63]], '위 카드의 그래프'); await T.shot('watch-tags');
   },
   async 탭바_아이콘(T) {
-    // 아이콘은 문서 안에 있어 따로 받지 않는다. 찍은 그림에서 아이콘 자리마다 제 색이 칠해졌는지도 센다(회색 #83878b · 켜진 탭 파랑 #2b8eff)
+    // 아이콘은 문서 안에 있어 따로 받지 않는다. 찍은 그림에서 아이콘 자리마다 제 색이 칠해졌는지도 센다(회색 #83878b · 켜진 탭 파랑 #006be5)
     for (const [name, on] of [['home', 0], ['news', 1], ['watch', 2], ['ai', 3], ['ai-chat', 3]]) {
       await T.open(name === 'home' ? '' : name); await T.settle();
       await T.eq(`[document.querySelectorAll('.tabs img').length, performance.getEntriesByType('resource').filter((e) => e.name.includes('/assets/tab/')).length]`, [0, 0], `${name} 아이콘 파일`);
@@ -912,7 +912,7 @@ export const SCENES = {
         return [...document.querySelectorAll('.screen:not(.is-hidden) .tabs svg')].map((e) => {
           const b = e.getBoundingClientRect(), d = g.getImageData(Math.round(b.left), Math.round(b.top), b.width, b.height).data;
           let gray = 0, blue = 0;
-          for (let i = 0; i < d.length; i += 4) { gray += near(d, i, [131, 135, 139]); blue += near(d, i, [43, 142, 255]); }
+          for (let i = 0; i < d.length; i += 4) { gray += near(d, i, [131, 135, 139]); blue += near(d, i, [0, 107, 229]); }
           return b.width + (Math.max(gray, blue) < 40 ? ' 빔' : blue > gray ? ' 파랑' : ' 회색');
         });
       })()`, [28, 28, 24, 28, 32].map((size, i) => `${size} ${i === on ? '파랑' : '회색'}`), `${name} 아이콘`);
@@ -986,5 +986,134 @@ export const SCENES = {
     await T.open('list'); await iphone(T, 62);
     await T.eq(`[...document.querySelectorAll('dialog')].filter((d) => { const x = d.appendChild(document.createElement('div')); x.style.height = '3000px'; d.style.animation = 'none'; d.showModal(); const top = d.getBoundingClientRect().top; d.close(); d.style.animation = ''; x.remove(); return top !== 62 + (d.matches('.sheet') ? 40 : 24); }).map((d) => d.id)`, [], '가장 길 때 상태바에 걸리는 창');
     await T.c.ev(`document.getElementById('dlg-filter').showModal()`); await T.settle(); const dim = await fromTop(T, 62, 'rgb(243, 244, 246)'); await T.eq(`${dim[0]} > 90`, true, `창이 열리면 상태바 뒤까지 어두움 ${dim[0]}`);
+  },
+  async 파랑_두_가지(T) {
+    // 강조 파랑은 놓인 바탕의 밝기로만 나눈다(2026-12-30): 밝은 곳 rgb(0, 107, 229), 어두운 곳 rgb(43, 142, 255). 옛 파랑 셋은 어디에도 없다
+    const HELPER = `(() => {
+      const LIGHT = 'rgb(0, 107, 229)', DARK = 'rgb(43, 142, 255)';
+      const OLD = new Set(['rgb(42, 122, 191)', 'rgb(45, 143, 255)', 'rgb(20, 84, 254)']);
+      const ALL = new Set([LIGHT, DARK, ...OLD]);
+      const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      const parse = (s) => { const m = s && s.match(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)(?:\\s*,\\s*([\\d.]+))?\\s*\\)/); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
+      const colorsIn = (s) => {
+        if (!s || s === 'none' || s === 'transparent') return [];
+        const out = [];
+        for (const m of s.matchAll(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)(?:\\s*,\\s*([\\d.]+))?\\s*\\)/g)) {
+          if (m[4] !== undefined && +m[4] === 0) continue;
+          const rgb = 'rgb(' + m[1] + ', ' + m[2] + ', ' + m[3] + ')';
+          if (ALL.has(rgb)) out.push(rgb);
+        }
+        return out;
+      };
+      const isDark = (el, selfOk) => {
+        for (let q = selfOk ? el : el.parentElement; q; q = q.parentElement) {
+          const cs = getComputedStyle(q);
+          const bg = parse(cs.backgroundColor);
+          if (bg && bg[3] >= 0.99) {
+            const rgb = 'rgb(' + bg[0] + ', ' + bg[1] + ', ' + bg[2] + ')';
+            if (q !== el || !ALL.has(rgb)) return lum(bg[0], bg[1], bg[2]) < 0.25;
+          }
+          if ((q !== el || (selfOk && cs.backgroundClip !== 'text')) && /gradient\\(/.test(cs.backgroundImage)) {
+            const stops = [...cs.backgroundImage.matchAll(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)(?:\\s*,\\s*([\\d.]+))?\\s*\\)/g)].map((m) => [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]]);
+            if (stops.length && stops.every((s) => s[3] >= 0.99 && !ALL.has('rgb(' + s[0] + ', ' + s[1] + ', ' + s[2] + ')'))) {
+              return stops.reduce((sum, s) => sum + lum(s[0], s[1], s[2]), 0) / stops.length < 0.25;
+            }
+          }
+        }
+        return false;
+      };
+      const tag = (e) => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\\s+/).slice(0, 2).join('.') : '');
+      window.__checkBlues = (root, label) => {
+        const wrong = [], old = []; let light = 0, dark = 0;
+        const test = (e, prop, val, selfOk) => {
+          for (const rgb of colorsIn(val)) {
+            if (OLD.has(rgb)) { old.push(label + ' ' + tag(e) + ' ' + prop + '=' + rgb); continue; }
+            const d = isDark(e, selfOk);
+            if (d ? rgb !== DARK : rgb !== LIGHT) wrong.push(label + ' ' + tag(e) + ' ' + prop + '=' + rgb + ' on ' + (d ? 'dark' : 'light'));
+            else if (d) dark++; else light++;
+          }
+        };
+        const checkStyle = (e, cs, pseudo) => {
+          const p = pseudo ? pseudo + ':' : '';
+          test(e, p + 'color', cs.color, true);
+          test(e, p + 'bg', cs.backgroundColor, !!pseudo);
+          test(e, p + 'bgImg', cs.backgroundImage, !!pseudo || cs.backgroundClip === 'text');
+          for (const s of ['Top', 'Right', 'Bottom', 'Left']) {
+            if (parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none') test(e, p + 'border' + s, cs['border' + s + 'Color'], true);
+          }
+          if (cs.boxShadow !== 'none') test(e, p + 'shadow', cs.boxShadow, !!pseudo || /inset/.test(cs.boxShadow));
+          if (!pseudo && e instanceof SVGElement) {
+            test(e, 'fill', cs.fill, false);
+            test(e, 'stroke', cs.stroke, false);
+            test(e, 'stopColor', cs.stopColor, false);
+          }
+        };
+        for (const e of [root, ...root.querySelectorAll('*')]) {
+          if (!e.getClientRects().length) continue;
+          const cs = getComputedStyle(e);
+          if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+          checkStyle(e, cs, '');
+          for (const ps of ['::before', '::after']) {
+            const pcs = getComputedStyle(e, ps);
+            if (pcs.content && pcs.content !== 'none' && pcs.visibility !== 'hidden' && +pcs.opacity > 0) checkStyle(e, pcs, ps);
+          }
+        }
+        return { wrong, old, light, dark };
+      };
+      return 1;
+    })()`;
+    await T.open();
+    for (let i = 0; i < 60 && await T.c.ev(`!!document.querySelector('.is-later')`); i++) await T.wait(100);
+    await T.c.ev(HELPER);
+    // 홈(접힘·펼침) · 송금 버튼(어두운 카드 위의 밝은 버튼) · 토스트
+    const run = async (expr) => T.c.ev(expr);
+    const wrong = [], old = [], darkAt = new Set(); let lightTotal = 0;
+    const merge = (label, r) => { wrong.push(...r.wrong); old.push(...r.old); lightTotal += r.light; if (r.dark > 0) darkAt.add(label); };
+    merge('home', await run(`__checkBlues(document.querySelector('[data-screen="home"]'), 'home-folded')`));
+    await T.eq(`(() => { const b = document.querySelector('.summary .btn--secondary'), c = getComputedStyle(b); return [c.backgroundColor, c.color, c.borderTopColor]; })()`, ['rgb(241, 247, 253)', 'rgb(0, 107, 229)', 'rgb(0, 107, 229)'], '홈 송금 버튼은 밝은 파랑');
+    await T.tap('투자 개요 펼치기');
+    merge('home', await run(`__checkBlues(document.querySelector('[data-screen="home"]'), 'home-unfolded')`));
+    await T.tap('#fav-home [data-fav], .watch-card [data-fav]'); await T.wait(250);
+    merge('toast', await run(`__checkBlues(document.querySelector('.toast'), 'toast')`));
+    await T.c.ev(`document.querySelector('.toast button').click()`); await T.wait(200);
+    // 모든 화면 119개(+ 상세의 상세정보 탭)
+    const all = await run(`(() => {
+      const wrong = [], old = [], dark = []; let light = 0;
+      for (const s of document.querySelectorAll('.screen')) {
+        const n = s.dataset.screen;
+        document.querySelectorAll('.screen').forEach((x) => { x.inert = x !== s; x.classList.toggle('is-hidden', x.inert); });
+        const r = __checkBlues(s, n);
+        wrong.push(...r.wrong); old.push(...r.old); light += r.light; if (r.dark > 0) dark.push(n);
+        if (n === 'detail') {
+          document.getElementById('dt-tab2').click();
+          const r2 = __checkBlues(s, 'detail-info');
+          wrong.push(...r2.wrong); old.push(...r2.old); light += r2.light; if (r2.dark > 0) dark.push('detail-info');
+          document.getElementById('dt-tab1').click();
+        }
+      }
+      return { wrong, old, light, dark };
+    })()`);
+    wrong.push(...all.wrong); old.push(...all.old); lightTotal += all.light; all.dark.forEach((d) => darkAt.add(d));
+    // AI 대화: 물은 뒤의 파란 말풍선과 막대
+    await T.open('ai-chat'); await T.c.ev(HELPER); await T.tap('가스터빈이 뭔지 궁금해'); await T.wait(1300);
+    merge('ai-chat-talk', await run(`__checkBlues(document.querySelector('[data-screen="ai-chat"]'), 'ai-chat-talk')`));
+    // 창과 시트
+    const dlgs = await run(`(() => {
+      const wrong = [], old = [], dark = []; let light = 0;
+      for (const id of ['dlg-order-buy', 'dlg-filter', 'dlg-theme', 'dlg-topic', 'dlg-span', 'dlg-confirm', 'dlg-photo', 'dlg-logout', 'dlg-cert', 'dlg-leave']) {
+        const d = document.getElementById(id); if (!d) continue;
+        d.style.animation = 'none'; d.showModal();
+        const r = __checkBlues(d, id);
+        d.close(); d.style.animation = '';
+        wrong.push(...r.wrong); old.push(...r.old); light += r.light; if (r.dark > 0) dark.push(id);
+      }
+      return { wrong, old, light, dark };
+    })()`);
+    wrong.push(...dlgs.wrong); old.push(...dlgs.old); lightTotal += dlgs.light; dlgs.dark.forEach((d) => darkAt.add(d));
+    await T.eq(JSON.stringify(wrong.slice(0, 10)), [], `바탕과 어긋난 파랑 ${wrong.length}건`);
+    await T.eq(JSON.stringify(old.slice(0, 10)), [], `옛 파랑 ${old.length}건`);
+    await T.eq(`${lightTotal} > 100`, true, `밝은 곳 파랑 확인 ${lightTotal}곳`);
+    await T.eq(JSON.stringify(['home', 'order-buy-done', 'order-sell-done', 'point-done', 'send-done', 'charge-done', 'link-done', 'toast'].filter((n) => !darkAt.has(n))), [], '어두운 곳 파랑이 실제로 있는 화면');
   },
 };

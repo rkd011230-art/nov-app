@@ -5,9 +5,11 @@
   --bg: #f3f4f6; /* 화면과 시트의 넓은 바탕 */
   --head-veil: linear-gradient(180deg, rgba(243, 244, 246, 0.95) 80%, rgba(243, 244, 246, 0.05) 100%); /* 머리(뒤로 줄)의 바탕: 화면 바탕이 아래로 옅어진다 */
   --card: #ffffff;
-  --brand: #2b8eff;
+  /* 강조 파랑은 둘뿐이고, 고르는 기준은 놓인 바탕 하나다(2026-12-30 사용자 결정). 쓸 때는 어디서나 --brand 로 적는다 */
+  --brand-on-light: #006be5; /* 밝은 곳: 흰 카드, 회색 화면, 시트, 창 */
+  --brand-on-dark: #2b8eff; /* 어두운 곳: 아래 한 규칙에 적힌 바탕 */
+  --brand: var(--brand-on-light);
   --brand-surface: #f1f7fd; /* 흰 카드 안의 강조 상자·테두리 버튼. 화면 바탕에는 쓰지 않는다 */
-  --brand-text: #2a7abf;
   --dark: #212c35;
   --dark-inner: #202c37;
   --text-title: #181d27;
@@ -30,6 +32,9 @@
   --ls: -0.02em;
   --ls-s: -0.01em;
 }
+
+/* 파랑이 놓이는 어두운 바탕. 새로 만들면 여기에 더한다 */
+.summary, .card-d, .card-in, .toast { --brand: var(--brand-on-dark); }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -239,8 +244,9 @@ em { font-style: normal; }
   box-shadow: inset 2px 2px 12.8px rgba(255, 255, 255, 0.2);
 }
 .btn--secondary {
+  --brand: var(--brand-on-light); /* 제 바탕이 밝다: 어두운 카드 위(홈의 '송금')에서도 밝은 곳이다 */
   background: var(--brand-surface);
-  color: var(--brand-text);
+  color: var(--brand);
   border: 1px solid var(--brand);
   box-shadow: inset 2px 2px 12.8px rgba(255, 255, 255, 0.2);
 }

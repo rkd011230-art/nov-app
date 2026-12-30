@@ -31,7 +31,7 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1251_5316" result="shape"/>
 </filter>
 <linearGradient id="paint0_linear_1251_5316" x1="93.5088" y1="73.0754" x2="97.1537" y2="169.405" gradientUnits="userSpaceOnUse">
-<stop stop-color="#2B8EFF"/>
+<stop stop-color="#006BE5"/>
 <stop offset="1" stop-color="#0441DC"/>
 </linearGradient>
 <clipPath id="clip0_1251_5316">

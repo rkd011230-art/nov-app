@@ -9,7 +9,7 @@
 <g filter="url(#s)"><path d="M4.03526 78.2532C1.8272 78.3223 0.0823418 80.1703 0.267481 82.3717C1.6539 98.8567 8.38483 114.444 19.4337 126.757C20.9091 128.401 23.4507 128.398 25.015 126.838L37.8566 114.034C39.4209 112.474 39.4105 109.951 37.981 108.266C31.5652 100.707 27.5474 91.4028 26.4443 81.5496C26.1985 79.3542 24.3691 77.6166 22.161 77.6857L4.03526 78.2532Z" fill="url(#p)"/></g>
 <path d="M4.03526 78.2532C1.8272 78.3223 0.0823418 80.1703 0.267481 82.3717C1.6539 98.8567 8.38483 114.444 19.4337 126.757C20.9091 128.401 23.4507 128.398 25.015 126.838L37.8566 114.034C39.4209 112.474 39.4105 109.951 37.981 108.266C31.5652 100.707 27.5474 91.4028 26.4443 81.5496C26.1985 79.3542 24.3691 77.6166 22.161 77.6857L4.03526 78.2532Z" fill="url(#p)"/>
 <defs>
-<linearGradient id="p" x1="38" y1="12" x2="22" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#0441DC"/><stop offset="1" stop-color="#2B8EFF"/></linearGradient>
+<linearGradient id="p" x1="38" y1="12" x2="22" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#0441DC"/><stop offset="1" stop-color="#006BE5"/></linearGradient>
 <filter id="s" x="-24" y="-20" width="200" height="200" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>

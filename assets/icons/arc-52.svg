@@ -17,7 +17,7 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1945_6934" result="shape"/>
 </filter>
 <linearGradient id="paint0_linear_1945_6934" x1="84.7401" y1="15.3884" x2="48.1483" y2="92.455" gradientUnits="userSpaceOnUse">
-<stop stop-color="#2B8EFF"/>
+<stop stop-color="#006BE5"/>
 <stop offset="1" stop-color="#0441DC"/>
 </linearGradient>
 <filter id="filter0_d_1945_6934_sh" x="0" y="0" width="100.416" height="97.0605" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">

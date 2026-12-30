@@ -41,7 +41,6 @@
 .t-20s.c-sub { color: var(--text-sub-l); }
 .c-brand { color: var(--brand); }
 .c-chip { color: var(--text-badge); }
-.c-link { color: var(--brand-text); }
 .c-ondark { color: var(--text-ondark); }
 .c-white { color: #fff; }
 .c-dim { color: #c7cdd4; }
@@ -267,7 +266,7 @@ button.card { text-align: left; }
 .split { --p: 57%; height: 56px; }
 .split-life, .split-inv { top: 6px; height: 44px; }
 .split-life { left: 0; width: var(--p); border-radius: 12px 0 0 12px; background: #e0e3eb; }
-.split-inv { left: var(--p); right: 0; border-radius: 0 12px 12px 0; background: linear-gradient(90deg, #8fc0ff, #2b8eff); }
+.split-inv { left: var(--p); right: 0; border-radius: 0 12px 12px 0; background: linear-gradient(90deg, #8fc0ff, var(--brand)); }
 .split-tl, .split-ti { top: 19px; overflow: hidden; text-align: center; }
 .split-tl { left: 0; width: var(--p); color: var(--text-badge); }
 .split-ti { left: var(--p); right: 0; color: #fff; }
