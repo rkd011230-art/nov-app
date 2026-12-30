@@ -1,8 +1,8 @@
 /* 99 뉴스 — Figma 360 `1877:3713` / 393 `1979:8031`
    393 시안은 종목 헤더가 한 줄(이름 · 점 · 설명), 360 시안은 두 줄 → 393px 부터 한 줄로 바꾼다.
-   나머지는 왼쪽 16 고정, 검색창만 늘어남, 지수 카드·칩 줄은 가로 스크롤. 화면 높이 360 2413 / 393 2305 (탭바 때문에 60 늘림) */
+   나머지는 왼쪽 16 고정, 검색창만 늘어남, 지수 카드·칩 줄은 가로 스크롤. 화면 높이 360 2482 / 393 2374 (탭바 때문에 60, 떠 있는 버튼 때문에 69 늘림) */
 
-.nw { background: var(--bg); padding-bottom: calc(104px + var(--safe-bottom)); } /* 2026-11-09 탭바 자리 +60 (Figma 도 늘림) */
+.nw { background: var(--bg); padding-bottom: calc(173px + var(--safe-bottom)); } /* 2026-11-09 탭바 자리 +60, 12-30 떠 있는 버튼 자리 +69 (Figma 도 늘림) */
 
 /* ── 머리 (0~124) ─────────────────────────── */
 .nw-head { position: relative; height: calc(124px + var(--top-shift)); }
@@ -109,6 +109,12 @@
 .nw-hot {
   height: 16px; margin-top: 1px; padding: 0 3px; border-radius: 4px; background: #e2d2d2;
   font-size: 11px; line-height: 16px; font-weight: 600; color: #a64343;
+}
+
+/* 일일브리핑 확인하기: 탭바 위 24 에 탭바와 똑같이 떠 있다(css/tabbar.css 의 .tabs--fixed). 852 높이에서 위 691. 테두리는 안쪽 그림자라 크기가 늘지 않는다 */
+.nw-brief {
+  position: fixed; left: 50%; bottom: 116px; z-index: 6; translate: -50% 0; height: 45px; padding: 0 17px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 2px 2px 12.8px rgba(255, 255, 255, 0.2), 0 0 4.2px rgba(0, 0, 0, 0.1);
 }
 
 /* 393 부터: 종목 헤더 한 줄 (이름 · 점 · 설명), 설명은 짧은 문구 */

@@ -268,6 +268,37 @@ export const SCENES = {
     await T.tap('배당귀족 편입'); await T.at('briefing'); await T.has('7위', '올해도 배당 인상 행진'); await T.back(); await T.tap('금리'); await T.tap('주제 더 보기'); await T.eq(`document.querySelector('#dlg-topic [aria-pressed="true"]').textContent`, '금리', '고른 것을 이어받음'); await T.tap('전체 보기'); await T.at('news'); await T.eq(rows, 15, '전체 보기');
     await T.tap('금리'); await T.c.ev(`Nov.go('help')`); await T.settle(); await T.tap('분배금은 언제 들어오나요?'); await T.at('help-answer'); await T.back(); await T.back(); await T.at('news'); await T.eq(rows, 3, '다른 화면에 다녀와도 그대로');
   },
+  async 뉴스_브리핑_버튼(T) {
+    // 탭바 위 24 에 떠 있는 '일일브리핑 확인하기'. 시안과 같은 852 높이에서 위 691
+    await T.open(); const [w, h] = await T.c.ev(`[innerWidth, innerHeight]`), news = `document.querySelector('[data-screen="news"]')`, y = `Math.round(${news}.scrollTop)`, rank = `document.querySelector('.br-card:not([hidden]) .br-rank').textContent`;
+    const place = `(() => { const b = document.querySelector('.nw-brief').getBoundingClientRect(), t = ${news}.querySelector('.tabs').getBoundingClientRect(); return [b.top, b.height, t.top - b.bottom, Math.abs(b.left + b.width / 2 - innerWidth / 2) < 0.6]; })()`;
+    // T.tap 은 누를 것을 화면 가운데로 부르느라 뉴스를 민다 → 떠 있는 버튼은 보이는 자리를 그대로 누른다
+    const spot = `(() => { const b = document.querySelector('.nw-brief').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`;
+    const press = async () => { await T.settle(); await T.c.press(...await T.c.ev(spot)); await T.wait(30); await T.settle(); };
+    await T.c.size(w, 852); await T.open(); await T.eq(`[...document.querySelectorAll('.nw-brief')].map((e) => e.closest('.screen').dataset.screen)`, ['news'], '뉴스에만 있음');
+    await T.tap('[data-tab][href="#/news"]'); await T.at('news'); await T.eq(place, [691, 45, 24, true], '위 · 높이 · 탭바와 사이 · 가운데'); await T.shot('news-brief');
+    for (let i = 0; i < 60 && (await T.c.ev(`!!${news}.querySelector('.is-later')`)); i++) await T.wait(50); // 처음 연 뉴스의 아래쪽이 다 열릴 때까지
+    await T.c.ev(`${news}.scrollTop = 700`); await T.wait(60); await T.eq(place, [691, 45, 24, true], '밀어도 그 자리'); await T.eq(y, 700, '아래로 밀림');
+    await press(); await T.at('briefing'); await T.eq(rank, '1위'); await T.stack('home', 'news', 'briefing'); await T.back(); await T.at('news'); await T.eq(y, 700, '보던 자리');
+    await T.tap('메타, 월스트리트'); await T.eq(rank, '4위'); await T.back(); await press(); await T.eq(rank, '1위', '4위를 보고 와도 1위부터'); await T.back(); await T.at('news');
+    // 화면이 밀려 나갈 때 탭바와 함께 움직인다(누른 뒤 0.3초 동안 프레임마다)
+    const apart = await T.c.ev(`new Promise((done) => { const a = document.querySelector('.nw-brief'), t = ${news}.querySelector('.tabs'), off = () => { const x = a.getBoundingClientRect(), z = t.getBoundingClientRect(); return [x.left - z.left, x.top - z.top]; }, was = off(), left = a.getBoundingClientRect().left; let far = 0, moved = 0; a.click(); (function look() { const now = off(); far = Math.max(far, Math.abs(now[0] - was[0]), Math.abs(now[1] - was[1])); moved = Math.max(moved, left - a.getBoundingClientRect().left); if (Nov.moving()) requestAnimationFrame(look); else done([Math.round(far), moved > 20]); })(); })`);
+    await T.eq(JSON.stringify(apart), [0, true], '탭바와 벌어진 거리 · 움직였는지'); await T.at('briefing'); await T.back(); await T.at('news');
+    // 맨 끝까지 밀면 마지막 소식이 버튼 위로 다 올라온다
+    for (const height of [852, 568]) {
+      await T.c.size(w, height); await T.wait(80); await T.c.ev(`${news}.scrollTop = 99999`); await T.wait(80);
+      await T.eq(`(() => { const e = [...document.querySelectorAll('.nw-item')].filter((e) => e.getClientRects().length).pop(), b = e.querySelector('img').getBoundingClientRect(); return [document.querySelector('.nw-brief').getBoundingClientRect().top - b.bottom, e.contains(document.elementFromPoint(b.left + b.width / 2, b.bottom - 2))]; })()`, [32, true], `${height} 마지막 소식과 버튼 사이`); await T.shot(`news-end-${height}`);
+    }
+    // 소식이 없을 때: 낮은 휴대폰에서도 '모두 보기' 를 누를 수 있다
+    for (const height of [852, 780, 667, 568]) {
+      await T.c.size(w, height); await T.open('news'); await T.tap('금리'); await T.tap('.nw-hold', 2); await T.has('METU에는 금리 소식이 아직 없어요.'); await T.shot(`news-none-${height}`);
+      await T.tap('금리 소식 모두 보기'); await T.eq(`[...document.querySelectorAll('#news-list li')].filter((e) => e.getClientRects().length).length`, 3, `${height} 모두 보기`); await T.at('news');
+    }
+    // 주제 시트와 어둠이 버튼을 덮는다
+    await T.c.size(w, 852); await T.open('news'); const [bx, by] = await T.c.ev(spot);
+    await T.tap('주제 더 보기'); await T.at('news + dlg-topic'); await T.eq(`document.elementFromPoint(${bx}, ${by}).closest('dialog')?.id`, 'dlg-topic', '버튼 자리 위에 시트'); await T.shot('news-brief-sheet'); await T.c.press(bx, by); await T.settle(); await T.eq('Nov.current()', 'news', '시트가 열리면 안 눌림');
+    await T.c.size(w, h);
+  },
   async 지수_상세(T) {
     await T.open('news'); await T.tap('a[href="#/index-kosdaq"]'); await T.at('index-kosdaq'); await T.has('어제보다 -19.16 (-1.6%)', '알테오젠', '바이오 28%'); await T.tap('CoRE 코스닥150'); await T.at('detail'); await T.back(); await T.at('index-kosdaq'); await T.tap('1년'); await T.eq(`[...document.querySelectorAll('[data-screen="index-kosdaq"] .idx-period [aria-pressed="true"]')].map((b) => b.textContent.trim()).join()`, '1년'); await T.back(); await T.at('news');
     await T.tap('a[href="#/index-sp500"]'); await T.at('index-sp500'); await T.has('7,126.06', '어제보다 -43.01 (-0.6%)', '어제 7,169.07', '밤 10시 30분에 열려요', '캐터필러'); await T.back(); await T.at('news'); await T.stack('news');
