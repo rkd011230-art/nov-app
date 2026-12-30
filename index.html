@@ -3015,6 +3015,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           <span class="prog mt-2"><i style="width:50%" data-bar="q-count"></i></span>
           <p class="t-13m c-sub mt-10 one">나머지를 답하면 추천이 더 정확해져요.</p>
           <button class="btn btn--full btn--secondary t-14m mt-12" type="button" data-act="q-resume">이어서 답하기</button>
+          <a class="btn btn--full btn--subtle t-14m mt-8" href="#/survey-sheet">지금까지 답한 내용 보기<img class="go" src="assets/icons/go-18.svg" width="16" height="16" alt=""></a>
         </div>
         <div class="card mt-12 pt-8 pr-16 pb-16 pl-16" data-when="after" hidden>
           <div class="row-x ai-c">
@@ -4477,18 +4478,25 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
         <h1 class="sub-title">답한 내용 확인서</h1>
-        <p class="sub-desc">확인한 답변을 그대로 보관하고 있어요.</p>
+        <p class="sub-desc" data-bind="sh-desc">확인한 답변을 그대로 보관하고 있어요.</p>
         <div class="card mt-24 pt-14 pr-16 pb-16">
           <div class="row-x">
-            <div class="mt-7 fit"><p class="t-13m c-sub one">확인 완료</p><p class="t-20s c-title mt-4 one">투자 성향 설문</p><p class="t-13m c-sub mt-3 one">답변 20개 · 적극투자형</p></div>
+            <div class="mt-7 fit"><p class="t-13m c-sub one" data-bind="sh-badge">확인 완료</p><p class="t-20s c-title mt-4 one">투자 성향 설문</p><p class="t-13m c-sub mt-3 one" data-bind="sh-sum">답변 20개 · 적극투자형</p></div>
             <img class="art ml-auto" src="assets/art/survey.webp" width="68" height="68" alt="" loading="lazy">
           </div>
           <hr class="ln mt-18 mr-4">
-          <div class="row-x mt-13 mr-4 ai-c"><span class="t-14m c-sub">확인한 날</span><span class="t-14m c-title ml-auto">2026. 4. 20</span></div>
-          <div class="row-x mt-8 mr-4 ai-c"><span class="t-14m c-sub">확인 방법</span><span class="t-14m c-title ml-auto">노브 인증서</span></div>
-          <div class="row-x mt-8 mr-4 ai-c"><span class="t-14m c-sub">다시 확인할 날</span><span class="t-14m c-title ml-auto">2027. 4. 20</span></div>
+          <div class="part" data-sheet="done">
+            <div class="row-x mt-13 mr-4 ai-c"><span class="t-14m c-sub">확인한 날</span><span class="t-14m c-title ml-auto">2026. 4. 20</span></div>
+            <div class="row-x mt-8 mr-4 ai-c"><span class="t-14m c-sub">확인 방법</span><span class="t-14m c-title ml-auto">노브 인증서</span></div>
+            <div class="row-x mt-8 mr-4 ai-c"><span class="t-14m c-sub">다시 확인할 날</span><span class="t-14m c-title ml-auto">2027. 4. 20</span></div>
+          </div>
+          <div class="part" data-sheet="ing" hidden>
+            <div class="row-x mt-13 mr-4 ai-c"><span class="t-14m c-sub">진행 상태</span><span class="t-14m c-title ml-auto" data-bind="sh-prog">10문항 답변 완료</span></div>
+            <div class="row-x mt-8 mr-4 ai-c"><span class="t-14m c-sub">남은 문항</span><span class="t-14m c-title ml-auto" data-bind="sh-left">아직 답하지 않은 10문항</span></div>
+            <div class="mt-14 mr-4"><button class="btn btn--full btn--secondary t-14m" type="button" data-act="q-resume">이어서 답하기</button></div>
+          </div>
         </div>
-        <p class="t-12m c-sub mt-10 one">그날이 되면 달라진 곳이 없는지 다시 여쭤볼게요.</p>
+        <p class="t-12m c-sub mt-10" data-bind="sh-note">그날이 되면 달라진 곳이 없는지 다시 여쭤볼게요.</p>
         <h2 class="t-18s c-title mt-38 one">답한 내용</h2>
         <ul class="card rows mt-12">
           <li>
@@ -4496,7 +4504,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <span class="row-x ai-c">
                 <img class="art" src="assets/art/coin.webp" width="34" height="34" alt="" loading="lazy">
                 <span class="t-16s c-title ml-8">수입과 재산</span>
-                <span class="t-13m c-sub ml-auto">6개</span>
+                <span class="t-13m c-sub ml-auto" data-doc-cnt="1-6">6개</span>
                 <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
               </span>
             </button>
@@ -4514,7 +4522,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <span class="row-x ai-c">
                 <img class="art" src="assets/art/compass.webp" width="34" height="34" alt="" loading="lazy">
                 <span class="t-16s c-title ml-8">목적과 기간</span>
-                <span class="t-13m c-sub ml-auto">5개</span>
+                <span class="t-13m c-sub ml-auto" data-doc-cnt="7-11">5개</span>
                 <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
               </span>
             </button>
@@ -4531,7 +4539,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <span class="row-x ai-c">
                 <img class="art" src="assets/art/gauge.webp" width="34" height="34" alt="" loading="lazy">
                 <span class="t-16s c-title ml-8">오르내림을 견디는 정도</span>
-                <span class="t-13m c-sub ml-auto">3개</span>
+                <span class="t-13m c-sub ml-auto" data-doc-cnt="12-14">3개</span>
                 <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
               </span>
             </button>
@@ -4546,7 +4554,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <span class="row-x ai-c">
                 <img class="art" src="assets/art/gift.webp" width="34" height="34" alt="" loading="lazy">
                 <span class="t-16s c-title ml-8">받는 방식과 관심 분야</span>
-                <span class="t-13m c-sub ml-auto">2개</span>
+                <span class="t-13m c-sub ml-auto" data-doc-cnt="15-16">2개</span>
                 <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
               </span>
             </button>
@@ -4560,7 +4568,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <span class="row-x ai-c">
                 <img class="art" src="assets/art/book.webp" width="34" height="34" alt="" loading="lazy">
                 <span class="t-16s c-title ml-8">아는 정도와 경험</span>
-                <span class="t-13m c-sub ml-auto">4개</span>
+                <span class="t-13m c-sub ml-auto" data-doc-cnt="17-20">4개</span>
                 <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
               </span>
             </button>
@@ -6523,6 +6531,14 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               </a>
             </li>
             <li class="ln-t">
+              <a class="row pb-13" href="#/pin-forgot">
+                <span class="row-x ai-c">
+                  <span class="fit blk"><span class="t-16s c-title blk one">간편 비밀번호를 잊었어요</span><span class="t-13m c-sub blk mt-1 one">본인 확인 뒤 새로 설정해요</span></span>
+                  <img class="go ml-auto" src="assets/icons/go-18.svg" width="18" height="18" alt="">
+                </span>
+              </a>
+            </li>
+            <li class="ln-t">
               <div class="row pr-20 pb-13">
                 <div class="row-x ai-c">
                   <div class="fit"><p class="t-16s c-title one">큰 주문은 한 번 더 확인</p><p class="t-13m c-sub mt-1 one">10만원이 넘는 주문일 때</p></div>
@@ -7007,6 +7023,15 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <span class="row-x ai-c">
                 <img class="art" src="assets/art/mail.webp" width="34" height="34" alt="" loading="lazy">
                 <span class="ml-8 fit blk"><span class="t-16s c-title blk one">이메일 문의</span><span class="t-13m c-sub blk mt-1 one">하루 안에 답장해요</span></span>
+                <img class="go ml-auto" src="assets/icons/go-18.svg" width="18" height="18" alt="">
+              </span>
+            </a>
+          </li>
+          <li class="ln-t ln-58">
+            <a class="row pl-16 pb-13" href="#/privacy-officer">
+              <span class="row-x ai-c">
+                <img class="art" src="assets/art/shield.webp" width="34" height="34" alt="" loading="lazy">
+                <span class="ml-8 fit blk"><span class="t-16s c-title blk one">개인정보 담당자 문의</span><span class="t-13m c-sub blk mt-1 one">개인정보 처리·권리 관련 상담</span></span>
                 <img class="go ml-auto" src="assets/icons/go-18.svg" width="18" height="18" alt="">
               </span>
             </a>
@@ -8494,8 +8519,8 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
       <div class="app sub sub--top">
         <div class="top-veil" aria-hidden="true"></div>
         <img class="art mt-28 ml-6" src="assets/art/done.webp" width="88" height="88" alt="" loading="lazy">
-        <h1 class="t-24s c-title mt-6 one">파일을 만들기 시작했어요</h1>
-        <p class="t-14m c-sub mt-2 one">1분쯤 걸려요. 다 되면 알림으로 알려드려요.</p>
+        <h1 class="t-24s c-title mt-6 one" data-bind="fl-title">파일을 만들기 시작했어요</h1>
+        <p class="t-14m c-sub mt-2" data-bind="fl-desc">1분쯤 걸려요. 다 되면 알림으로 알려드려요.</p>
         <ul class="card rows mt-25">
           <li>
             <div class="row pl-16 pb-13">
@@ -8510,15 +8535,19 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           </li>
           <li class="ln-t ln-58">
             <div class="row pl-16 pb-13">
-              <div class="row-x fit ai-c">
+              <div class="row-x ai-c">
                 <img class="art" src="assets/art/bell.webp" width="34" height="34" alt="" loading="lazy">
-                <div class="ml-8 fit"><p class="t-16s c-title one">다 되면 알림을 보내요</p><p class="t-13m c-sub mt-1 one">알림을 누르면 파일을 받을 수 있어요</p></div>
+                <div class="ml-8 f1"><p class="t-16s c-title one" data-bind="fl-bell-t">다 되면 알림을 보내요</p><p class="t-13m c-sub mt-1" data-bind="fl-bell-d">알림을 누르면 파일을 받을 수 있어요</p></div>
               </div>
             </div>
           </li>
         </ul>
         <p class="t-12m c-sub mt-10 one">파일 형식은 <span data-bind="fl-type">PDF예요</span>.</p>
-        <div class="foot"><a class="btn btn--primary t-14m f1" href="#/rights" data-back>확인</a></div>
+        <div class="foot">
+          <a class="btn btn--primary t-14m f1" href="#/rights" data-back data-file-state="wait">확인</a>
+          <a class="btn btn--secondary t-14m w-88" href="#/rights" data-back data-file-state="ready" hidden>나중에</a>
+          <a class="btn btn--primary t-14m f1" href="#/my-file-get" data-file-state="ready" hidden>지금 바로 파일 받기</a>
+        </div>
       </div>
     </section>
     <!-- @end my-file-done -->

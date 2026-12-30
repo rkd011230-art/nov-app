@@ -403,7 +403,7 @@
   function keepAnswers() {
     Q.kept = answers();
     for (var n = 1; n <= LAST; n++) Q.answered[n] = true;
-    fillAnswers('data-doc', Q.kept);
+    drawSheet();
     drawLikes(Q.kept);
     drawRedo();
   }
@@ -474,7 +474,38 @@
       if (s.n) all('i', one('[data-s="n"]', card)).forEach(function (dot, k) { dot.classList.toggle('is-on', k < s.n); });
     });
   }
+  function drawSheet() {
+    var done = !!Q.kept;
+    var now = Q.kept || answers();
+    var count = done ? LAST : Object.keys(Q.answered).length;
+    var remain = LAST - count;
+    var root = screen('survey-sheet');
+    bind('sh-desc', done ? '확인한 답변을 그대로 보관하고 있어요.' : '지금까지 답한 내용을 먼저 확인할 수 있어요.');
+    bind('sh-badge', done ? '확인 완료' : '작성 중');
+    bind('sh-sum', done ? '답변 20개 · 적극투자형' : '답변 ' + count + '개 · ' + (remain ? remain + '개 남음' : '확인 전'));
+    bind('sh-prog', count + '문항 답변 완료');
+    bind('sh-left', remain ? '아직 답하지 않은 ' + remain + '문항' : '모두 답했어요');
+    bind('sh-note', done
+      ? '그날이 되면 달라진 곳이 없는지 다시 여쭤볼게요.'
+      : remain
+        ? count + '문항 답변 완료 · 아직 답하지 않은 ' + remain + '문항이 있어요.'
+        : '20문항을 모두 답했어요. 확인을 마치면 확인서가 완성돼요.');
+    all('[data-sheet]', root).forEach(function (el) { el.hidden = (el.getAttribute('data-sheet') === 'done') !== done; });
+    all('[data-doc-cnt]', root).forEach(function (el) {
+      var r = el.getAttribute('data-doc-cnt').split('-').map(Number);
+      var total = r[1] - r[0] + 1, got = 0;
+      for (var n = r[0]; n <= r[1]; n++) if (done || Q.answered[n]) got += 1;
+      write(el, done ? total + '개' : got + '/' + total + '개');
+    });
+    all('[data-doc]', root).forEach(function (el) {
+      var n = Number(el.getAttribute('data-doc'));
+      var has = done || !!Q.answered[n];
+      write(el, has ? now[n].t : '답하기 전');
+      look(el, has, 'c-title', 'c-sub');
+    });
+  }
   ENTER.propensity = drawProfile;
+  ENTER['survey-sheet'] = drawSheet;
   ENTER['survey-review'] = function () { Q.fix = null; fillAnswers('data-ans', answers()); };
 
   /* ── 구매 · 판매 주문 (b 구매, s 판매) ── */
@@ -1720,10 +1751,24 @@
   };
 
   /* ── 파일: 내 정보 내려받기 · 약관과 상품 문서 ── */
-  var FILE = { list: [], excel: false };
+  var FILE = { list: [], excel: false, ready: false, timer: 0 };
   var SHORT = ['가입 정보', '설문', '투자와 주문', '포인트와 잔돈', '연결한 곳 정보'];
 
+  function drawFileDone() {
+    var on = FILE.ready;
+    bind('fl-title', on ? '파일이 준비됐어요' : '파일을 만들기 시작했어요');
+    bind('fl-desc', on ? '지금 바로 내려받거나 나중에 알림에서 받을 수 있어요.' : '1분쯤 걸려요. 다 되면 알림으로 알려드려요.');
+    bind('fl-bell-t', on ? '파일 생성이 끝났어요' : '다 되면 알림을 보내요');
+    bind('fl-bell-d', on ? '지금 바로 받거나 알림에서도 다시 열 수 있어요' : '알림을 누르면 파일을 받을 수 있어요');
+    all('[data-file-state]', screen('my-file-done')).forEach(function (el) {
+      el.hidden = (el.getAttribute('data-file-state') === 'ready') !== on;
+    });
+  }
+  ENTER['my-file-done'] = drawFileDone;
+
   ACT['file-make'] = function () {
+    clearTimeout(FILE.timer);
+    FILE.ready = false;
     var boxes = all('[data-picks="file"] [role="checkbox"]');
     FILE.list = picked('file').map(function (b) { return boxes.indexOf(b); });
     FILE.excel = one('[data-file-type]').lastElementChild.getAttribute('aria-pressed') === 'true';
@@ -1741,10 +1786,13 @@
       one('.t-13m', li).textContent = read(one('.t-13m', boxes[k]));
       list.appendChild(li);
     });
+    drawFileDone();
     window.Nov.finish('my-file-done', 'my-file');
-    setTimeout(fileReady, 4000); // 실제로는 1분쯤
+    FILE.timer = setTimeout(fileReady, 4000); // 실제로는 1분쯤
   };
   function fileReady() {
+    FILE.ready = true;
+    drawFileDone();
     var li = one('[data-file-ready]');
     li.hidden = false;
     if (!one('[data-new]', li)) one('.t-16s', li).insertAdjacentHTML('afterend', '<i class="dot-new ml-6" data-new></i>');

@@ -310,6 +310,7 @@ button.card { text-align: left; }
   [data-screen="verify"] [data-act="face"] { margin-top: 24px; }
 }
 .btn--full { width: 100%; }
+.btn--subtle { height: 44px; background: var(--chip); color: var(--text-title); gap: 4px; }
 .btn[disabled], .btn[aria-disabled="true"], .step[disabled] { opacity: 0.4; cursor: default; }
 
 /* ── 화면마다 하나씩 있는 모양 ─────────────────────── */

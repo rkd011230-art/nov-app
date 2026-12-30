@@ -1193,4 +1193,87 @@ export const SCENES = {
     await T.eq(`${lightTotal} > 100`, true, `밝은 곳 파랑 확인 ${lightTotal}곳`);
     await T.eq(JSON.stringify(['home', 'order-buy-done', 'order-sell-done', 'point-done', 'send-done', 'charge-done', 'link-done', 'toast'].filter((n) => !darkAt.has(n))), [], '어두운 곳 파랑이 실제로 있는 화면');
   },
+  async 뎁스_단축(T) {
+    // 깊은 뎁스(4클릭+) 4곳 단축 (2026-12-30): propensity→survey-sheet, my-file-done→my-file-get, cert→pin-forgot, help→privacy-officer
+    const noOverflow = (name) => T.eq(`document.querySelector('[data-screen="${name}"]').scrollWidth <= innerWidth`, true, `${name} 가로 넘침 없음`);
+
+    // 1) 내 투자 성향(미완주 10/20) → 답한 내용 확인서(16→2클릭) + 완주 후 기존 확인서 표시 유지
+    await T.open('propensity');
+    await T.has('설문 20개 중 10개에 답했어요', '이어서 답하기', '지금까지 답한 내용 보기');
+    await noOverflow('propensity');
+    await T.tap('지금까지 답한 내용 보기');
+    await T.at('survey-sheet');
+    await T.stack('propensity', 'survey-sheet');
+    await T.has('작성 중', '답변 10개 · 10개 남음', '10문항 답변 완료', '아직 답하지 않은 10문항', '10문항 답변 완료 · 아직 답하지 않은 10문항이 있어요.', '6/6개', '4/5개', '0/3개', '0/2개', '0/4개', '130만원', '거의 전부예요');
+    await T.not('확인 완료', '2027. 4. 20');
+    await T.tap('목적과 기간');
+    await T.has('목돈 만들기', '거의 없을 거예요', '답하기 전');
+    await T.eq(`[...document.querySelectorAll('[data-screen="survey-sheet"] [data-doc]')].filter((e) => !e.textContent.trim()).length`, 0, '확인서 빈 답변 없음');
+    await noOverflow('survey-sheet');
+    await T.tap('이어서 답하기');
+    await T.at('survey-11');
+    await T.back();
+    await T.at('survey-sheet');
+    await T.back();
+    await T.at('propensity');
+    await T.stack('propensity');
+    // 완주(20/20) 후에는 기존 확인 완료 상태로 표시
+    await T.c.ev(`Nov.go('survey-review')`); await T.settle();
+    await T.tap('확인하기'); await T.tap('인증서로 확인하기'); await face(T);
+    await T.at('survey-done'); await T.tap('내 투자 성향 보기'); await T.at('propensity');
+    await T.has('답한 내용 확인서 보기'); await T.not('지금까지 답한 내용 보기');
+    await T.tap('답한 내용 확인서 보기'); await T.at('survey-sheet');
+    await T.has('확인 완료', '답변 20개 · 적극투자형', '2027. 4. 20', '6개', '5개');
+    await T.not('작성 중', '답하기 전', '아직 답하지 않은');
+
+    // 2) 파일 요청 완료 → 준비 완료 시 '지금 바로 파일 받기' 직행 (10→5클릭)
+    await T.open('rights');
+    await T.tap('내 정보 내려받기'); await T.at('my-file');
+    await T.tap('파일 만들기'); await T.at('my-file-done'); await T.stack('rights', 'my-file-done');
+    await T.has('파일을 만들기 시작했어요', '확인');
+    await T.not('파일이 준비됐어요', '지금 바로 파일 받기');
+    await T.wait(4300);
+    await T.has('파일이 준비됐어요', '지금 바로 내려받거나 나중에 알림에서 받을 수 있어요.', '파일 생성이 끝났어요', '지금 바로 파일 받기', '나중에');
+    await T.not('파일을 만들기 시작했어요');
+    await noOverflow('my-file-done');
+    await T.tap('지금 바로 파일 받기');
+    await T.at('my-file-get');
+    await T.stack('rights', 'my-file-done', 'my-file-get');
+    await T.has('파일이 다 됐어요', '파일 받기');
+    await T.back();
+    await T.at('my-file-done');
+    await T.stack('rights', 'my-file-done');
+    await T.tap('나중에');
+    await T.at('rights');
+    await T.stack('rights');
+
+    // 3) 인증서 관리 → 간편 비밀번호 분실 직행 (4→3클릭, 기존 pin 경로 유지)
+    await T.open('cert');
+    await T.has('간편 비밀번호', '간편 비밀번호를 잊었어요', '본인 확인 뒤 새로 설정해요');
+    await noOverflow('cert');
+    await T.tap('간편 비밀번호를 잊었어요');
+    await T.at('pin-forgot');
+    await T.stack('cert', 'pin-forgot');
+    await T.has('비밀번호를 잊으셨나요?', '본인 확인하고 새로 정하기');
+    await T.back();
+    await T.at('cert');
+    await T.stack('cert');
+    await T.tap('간편 비밀번호');
+    await T.at('pin');
+    await T.has('비밀번호를 잊었어요');
+    await T.back();
+    await T.at('cert');
+
+    // 4) 고객센터 → 개인정보 담당자 문의 직행 (4→3클릭)
+    await T.open('help');
+    await T.has('개인정보 담당자 문의', '개인정보 처리·권리 관련 상담');
+    await noOverflow('help');
+    await T.tap('개인정보 담당자 문의');
+    await T.at('privacy-officer');
+    await T.stack('help', 'privacy-officer');
+    await T.has('개인정보 담당자에게', '개인정보 보호책임자');
+    await T.back();
+    await T.at('help');
+    await T.stack('help');
+  },
 };
