@@ -128,7 +128,6 @@ button.card { text-align: left; }
 .topics { gap: 8px; }
 .topics .pill { padding: 0 14px; }
 @media (max-width: 343px) { .topics .pill { padding: 0 12px; } }
-.topics .pill[aria-pressed="true"] { background: #30353f; } /* 뉴스의 주제 칩과 같은 색 */
 .pill--x { display: inline-flex; align-items: center; gap: 6px; }
 .pill--x path { stroke: #9aa4b0; stroke-width: 1.3; stroke-linecap: round; }
 .pill--x[aria-pressed="true"] path { stroke: var(--text-ondark); }
@@ -138,7 +137,7 @@ button.card { text-align: left; }
 [data-clear-recent] { z-index: 1; } /* 바로 아래 칩이 '전체 삭제' 자리를 덮지 않게 */
 .chip--blk { display: flex; width: fit-content; }
 .sub > .chip, .sub > .part > .chip { background: var(--card); } /* 카드 없이 바탕 위에 바로 놓인 태그: 회색 바탕에 묻히지 않게 흰색 */
-.pill[aria-pressed="true"] { background: var(--text-badge); color: var(--text-ondark); }
+.pill[aria-pressed="true"] { background: var(--chip-on); color: var(--text-ondark); }
 .tg { position: relative; width: 46px; height: 28px; border-radius: 14px; background: #dadada; transition: background 0.18s; }
 .tg i { position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); transition: transform 0.18s; }
 .tg[aria-checked="true"] { background: var(--brand); }

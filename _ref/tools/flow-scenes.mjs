@@ -915,6 +915,28 @@ export const SCENES = {
       })()`, [28, 28, 24, 28, 32].map((size, i) => `${size} ${i === on ? '파랑' : '회색'}`), `${name} 아이콘`);
     }
   },
+  async 고른_칩_색(T) {
+    // 고른 칩은 어느 화면에서나 검정(css/base.css 의 --chip-on). 색을 바꾸면 여기도 고친다
+    const ON = 'rgb(48, 53, 63)', TEXT = 'rgb(241, 247, 253)';
+    const look = `(() => {
+      const root = [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('.screen:not(.is-hidden)');
+      const all = [...root.querySelectorAll('.pill, .sort-chip, .wt-topic, .nw-hold, .nw-topic')].filter((e) => e.getClientRects().length), on = all.filter((e) => e.getAttribute('aria-pressed') === 'true');
+      const say = (e) => e.textContent.trim() + ' ' + getComputedStyle(e).backgroundColor + ' ' + getComputedStyle(e).color;
+      return [on.length > 0, on.filter((e) => !say(e).endsWith(' ${ON} ${TEXT}')).map(say), all.filter((e) => !on.includes(e) && getComputedStyle(e).backgroundColor === '${ON}').map(say)];
+    })()`;
+    const black = async (where) => { await T.at(where); await T.eq(look, [true, [], []], `${where} [고른 칩이 있음, 색이 다른 고른 칩, 고른 색인 안 고른 칩]`); };
+    // 조건을 적용한 필터 버튼: 고른 칩 옆에 놓이는 그림이라 동그라미가 같은 색이다
+    const button = () => T.eq(`(async () => { const { src } = document.querySelector('.screen:not(.is-hidden) :is(.filter-btn, .wt-filter) img'); return [src.split('/').pop(), (await (await fetch(src)).text()).match(/<circle[^>]* fill="([^"]+)"/)[1]]; })()`, ['filter-32-on.svg', '#30353F'], '필터 버튼의 켜진 그림');
+    await T.open('list'); await black('list');
+    await T.tap('필터'); await T.tap('채권'); await T.tap('2개 상품 보기'); await black('list'); await button();
+    await T.eq(`[...document.querySelectorAll('[data-screen="list"] .pill--x')].map((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('path')).stroke])`, [[ON, TEXT]], '적용한 조건 칩과 × 그림'); await T.shot('chip-list-cond');
+    await T.open('watch'); await black('watch'); await T.tap('.wt-filter'); await T.tap('브랜드'); await T.tap('NOVA'); await T.tap('2개 상품 보기'); await black('watch'); await button(); await T.shot('chip-watch-cond');
+    await T.open('news'); await black('news'); await T.tap('금리'); await black('news'); await T.eq(`document.querySelector('.nw-topic[aria-pressed="true"]').textContent`, '금리', '주제도 켜짐'); await T.shot('chip-news');
+    await T.tap('주제 더 보기'); await black('news + dlg-topic'); await T.shot('chip-dlg-topic');
+    await T.open('detail'); await T.tap('볼 기간 정하기'); await black('detail + dlg-span'); await T.shot('chip-dlg-span');
+    for (const name of ['send', 'send-amount', 'charge', 'charge-amount']) { await T.open(name); await T.tap('5만원'); await black(name); } // 0원에서 시작해 처음에는 고른 칩이 없다
+    for (const name of ['points', 'point-amount', 'point-log', 'orders', 'survey-8', 'calendar', 'me-add', 'link-account', 'quiet', 'help', 'help-mail', 'privacy-log', 'my-file']) { await T.open(name); await black(name); }
+  },
   async 아이폰_키보드(T) {
     // 아이폰은 키보드가 떠도 화면(layout viewport)은 그대로고 visualViewport 만 줄어든다 → 그 값만 바꿔 흉내 낸다. 390×844 에서 상태바 47 을 뺀 797, 키보드 328
     await T.open(); const [w, h] = await T.c.ev(`[innerWidth, innerHeight]`);

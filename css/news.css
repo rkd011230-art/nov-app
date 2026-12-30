@@ -68,7 +68,7 @@
 }
 .nw-hold--wide { padding-right: 16px; }
 .nw-hold--all { padding: 0 16px; }
-.nw-hold[aria-pressed="true"] { background: #30353f; color: var(--text-ondark); }
+.nw-hold[aria-pressed="true"] { background: var(--chip-on); color: var(--text-ondark); }
 .nw-hold > img { width: 28px; height: 28px; }
 
 /* 주제 칩 */
@@ -80,7 +80,7 @@
   background: var(--card); color: var(--text-badge); white-space: nowrap;
 }
 .nw-topic--14 { padding: 0 14px; }
-.nw-topic[aria-pressed="true"] { background: #30353f; color: var(--text-ondark); }
+.nw-topic[aria-pressed="true"] { background: var(--chip-on); color: var(--text-ondark); }
 /* 고른 종목에 그 주제 소식이 없을 때: 칩 줄 아래 72 */
 .nw-none { padding: 72px 16px 0; text-align: center; }
 .nw-none p { color: var(--text-sub); word-break: keep-all; }

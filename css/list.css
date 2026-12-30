@@ -82,7 +82,7 @@
   color: var(--text-badge);
   white-space: nowrap;
 }
-.sort-chip[aria-pressed="true"] { background: var(--text-badge); color: var(--text-ondark); }
+.sort-chip[aria-pressed="true"] { background: var(--chip-on); color: var(--text-ondark); }
 
 /* 고른 조건 줄(관심 화면도 함께 쓴다) · 찾은 결과 한 줄 · 하나도 없을 때 */
 .conds { display: flex; gap: 8px; margin-top: 12px; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }

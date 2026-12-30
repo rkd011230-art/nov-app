@@ -39,7 +39,7 @@
   flex: none; height: 32px; margin-left: var(--g, 8px); padding: 0 12px; border-radius: 999px;
   background: var(--card); color: var(--text-badge); white-space: nowrap;
 }
-.wt-topic[aria-pressed="true"] { background: var(--text-badge); color: var(--text-ondark); }
+.wt-topic[aria-pressed="true"] { background: var(--chip-on); color: var(--text-ondark); }
 
 /* 관심 종목 목록 (줄 간격 59) */
 .wt-list { display: flex; flex-direction: column; gap: 19px; margin: 18px 16px 0; }

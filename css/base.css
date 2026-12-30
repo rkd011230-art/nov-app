@@ -20,6 +20,7 @@
   --up-dark: #ff4646;
   --down: #4492eb;
   --chip: #f3f4f6;
+  --chip-on: #30353f; /* 고른 칩의 바탕. 2026-12-30 전에는 뉴스와 두 창을 뺀 곳이 #4e5967 이었다 */
   --handle: #e5e5e5;
   --ask-line: linear-gradient(143deg, #8cbaff 28.8%, #3abde4 62.5%); /* 검색칸·묻는 칸·추천 질문의 테두리 */
 
