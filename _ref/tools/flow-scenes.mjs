@@ -6,8 +6,8 @@ import { fontChars } from './font-chars.mjs';
 const FOLDED = `document.querySelector('.home').classList.contains('is-folded')`;
 const openHome = async (T) => { await T.open(); await T.eq(FOLDED, true, '처음은 접힘'); await T.tap('투자 개요 펼치기'); await T.eq(FOLDED, false, '펼침'); };
 
-// 접힌 홈의 인사말: [글과 종 그림 사이가 넉넉한가(360 에서 77·91), 한 줄인가]
-const MINI_GAP = `(() => { const g = [...document.querySelectorAll('.ovm-greet')].find((e) => !e.hidden).getBoundingClientRect(), b = document.querySelector('.ovm-bell img').getBoundingClientRect(); return [b.left - g.right >= 70, g.height < 30]; })()`;
+// 접힌 홈의 인사말: [글과 종 그림 사이가 넉넉한가(360 에서 55·91. 종과 메뉴 그림 사이 24 의 두 배는 넘어야 한다), 한 줄인가]
+const MINI_GAP = `(() => { const g = [...document.querySelectorAll('.ovm-greet')].find((e) => !e.hidden).getBoundingClientRect(), b = document.querySelector('.ovm-bell img').getBoundingClientRect(); return [b.left - g.right >= 48, g.height < 30]; })()`;
 
 // 숨어도 배치를 남기는 원래 화면 여덟
 const MAIN = ['list', 'detail', 'news', 'watch', 'briefing', 'ai', 'ai-chat', 'insider'];
@@ -450,7 +450,7 @@ export const SCENES = {
     const log = async (on) => { await T.c.ev(`Nov.go('point-log')`); await T.at('point-log'); await T.eq(`(()=>{const b=document.querySelector('[data-screen="point-log"] .foot .btn');return [b.getAttribute('aria-disabled')!=='true',getComputedStyle(b).opacity]})()`, [on, on ? '1' : '0.4'], '포인트 내역 버튼 켜짐'); await T.tap('포인트 투자하기'); await T.at(on ? 'point-invest' : 'point-log'); if (on) await T.back(); await T.back(); };
     const amount = async (n) => { await T.tap('금액 바꾸기'); await T.at('point-amount'); for (const d of n) await T.tap(`[data-key="${d}"]`); };
     await openHome(T); await home('21,340원'); await T.has('투자 가능한 포인트가 모였어요.'); await log(true); await T.at('home');
-    await T.tap('투자하기'); await amount('15'); await T.has('10원', '5원', '0원'); await T.tap('1만원'); await T.tap('10,000원으로 바꾸기'); await T.tap('10,000원 투자하기'); await face(T); await T.at('point-done'); await T.has('남은 포인트', '11,340원'); await T.tap('처음으로 돌아가기'); await home('11,340원'); await T.has('투자 가능한 포인트가 모였어요.'); await T.shot('points-part-home'); await log(true); await T.at('home');
+    await T.tap('투자하기'); await amount('15'); await T.has('10원', '5원', '0원'); await T.tap('1만원'); await T.tap('10,000원으로 바꾸기'); await T.tap('10,000원 투자하기'); await face(T); await T.at('point-done'); await T.has('남은 포인트', '11,340원'); await T.tap('처음으로 돌아가기'); await home('11,340원'); await T.has('투자 가능한 포인트가 모였어요.'); await T.eq(`document.querySelector('.ovm-greet[data-points="some"]').textContent`, '11,340원이 모였어요!', '접힌 홈 인사말도 남은 포인트'); await T.shot('points-part-home'); await log(true); await T.at('home');
     await T.tap('지금 투자가능한 포인트'); await T.at('points'); await T.has('11,340원', '5,900원', '4,080원', '1,360P'); await T.shot('points-part'); await T.tap('포인트 투자하기'); await T.has('모인 포인트 전부', '11,340원 투자하기', '32,680원');
     // 넣을 수 있는 금액도 남은 포인트까지
     await amount(''); await T.has('모인 포인트 11,340원까지 넣을 수 있어요.'); await T.tap('2만원'); await T.has('11,340원으로 바꾸기'); for (const d of '99999') await T.tap(`[data-key="${d}"]`); await T.has('11,340원으로 바꾸기', '모인 포인트 전부'); await T.tap('11,340원으로 바꾸기'); await T.tap('11,340원 투자하기'); await face(T); await T.at('point-done'); await T.stack('home', 'points', 'point-done');
@@ -803,8 +803,11 @@ export const SCENES = {
   },
   async 목록_거르기(T) {
     const names = `[...document.querySelectorAll('.products .product')].length`, first = `document.querySelector('.products .product .product-link').textContent.replace(/\\s/g,'')`;
-    await T.open('list'); await T.eq(names, 31); await T.eq(first, 'CoRE200레버리지'); await T.not('명이 샀어요');
-    await T.tap('지금 트렌드'); await T.eq(first, 'CoRE미국S&P500'); await T.has('오늘 4,380명이 샀어요'); await T.tap('변동성'); await T.eq(first, 'METU'); await T.has('하루 ±5.2%쯤 움직여요'); await T.tap('누가 샀을까?'); await T.has('또래 10명 중 6명이 샀어요'); await T.shot('list-peer'); await T.tap('금액별'); await T.eq(first, 'CoRE200레버리지'); await T.not('명이 샀어요');
+    const sorted = `[...document.querySelectorAll('[data-screen="list"] .sort-chip[aria-pressed="true"]')].map((b) => b.textContent)`;
+    await T.open('list'); await T.eq(names, 31); await T.eq(first, 'CoRE200레버리지'); await T.not('명이 샀어요'); await T.eq(sorted, [], '처음에는 정렬 칩이 모두 꺼져 있다(107 시안의 순서)');
+    await T.tap('지금 트렌드'); await T.eq(first, 'CoRE미국S&P500'); await T.has('오늘 4,380명이 샀어요'); await T.tap('변동성'); await T.eq(first, 'METU'); await T.has('하루 ±5.2%쯤 움직여요'); await T.tap('누가 샀을까?'); await T.has('또래 10명 중 6명이 샀어요'); await T.shot('list-peer'); await T.tap('금액별'); await T.eq(sorted, ['금액별']); await T.eq(first, 'NOVA200인버스2X', '금액별은 싼 것부터'); await T.has('87원'); await T.not('명이 샀어요'); await T.shot('list-price');
+    await T.tap('NOVA 200인버스2X'); await T.at('detail'); await T.back(); await T.at('list'); await T.eq(sorted, ['금액별'], '뒤로 와도 정렬 그대로'); await T.eq(first, 'NOVA200인버스2X');
+    await T.tap('금액별'); await T.eq(sorted, [], '켜진 칩을 다시 누르면 꺼진다'); await T.eq(first, 'CoRE200레버리지'); await T.not('명이 샀어요');
     // 시트에서 고르기만 하고 닫으면 그대로, 버튼을 눌러야 걸러진다
     await T.tap('필터'); await T.tap('채권'); await T.has('2개 상품 보기'); await T.tap('닫기'); await T.eq(names, 31); await T.tap('필터'); await T.has('31개 상품 보기');
     await T.tap('주식'); await T.tap('운용방식'); await T.tap('커버드콜'); await T.tap('브랜드'); await T.tap('CoRE'); await T.has('3개 상품 보기'); await T.tap('3개 상품 보기'); await T.at('list'); await T.eq(names, 3); await T.has('주식', '커버드콜'); await T.eq(`document.querySelector('[data-screen="list"] .filter-btn').getAttribute('aria-label')`, '필터, 조건 3개'); await T.shot('list-3');
@@ -840,7 +843,7 @@ export const SCENES = {
       await T.tap('.sum-head'); await T.at('invest'); await T.back(); await is(folded, `${label}: 뒤로 옴`);
       await T.tap('송금'); await T.at('send'); await T.c.ev(`Nov.tab('home')`); await is(folded, `${label}: 다른 화면에서 홈으로`);
     };
-    await T.open(); await is(true, '처음'); await T.has('포인트가 모였어요!', '내 투자'); await T.not('투자가능한 포인트'); await T.eq(MINI_GAP, [true, true], '접힌 홈의 글과 종 사이'); await T.shot('home-first');
+    await T.open(); await is(true, '처음'); await T.has('강용선님의 포인트', '21,340원이 모였어요!', '내 투자'); await T.not('포인트가 모였어요!'); await T.not('투자가능한 포인트'); await T.eq(MINI_GAP, [true, true], '접힌 홈의 글과 종 사이'); await T.shot('home-first');
     await T.eq(`fetch('/').then((r) => r.text()).then((t) => new DOMParser().parseFromString(t, 'text/html').querySelector('.home').classList.contains('is-folded'))`, true, '받은 글에 이미 접혀 있음');
     await round(true, '접힌 채'); await T.eq(`document.activeElement.getAttribute('data-screen')`, 'home', '돌아온 접힌 홈의 포커스');
     await T.tap('.ovm-open'); await is(false, '접힌 머리를 누름'); await T.has('지금 투자가능한 포인트', '투자하기'); await round(false, '펼친 채'); await T.shot('home-unfolded');
@@ -927,7 +930,7 @@ export const SCENES = {
     const black = async (where) => { await T.at(where); await T.eq(look, [true, [], []], `${where} [고른 칩이 있음, 색이 다른 고른 칩, 고른 색인 안 고른 칩]`); };
     // 조건을 적용한 필터 버튼: 고른 칩 옆에 놓이는 그림이라 동그라미가 같은 색이다
     const button = () => T.eq(`(async () => { const { src } = document.querySelector('.screen:not(.is-hidden) :is(.filter-btn, .wt-filter) img'); return [src.split('/').pop(), (await (await fetch(src)).text()).match(/<circle[^>]* fill="([^"]+)"/)[1]]; })()`, ['filter-32-on.svg', '#30353F'], '필터 버튼의 켜진 그림');
-    await T.open('list'); await black('list');
+    await T.open('list'); await T.tap('금액별'); await black('list'); // 처음에는 정렬 칩이 모두 꺼져 있다
     await T.tap('필터'); await T.tap('채권'); await T.tap('2개 상품 보기'); await black('list'); await button();
     await T.eq(`[...document.querySelectorAll('[data-screen="list"] .pill--x')].map((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('path')).stroke])`, [[ON, TEXT]], '적용한 조건 칩과 × 그림'); await T.shot('chip-list-cond');
     await T.open('watch'); await black('watch'); await T.tap('.wt-filter'); await T.tap('브랜드'); await T.tap('NOVA'); await T.tap('2개 상품 보기'); await black('watch'); await button(); await T.shot('chip-watch-cond');

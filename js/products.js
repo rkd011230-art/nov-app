@@ -617,8 +617,9 @@
     if (named.length) return { list: named };
     return { list: hit(function (p) { return p.hold.map(function (h) { return h[0]; }); }), held: true };
   }
-  // 정렬 칩. note 는 카드에 한 줄 붙는 까닭. 금액별은 처음 순서 그대로
+  // 정렬 칩. 값이 큰 것부터 놓는다. note 는 카드에 한 줄 붙는 까닭. 금액별은 싼 것부터이고, 값이 카드에 이미 적혀 있어 까닭 줄이 없다
   var SORT = {
+    '금액별': { by: function (p) { return -p.p[0]; } },
     '지금 트렌드': { by: function (p) { return p.buy; }, note: function (p) { return '오늘 ' + num(p.buy) + '명이 샀어요'; } },
     '변동성': { by: function (p) { return p.vol; }, note: function (p) { return '하루 ±' + p.vol.toFixed(1) + '%쯤 움직여요'; } },
     '누가 샀을까?': { by: function (p) { return p.peer * 1e6 + p.buy; }, note: function (p) { return '또래 10명 중 ' + p.peer + '명이 샀어요'; } }

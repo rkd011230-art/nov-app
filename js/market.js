@@ -4,7 +4,7 @@
 //   #/detail?p=상품      그 상품으로 그린다. 상품이 없으면 index.html 에 적힌 기준 상품 그대로
 //   data-open="dlg-span"  볼 기간 정하기. 연 화면(상세 · 지수 셋)의 차트에 적용된다
 //   data-open="dlg-filter" 필터. 연 화면(목록 · 관심)에 적용된다
-//   #/list 로 새로 들어오면 목록은 늘 처음 상태(모두 · 금액별). 찾기(find 이벤트)와 '○○ 상품 보기' 는 들어간 뒤에 거른다
+//   #/list 로 새로 들어오면 목록은 늘 처음 상태(모두 · 정렬 칩은 모두 꺼짐 = 107 시안의 순서). 찾기(find 이벤트)와 '○○ 상품 보기' 는 들어간 뒤에 거른다
 (function () {
   'use strict';
 
@@ -268,7 +268,7 @@
   }
 
   /* ── 상품 목록 ── */
-  var LIST = { q: '', sel: [], sort: '금액별' };
+  var LIST = { q: '', sel: [], sort: '' }; // sort 가 비면 처음 놓인 순서
   var list = screen('list');
   var cols = all('.products-col', list);
   var plan = cols.map(function (col) { return all('.product', col).map(own); }); // 처음 두 열에 놓인 상품
@@ -293,7 +293,7 @@
   // 정렬한 까닭 한 줄
   function why(el, p, note) {
     var line = one('.product-why', el);
-    if (!note) { if (line) line.remove(); return; }
+    if (!note || !note.note) { if (line) line.remove(); return; }
     if (!line) {
       line = document.createElement('p');
       line.className = 'product-why t-12m';
@@ -329,7 +329,7 @@
     var asked = !!LIST.q && got.list.length > 0;
 
     cols.forEach(function (col) { col.textContent = ''; });
-    if (!LIST.q && !LIST.sel.length && LIST.sort === '금액별') { // 아무것도 고르지 않았을 때는 원래 놓인 자리 그대로, 나머지는 그 아래로
+    if (!LIST.q && !LIST.sel.length && !LIST.sort) { // 아무것도 고르지 않았을 때는 원래 놓인 자리 그대로, 나머지는 그 아래로
       plan.forEach(function (col, k) { col.forEach(function (p) { why(card(p), p); cols[k].appendChild(card(p)); }); });
       rest = rest.filter(function (p) { return plan[0].indexOf(p) < 0 && plan[1].indexOf(p) < 0; });
     }
@@ -354,7 +354,7 @@
   function showList(next) { // 처음 상태에서 next 만 바꿔 보여준다
     LIST.q = next && next.q || '';
     LIST.sel = next && next.sel ? next.sel.slice() : [];
-    sortBy('금액별');
+    sortBy('');
     drawList();
     if (!loose) toTop(); // 건드리면 배치부터 한다
   }
@@ -471,7 +471,7 @@
       if (e.detail.on) picked.push([c, name]);
       drawFilter();
     } else if (t.closest('.sort-chips')) {
-      LIST.sort = el.textContent;
+      sortBy(LIST.sort === el.textContent ? '' : el.textContent); // 켜진 칩을 다시 누르면 처음 순서로
       drawList();
       show(el, one('.list-filters', list));
     } else if (t.closest('.wt-topics')) {
