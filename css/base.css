@@ -19,8 +19,10 @@
   --text-sub-l: #83878b; /* 20px 글자·탭바 */
   --text-ondark: #f1f7fd;
   --up: #f04452;
+  --up-text: #de1222; /* 밝은 바탕의 작은 오름 글자. 큰 글자·어두운 바탕·막대·차트는 --up. 2026-12-30 전에는 --up 을 썼다 */
   --up-dark: #ff4646;
   --down: #4492eb;
+  --down-text: #166ed2; /* 밝은 바탕의 작은 내림 글자. 큰 글자·어두운 바탕·막대·차트는 --down. 2026-12-30 전에는 --down 을 썼다 */
   --chip: #f3f4f6;
   --chip-on: #30353f; /* 고른 칩의 바탕. 2026-12-30 전에는 뉴스와 두 창을 뺀 곳이 #4e5967 이었다 */
   --handle: #e5e5e5;
@@ -201,8 +203,11 @@ em { font-style: normal; }
 /* 카드 전체를 누를 수 있게 제목 링크를 카드 크기로 펼친다 (하트 버튼은 위에 남음) */
 .product-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 
-.is-up { color: var(--up); }
-.is-down { color: var(--down); }
+.is-up { color: var(--up-text); }
+.is-down { color: var(--down-text); }
+/* 큰 글자(24px 이상)는 원래 색 그대로 (2026-12-30) */
+:is(.t-24s, .t-24m, .t-28s, .t-28m).is-up, :is(.t-24s, .t-24m, .t-28s, .t-28m) .is-up { color: var(--up); }
+:is(.t-24s, .t-24m, .t-28s, .t-28m).is-down, :is(.t-24s, .t-24m, .t-28s, .t-28m) .is-down { color: var(--down); }
 
 
 .section-title {

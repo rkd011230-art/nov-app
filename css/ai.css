@@ -34,6 +34,8 @@
 .ai-band-label { top: 14px; color: var(--text-ondark); white-space: nowrap; }
 .ai-band-val { top: 41px; font-size: 18px; line-height: 23px; font-weight: 500; white-space: nowrap; }
 .ai-band-val--down { color: #3879f0; }
+.ai-band-val.is-up { color: var(--up); } /* 어두운 띠 위라 밝은 색 그대로 (2026-12-30) */
+.ai-band-val.is-down { color: var(--down); }
 .ai-band-rule { top: 16px; width: 1px; height: 48px; background: #515151; }
 .ai-band-rule--1 { left: 145.5px; }
 .ai-band-rule--2 { left: 266.5px; }
@@ -96,7 +98,7 @@
 .ai-ins-name { left: 36px; top: 12px; font-weight: 500; }
 .ai-ins-dot { left: 94px; top: 23px; width: 2px; height: 2px; border-radius: 50%; background: #000; }
 .ai-ins-role { left: 100px; top: 14px; }
-.ai-ins-buy { left: 144px; top: 12px; color: var(--up); }
+.ai-ins-buy { left: 144px; top: 12px; color: var(--up-text); }
 .ai-ins-help { position: absolute; right: calc(13.81px + var(--k1) * 0.0664); top: 16px; }
 .ai-tip {
   left: calc(77px + var(--k1) * 0.2121); width: calc(267px + var(--k1) * 0.303); top: 489px; height: 30px;
@@ -115,4 +117,4 @@
 .ai-rule--1 { left: calc(14.09px + var(--k1) * 0.0276); }
 .ai-rule--2 { left: calc(12.9px + var(--k1) * 0.0636); }
 .ai-note { left: 28px; color: var(--text-body); white-space: nowrap; }
-.ai-note em { color: var(--up); }
+.ai-note em { color: var(--up-text); }

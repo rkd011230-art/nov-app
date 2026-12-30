@@ -20,13 +20,13 @@
 }
 /* 위험 등급 1·2 는 초록, 3 은 회색, 4·5 는 빨강(5 는 옆에 경고) */
 .dt-risk--3 { background: var(--chip); color: var(--text-badge); }
-.dt-risk--4, .dt-risk--5, .dt-risk--6 { background: #fdf1f1; color: var(--up); }
+.dt-risk--4, .dt-risk--5, .dt-risk--6 { background: #fdf1f1; color: var(--up-text); }
 .dt-risk--6 { position: relative; }
 .dt-risk > img { position: absolute; left: calc(100% + 4px); top: 2.5px; }
 .dt-name { margin-top: 8px; color: var(--text-title); }
 .dt-price { margin-top: 9px; margin-left: -0.5px; font-size: 24px; line-height: 31px; font-weight: 600; color: var(--text-title); }
-.dt-change { margin-top: 4px; color: var(--up); }
-.dt-change.is-down { color: var(--down); }
+.dt-change { margin-top: 4px; color: var(--up-text); }
+.dt-change.is-down { color: var(--down-text); }
 .dt-summary .chip-row { gap: 2px; margin-top: 6px; }
 
 .dt-chart { display: block; margin: 28px 0 0 2px; width: calc(100% - 2px); height: 141.85px; }
@@ -124,8 +124,8 @@
 .dt-co img { width: 28px; height: 28px; border-radius: 50%; }
 .dt-logo-t { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #f3f4f6; color: var(--text-title); font-size: 12px; line-height: 16px; font-weight: 600; font-style: normal; } /* 로고가 없는 회사 */
 .dt-shares .dt-logo-t { margin-right: 12px; }
-.dt-co em.is-up { color: var(--up); }
-.dt-co em.is-down { color: var(--down); }
+.dt-co em.is-up { color: var(--up-text); }
+.dt-co em.is-down { color: var(--down-text); }
 
 /* 펼침(Figma 3148:18680): 칩 대신 흰 카드에 얼마씩 담는지 */
 .dt-shares { position: relative; margin: 59px 16px 0; padding-top: 20px; border-radius: 16px; background: #fff; }
@@ -139,8 +139,8 @@
 .dt-shares li p { color: var(--text-title); }
 .dt-shares p + p { margin-left: auto; text-align: right; }
 .dt-shares small { display: block; margin-top: 2px; color: var(--text-sub); }
-.dt-shares em.is-up { color: var(--up); }
-.dt-shares em.is-down { color: var(--down); }
+.dt-shares em.is-up { color: var(--up-text); }
+.dt-shares em.is-down { color: var(--down-text); }
 .dt-shares .dt-shares-etc { height: 56px; }
 .dt-shares-etc p + p { display: flex; align-items: center; gap: 8px; }
 .dt-shares-etc small { margin: 0; }
@@ -177,7 +177,7 @@
 .dt-gauge--4 .dt-gauge-chip { right: auto; left: calc(50% + 35.5px); top: -22px; translate: -50% 0; }
 .dt-gauge--5 .dt-gauge-chip { right: auto; left: calc(50% + 67px); }
 .dt-gauge--6 .dt-gauge-chip { right: auto; left: calc(50% + 70px); top: 96px; }
-:is(.dt-gauge--4, .dt-gauge--5, .dt-gauge--6) .dt-gauge-chip { background: #fdf1f1; color: var(--up); }
+:is(.dt-gauge--4, .dt-gauge--5, .dt-gauge--6) .dt-gauge-chip { background: #fdf1f1; color: var(--up-text); }
 :is(.dt-gauge--4, .dt-gauge--5, .dt-gauge--6) .dt-gauge-num { color: var(--up); }
 .dt-center-text { text-align: center; color: var(--text-body); }
 .dt-risk-desc { margin-top: -3px; }
