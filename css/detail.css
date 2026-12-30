@@ -267,7 +267,7 @@
    버튼은 주문하기 화면의 버튼과 같은 자리(아래 32)라 넘어가도 제자리에 있다.
    fixed 가 아니라 sticky 라서 버튼 위에서 손가락을 밀어도 화면이 넘어간다 */
 .dt-buy {
-  position: sticky; bottom: 0; z-index: 5; display: flex;
+  position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px;
   margin-top: 40px; padding: 0 16px calc(32px + var(--safe-bottom)); background: var(--card);
 }
 .dt-buy::before { /* 밑으로 지나가는 내용은 버튼 위 24 에서 흐려진다 (이음매가 안 보이게 1px 겹침) */
@@ -275,5 +275,9 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 24px); pointer-events: none;
 }
 .dt-buy .btn { position: relative; flex: 1; }
+/* 가진 상품: 버튼 위에 한 줄(몇 주 · 살 때보다 얼마)과 판매하기 100 (2026-12-30, Figma 고정 프레임 높이 104 → 130).
+   가지지 않은 상품은 둘 다 숨고(js/market.js) 구매하기만 남는다 */
+.dt-own { position: relative; flex: 0 0 100%; height: 18px; text-align: center; color: var(--text-sub); white-space: nowrap; }
+.dt-buy .dt-sell { flex: 0 0 100px; }
 /* 탭 키로 옮겨 갈 때 버튼 밑에 가려지지 않게 */
-.screen[data-screen="detail"] { scroll-padding-bottom: 104px; }
+.screen[data-screen="detail"] { scroll-padding-bottom: 130px; }

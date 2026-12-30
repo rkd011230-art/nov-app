@@ -45,7 +45,13 @@
     shown = p;
     page.innerHTML = first;
     if (p !== BASE) fillDetail(p, D.view(p));
-    one('.dt-buy a', page).setAttribute('href', '#/order-buy' + (p === BASE ? '' : '?p=' + p.id));
+    var q = p === BASE ? '' : '?p=' + p.id;
+    one('.dt-go', page).setAttribute('href', '#/order-buy' + q);
+    one('.dt-sell', page).setAttribute('href', '#/order-sell' + q);
+    // 가진 상품이면 버튼 위에 한 줄(몇 주 · 살 때보다 얼마)과 판매하기가 나온다(2026-12-30). 전에는 상세에서 팔 길이 없었다
+    var own = window.NovOwn(p);
+    all('[data-own]', page).forEach(function (el) { el.hidden = !own; });
+    if (own) one('.dt-own', page).innerHTML = own.qty + '주 보유 중 · 살 때보다 <em class="' + (own.gain < 0 ? 'is-down' : 'is-up') + '">' + (own.gain < 0 ? '-' : '+') + D.won(Math.abs(own.gain)) + '</em>';
     hearts(page);
   }
   function fillDetail(p, v) {

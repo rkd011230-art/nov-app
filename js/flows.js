@@ -63,7 +63,33 @@
     if (run) run(b.getAttribute('data-v'), b);
   });
   function enter(name, dir, from) { if (ENTER[name]) ENTER[name](dir, from); }
-  document.addEventListener('screen:show', function (e) { enter(e.detail.name, e.detail.dir, e.detail.from); });
+  document.addEventListener('screen:show', function (e) { hideToast(); enter(e.detail.name, e.detail.dir, e.detail.from); });
+
+  /* ── 토스트: 한 일을 잠깐 알려 준다(Figma Controls v1 Toast). 되돌릴 수 있는 일은 오른쪽에 행동을 하나 둔다 ── */
+  var toastEl = one('.toast'), toastTimer = 0, toastRun = null;
+  function toast(text, action, run) {
+    // 탭바·아래 버튼 줄이 있으면 그 위 12 에 놓는다. 없으면 화면 아래 32(css/sub.css)
+    var tops = all('.tabs--fixed, .foot:not(.foot--end) > *, .dock > *, .dt-buy > *', one('.screen:not(.is-hidden)'))
+      .filter(function (el) { return el.getClientRects().length; })
+      .map(function (el) { return el.getBoundingClientRect().top; })
+      .filter(function (y) { return y > innerHeight / 2; });
+    if (tops.length) toastEl.style.setProperty('--at', Math.round(innerHeight - Math.min.apply(null, tops) + 12) + 'px');
+    else toastEl.style.removeProperty('--at');
+    var b = one('button', toastEl);
+    one('span', toastEl).textContent = text;
+    b.textContent = action || '';
+    b.hidden = !action;
+    toastRun = run || null;
+    toastEl.classList.add('has-font', 'is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, action ? 5000 : 3000); // 되돌릴 수 있을 때는 조금 더 오래
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    toastEl.classList.remove('is-on');
+    toastRun = null;
+  }
+  one('button', toastEl).addEventListener('click', function () { var run = toastRun; hideToast(); if (run) run(); });
 
   /* ── 관심 상품: 모든 하트 · 관심 화면의 목록 · 홈의 관심목록이 FAVS 하나를 보고 그려진다 ── */
   // 처음 값은 관심 화면(index.html 의 data-item 줄)에서 읽는다. 하트로 새로 넣는 상품은 누른 카드에 적힌 값을 옮긴다
@@ -163,8 +189,17 @@
     var box = b.closest('.product, .pick-card');
     var at = FAVS.indexOf(key);
     var place = all('[data-fav]', favHome).indexOf(b);
-    if (at >= 0) FAVS.splice(at, 1);
-    else {
+    if (at >= 0) {
+      FAVS.splice(at, 1);
+      // 잘못 눌러 뺀 것은 바로 되돌릴 수 있다(2026-12-30). 전에는 묻지도 알리지도 않고 사라졌다
+      toast('관심에서 뺐어요', '되돌리기', function () {
+        if (FAVS.indexOf(key) >= 0) return;
+        FAVS.splice(Math.min(at, FAVS.length), 0, key);
+        drawFavs();
+        favsChanged(key);
+      });
+    } else {
+      hideToast();
       // 한 번 있던 줄은 그대로 돌아온다(카드로 다시 만들면 '미국나스닥100…' 앞에 NOVA 가 붙어 360 에서 등락과 겹쳤다)
       if (!FAV_ROW[key]) addFav(key, favRow(key, box));
       FAVS.unshift(key);
@@ -185,7 +220,17 @@
     bind('cr-desc', CERT.has ? '새로 받으면 지금 인증서는 없어져요.' : '본인 확인을 하고 새로 받아요.');
     bind('cr-now', CERT.has ? '오늘 없어져요' : '없어요');
   }
-  function certified(run) { if (CERT.has) run(); else window.Nov.go('cert'); }
+  // 돈이 움직이는 일 · 설문 답 확정 · 계좌 연결은 모두 확인 화면(#/verify)에서 간편 비밀번호나 Face ID 로 확인한 뒤에 한다(2026-12-30).
+  // 전에는 인증서만 있으면 바로 끝나서 인증서 관리의 '주문·송금할 때 얼굴로 확인해요' 와 달랐고, 송금은 두 번 누르면 나갔다
+  // what = { art 그림, t 무엇을 확인하는지, d 얼마·어디, pin 비밀번호로만 }. 계좌 연결은 화면의 링크로 들어와 ASK 가 비어 있다
+  var ASK = null;
+  function certified(what, run) {
+    if (!CERT.has) { window.Nov.go('cert'); return; }
+    what.run = run;
+    ASK = what;
+    window.Nov.go('verify');
+  }
+  function certOn(key) { var b = one('[data-cert-opt="' + key + '"]'); return !b || checked(b); } // 인증서 관리의 스위치: face · big
   function newCert() { CERT = { has: true, from: '2026. 4. 20', to: '2029. 4. 19' }; drawCert(); }
 
   ACT['cert-off'] = function () {
@@ -346,7 +391,7 @@
     window.Nov.go('survey-' + Q.fix[0]);
   };
   ACT['q-confirm'] = function () {
-    certified(function () {
+    certified({ art: 'survey', t: '설문 답을 확인해요', d: '문항 ' + LAST + '개' }, function () {
       if (Q.kept) Q.left = Math.max(0, Q.left - 1);
       keepAnswers();
       window.Nov.finish('survey-done', 'survey-*');
@@ -433,17 +478,28 @@
   ENTER['survey-review'] = function () { Q.fix = null; fillAnswers('data-ans', answers()); };
 
   /* ── 구매 · 판매 주문 (b 구매, s 판매) ── */
+  // 주문가능현금은 이 값 하나. 송금하면 줄고 채우면 는다(주문은 체결 전이라 안 바뀐다). 홈 · 주문서 · 송금 · 채우기 · 탈퇴가 함께 본다(data-bind="cash")
   var CASH = 123350;
-  var HAVE = ['core-noble-cc', 'nova-noble', 'equis-noble-ccs', 'core-chip-2x', 'metu', 'core-consumer', 'nova-agg-bond']; // 가진 상품(내 투자). 모두 1주씩
+  // 가진 상품(내 투자). 모두 1주씩이고 값은 살 때 가격이다(상세의 '살 때보다 +280원'). 주문 내역의 두 건(7,280 · 3,480원)만 원래 있던 값이고 나머지는 예시로 지었다
+  var PAID = { 'core-noble-cc': 7280, 'nova-noble': 3480, 'equis-noble-ccs': 7280, 'core-chip-2x': 4890, metu: 2470, 'core-consumer': 1020, 'nova-agg-bond': 1570 };
+  var HAVE = Object.keys(PAID);
   var GOODS;  // 주문하는 상품
   var PRICE;  // 그 상품의 지금 가격
   var LOW, HIGH; // 고를 수 있는 가격: 호가표의 맨 아래와 맨 위
   var ORDER;
 
+  function drawCash() {
+    bind('cash', won(CASH));
+    MONEY.s.max = CASH;
+  }
+  // 상세 화면 아래의 보유 한 줄과 판매하기 버튼(js/market.js 가 상품을 그릴 때 부른다): 가진 상품이 아니면 null
+  window.NovOwn = function (p) { return PAID[p.id] ? { qty: 1, gain: p.p[0] - PAID[p.id] } : null; };
+
   function resetOrder(p) {
     GOODS = p;
     PRICE = p.p[0];
-    ORDER = { b: { price: PRICE, qty: 5, market: false }, s: { price: PRICE, qty: 1, market: false } };
+    // 수량은 1주부터(2026-12-30). 전에는 어느 상품이든 5주로 열려 5배 금액이 먼저 보였다
+    ORDER = { b: { price: PRICE, qty: 1, market: false }, s: { price: PRICE, qty: 1, market: false } };
     drawGoods();
     drawOrder('b');
     drawOrder('s');
@@ -489,11 +545,16 @@
     bind(k + '-unit', k === 'b' ? '1주에 ' + won(o.price) : have ? '가진 1주를 모두 팔아요' : '아직 가진 게 없어요');
     bind(k + '-total', won(total));
     bind(k + '-left', won(k === 'b' ? Math.abs(CASH - total) : CASH + total));
-    need(k + '-ok', max > 0);
+    need(k + '-ok', max > 0 || k === 'b');
     if (k === 'b') {
       bind('b-left-t', max ? '구매 후 남는 현금' : '모자란 돈');
       one('[data-bind="b-left"]', box).classList.toggle('is-up', !max);
-      bind('b-go', max ? '구매하기' : won(total - CASH) + '이 모자라요');
+      // 돈이 모자라면 버튼이 채우기로 데려간다(2026-12-30). 전에는 '○원이 모자라요' 로 꺼지기만 하고 갈 곳이 없었다
+      bind('b-go', max ? '구매하기' : '모자란 ' + won(total - CASH) + ' 채우기');
+      all('[data-bind="b-go"]').forEach(function (b) {
+        if (max) { b.setAttribute('data-open', 'dlg-order-buy'); b.removeAttribute('data-act'); }
+        else { b.removeAttribute('data-open'); b.setAttribute('data-act', 'fill'); b.setAttribute('data-v', total - CASH); }
+      });
     } else {
       bind('s-have', have + '주');
       bind('s-go', have ? '판매하기' : '판매할 상품이 없어요');
@@ -511,6 +572,7 @@
   ENTER['order-buy'] = ENTER['order-sell'] = function (dir) {
     var p = D.byId[window.Nov.item()] || D.list[0];
     if (dir === 'push' || !ORDER || p !== GOODS) resetOrder(p);
+    else { drawOrder('b'); drawOrder('s'); } // 채우고 돌아오면 주문가능현금이 달라져 있다
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-price]');
@@ -531,7 +593,11 @@
     drawOrder(k);
   }
   ACT.order = function (k) {
-    certified(function () {
+    var total = ORDER[k].price * ORDER[k].qty;
+    certified({
+      art: 'cart', t: (k === 'b' ? '구매' : '판매') + ' 주문을 확인해요', d: ORDER[k].qty + '주 · 총 ' + won(total),
+      pin: total > 100000 && certOn('big') // 인증서 관리의 '큰 주문은 한 번 더 확인': 10만원이 넘으면 Face ID 대신 비밀번호로
+    }, function () {
       window.Nov.finish(k === 'b' ? 'order-buy-done' : 'order-sell-done', k === 'b' ? 'order-buy' : 'order-sell');
     });
   };
@@ -558,24 +624,28 @@
     window.Nov.go('order-buy-view');
   };
 
-  /* ── 금액 넣기: 포인트 투자(p) · 송금(s) ── */
+  /* ── 금액 넣기: 포인트 투자(p) · 송금(s) · 채우기(c) ── */
   // 금액 화면에서는 draft 만 바뀌고, '바꾸기' 를 눌러야 now 가 된다. 그냥 뒤로 가면 원래 금액 그대로
   // 모인 포인트는 이 값 하나. 홈·포인트 분석·포인트 내역·금액 넣기가 모두 이것을 보고, 투자하면 그만큼 준다(새로고침하면 처음 값)
   var points = 21340;
+  // 송금과 채우기는 금액을 비운 채 연다(2026-12-30). 전에는 송금이 5만원을 고른 채 열려 두 번 누르면 나갔다
+  var FILL_MAX = 1000000; // 채우기는 한 번에 100만원까지
   var MONEY = {
     p: { max: points, now: points, draft: 0, typing: false, fresh: true },
-    s: { max: CASH, now: 50000, draft: 0, typing: false, fresh: true }
+    s: { max: CASH, now: 0, draft: 0, typing: false, fresh: true },
+    c: { max: FILL_MAX, now: 0, draft: 0, typing: false, fresh: true }
   };
   var TO = {
     kb: { name: '국민은행', acct: 'KB국민ONE통장 - 저축예금', no: '3842-****-3343' },
     shinhan: { name: '신한은행', acct: '쏠편한 입출금통장', no: '1102-****-8821' }
   };
-  var sendTo = 'kb';
+  var sendTo = 'kb', fillFrom = 'kb';
+  var hasAccount = true; // 연결된 계좌가 하나라도 있는지
 
   function drawMoney(k) {
     var m = MONEY[k];
     var n = m.typing ? m.draft : m.now;
-    if (k === 'p') drawPoints(n); else drawSend(n);
+    if (k === 'p') drawPoints(n); else if (k === 's') drawSend(n); else drawFill(n);
     all('[data-amounts="' + k + '"] [data-v]').forEach(function (b) {
       var v = b.getAttribute('data-v');
       b.setAttribute('aria-pressed', String((v === 'all' ? m.max : Number(v)) === n));
@@ -613,20 +683,36 @@
   // 보내고 남는 돈의 1,000원 아래는 잔돈으로 모은다
   function drawSend(n) {
     var rest = CASH - n;
-    var change = rest % 1000;
+    var change = n ? rest % 1000 : 0; // 아직 금액을 안 정했으면 잔돈도 없다
     var to = TO[sendTo];
     bind('s-amt', won(n));
     bind('s-num', num(n));
-    bar('s-amt', (n / CASH * 100).toFixed(1) + '%');
+    bar('s-amt', (CASH ? n / CASH * 100 : 0).toFixed(1) + '%');
     bind('s-chg', won(change));
-    bind('s-of', !rest ? '보내고 남는 돈이 없어요' : change ? '보내고 남는 돈 ' + won(rest) + ' 가운데 ' + won(change) : '남는 돈 ' + won(rest) + '에는 잔돈이 없어요');
+    all('[data-amt]').forEach(function (el) { el.hidden = (el.getAttribute('data-amt') === 'some') !== n > 0; });
+    bind('s-of', !n ? '금액을 정하면 얼마가 모이는지 알려드려요' : !rest ? '보내고 남는 돈이 없어요' : change ? '보내고 남는 돈 ' + won(rest) + ' 가운데 ' + won(change) : '남는 돈 ' + won(rest) + '에는 잔돈이 없어요');
     bind('s-rest', won(rest - change));
+    bind('sd-go', n ? won(n) + ' 보내기' : '보낼 금액을 정해 주세요');
+    need('send-ok', n > 0 && hasAccount);
     bind('s-plus', change ? '+' + won(change) : '0원');
     bind('s-done', change ? '잔돈 ' + won(change) + '은 투자 포인트로 모였어요.' : '내 계좌로 바로 보냈어요.');
     bind('s-desc', to.name + ' ' + to.no + ' 계좌로 보내요.');
     bind('s-bank', to.name);
     bind('s-acct', to.acct);
     bind('s-no', to.no);
+  }
+  // 채우기: 연결된 내 계좌에서 주문가능현금으로 가져온다
+  function drawFill(n) {
+    var to = TO[fillFrom];
+    bind('ch-amt', won(n));
+    bind('ch-num', num(n));
+    bind('ch-after', won(CASH + n));
+    bind('ch-go', n ? won(n) + ' 채우기' : '채울 금액을 정해 주세요');
+    need('fill-ok', n > 0 && hasAccount);
+    bind('ch-desc', to.name + ' ' + to.no + ' 계좌에서 가져와요.');
+    bind('ch-bank', to.name);
+    bind('ch-acct', to.acct);
+    bind('ch-no', to.no);
   }
   function setMoney(k, n) {
     MONEY[k][MONEY[k].typing ? 'draft' : 'now'] = Math.min(n, MONEY[k].max);
@@ -660,8 +746,17 @@
     bind('p-desc', points ? '노브 AI가 성향에 맞게 나눠 담아요.' : '모인 포인트를 모두 투자했어요.\n포인트가 쌓이면 다시 투자할 수 있어요.');
   };
   ENTER['point-amount'] = typeOn('p');
-  ENTER.send = showMoney('s', function () { return 50000; });
+  ENTER.send = showMoney('s', function () { return 0; });
   ENTER['send-amount'] = typeOn('s');
+  // 채우기: 주문서에서 '모자란 ○원 채우기' 로 들어오면 그 금액이 미리 들어 있고, 마치면 주문서로 돌아간다
+  var fillFirst = 0, fillBack = false;
+  ACT.fill = function (v) { fillFirst = Number(v) || 0; window.Nov.go('charge'); };
+  var showFill = showMoney('c', function () { var n = fillFirst; fillBack = n > 0; fillFirst = 0; return n; });
+  ENTER.charge = function (dir) {
+    showFill(dir);
+    all('[data-fill]').forEach(function (el) { el.hidden = (el.getAttribute('data-fill') === 'order') !== fillBack; });
+  };
+  ENTER['charge-amount'] = typeOn('c');
   document.addEventListener('click', function (e) {
     var chip = e.target.closest('[data-amounts] [data-v]');
     if (chip) {
@@ -680,13 +775,34 @@
     }
   });
   ACT['pay-points'] = function () {
-    certified(function () {
+    certified({ art: 'coin', t: '포인트 투자를 확인해요', d: '세 곳에 ' + won(MONEY.p.now) }, function () {
       points -= MONEY.p.now;
       drawSaved();
       window.Nov.finish('point-done', 'point-invest');
     });
   };
-  ACT.send = function () { certified(function () { window.Nov.finish('send-done', 'send'); }); };
+  ACT.send = function () {
+    var n = MONEY.s.now;
+    if (!n) return;
+    certified({ art: 'bank', t: '송금을 확인해요', d: TO[sendTo].name + ' 계좌로 ' + won(n) }, function () {
+      var rest = CASH - n, change = rest % 1000;
+      CASH = rest - change; // 보낸 돈과 포인트로 모인 잔돈이 빠진다
+      points += change;
+      drawSaved();
+      drawCash();
+      window.Nov.finish('send-done', 'send');
+    });
+  };
+  ACT.charge = function () {
+    var n = MONEY.c.now;
+    if (!n) return;
+    certified({ art: 'bank', t: '채우기를 확인해요', d: TO[fillFrom].name + '에서 ' + won(n) }, function () {
+      CASH += n;
+      drawCash();
+      bind('ch-now', won(CASH));
+      window.Nov.finish('charge-done', 'charge');
+    });
+  };
 
   /* ── 마이데이터: 연결된 곳 ── */
   var BANKS = {
@@ -716,16 +832,20 @@
     bind('links-s', n ? '잘 불러오는 중' : '');
     bind('links-menu', n ? '자산 ' + n + '개 연결' : '연결된 자산 없음');
     // 연결을 끊은 계좌로는 송금할 수 없다
-    var to = all('[data-send-to] [data-v]');
-    to.forEach(function (o) { o.hidden = LINKS.indexOf(o.getAttribute('data-v')) < 0; });
-    var left = to.filter(function (o) { return !o.hidden; });
-    if (left.length && !left.some(checked)) {
-      to.forEach(function (o) { o.setAttribute('aria-checked', String(o === left[0])); });
-      sendTo = left[0].getAttribute('data-v');
-      drawMoney('s');
-    }
-    one('[data-send-none]').hidden = left.length > 0;
-    need('account', left.length > 0);
+    // 송금의 받는 계좌와 채우기의 가져올 계좌: 연결이 끊긴 곳은 숨기고, 고른 곳이 사라졌으면 남은 첫 곳을 고른다
+    [['[data-send-to]', 's'], ['[data-fill-from]', 'c']].forEach(function (pair) {
+      var to = all(pair[0] + ' [data-v]');
+      to.forEach(function (o) { o.hidden = LINKS.indexOf(o.getAttribute('data-v')) < 0; });
+      var left = to.filter(function (o) { return !o.hidden; });
+      hasAccount = left.length > 0;
+      if (left.length && !left.some(checked)) {
+        to.forEach(function (o) { o.setAttribute('aria-checked', String(o === left[0])); });
+        if (pair[1] === 's') sendTo = left[0].getAttribute('data-v'); else fillFrom = left[0].getAttribute('data-v');
+      }
+    });
+    all('[data-send-none]').forEach(function (p) { p.hidden = hasAccount; });
+    drawMoney('s');
+    drawMoney('c');
   }
   // 새로 연결한 곳은 국민은행 줄·카드를 본떠 하나 더 만든다
   function addBank(name, kind) {
@@ -869,7 +989,12 @@
     if (same6(code)) { missPin('v'); return; }
     PIN.wrong = 0;
     showWrong(false);
-    linkPicked();
+    passed();
+  }
+  function passed() {
+    var run = ASK ? ASK.run : linkPicked;
+    ASK = null;
+    run();
   }
   function setPinStep(n, bad) {
     PIN.step = n;
@@ -900,7 +1025,19 @@
     PIN.wrong = 0;
     if (PIN.mode === 'renew') { newCert(); window.Nov.finish('cert-done', 'cert-renew'); } else window.Nov.finish('pin-done', 'pin*');
   }
-  ENTER.verify = function () { clearPins('v'); showWrong(false); };
+  ENTER.verify = function () {
+    clearPins('v');
+    showWrong(false);
+    // 무엇을 확인하는지 카드에 적는다. 계좌 연결은 원래 적혀 있던 그대로
+    one('[data-ask-art]').src = 'assets/art/' + (ASK ? ASK.art : 'link') + '.webp';
+    bind('ask-t', ASK ? ASK.t : '계좌 연결을 허락해요');
+    bind('ask-d', ASK ? ASK.d : '');
+    all('[data-ask]').forEach(function (el) { el.hidden = (el.getAttribute('data-ask') === 'what') !== !!ASK; });
+    var pin = !!ASK && ASK.pin;
+    bind('ask-desc', pin ? '10만원이 넘는 주문은 비밀번호로 확인해요.' : '간편 비밀번호 6자리를 눌러 주세요.');
+    one('[data-act="face"]').hidden = pin || !certOn('face'); // Face ID 를 꺼 두었거나 큰 주문이면 비밀번호로만
+  };
+  ENTER['link-consent'] = function () { ASK = null; }; // 주문을 확인하다 돌아 나와 계좌를 연결할 때 앞의 것이 남지 않게
   ENTER.pin = function (dir) {
     if (dir === 'pop') { clearPins('n'); showWrong(false); return; }
     if (!PIN.next) { PIN.mode = 'change'; setPinStep(1); return; }
@@ -915,7 +1052,7 @@
     PIN.wait = true;
     PIN.v = '······';
     drawPins('v');
-    setTimeout(function () { PIN.wait = false; if (window.Nov.current() === 'verify') { PIN.wrong = 0; linkPicked(); } }, 500);
+    setTimeout(function () { PIN.wait = false; if (window.Nov.current() === 'verify') { PIN.wrong = 0; passed(); } }, 500);
   };
 
   /* ── 알림 · 방해 금지 ── */
@@ -1342,6 +1479,12 @@
     window.Nov.open('dlg-theme');
   }
   ACT.theme = openTheme;
+  // 시트의 두 버튼: 고른 것을 알려 주고 닫는다(2026-12-30). 전에는 둘 다 닫기만 해서 눌러도 달라지는 게 없었다
+  ACT['theme-like'] = function (v) {
+    var name = read(one('[data-theme-pane]:not([hidden]) h2'));
+    window.Nov.close(one('#dlg-theme'));
+    toast('다음 조정부터 ' + name + ' 비중을 ' + (v === 'more' ? '늘릴게요' : '줄일게요'));
+  };
   var swipe = null;
   document.addEventListener('pointerdown', function (e) {
     var deck = e.target.closest && e.target.closest('[data-deck]');
@@ -1718,6 +1861,7 @@
     else if (has('[data-screen="survey-16"]')) drawFields();
     else if (has('[data-pay]')) setMarket(has('[data-pay]').getAttribute('data-pay'), el === el.parentNode.lastElementChild);
     else if (has('[data-send-to]')) { sendTo = el.getAttribute('data-v'); drawMoney('s'); }
+    else if (has('[data-fill-from]')) { fillFrom = el.getAttribute('data-v'); drawMoney('c'); }
     else if (has('[data-picks]')) drawPicks(has('[data-picks]').getAttribute('data-picks'));
     else if (has('.nw-holds')) { setKind(el.getAttribute('data-v')); drawNews(); }
     else if (has('[data-call]')) drawCall();

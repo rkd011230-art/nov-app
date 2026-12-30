@@ -100,7 +100,7 @@
                 <img src="assets/icons/refresh-16.svg" width="16" height="16" alt="">
               </button>
             </div>
-            <p class="sum-change t-14m">+ 204 (1.0%)</p>
+            <p class="sum-change t-14m">+204 (1.0%)</p>
 
             <a class="sum-badge" href="#/propensity">
               <img src="assets/icons/badge-art.svg" width="75" height="75" alt="">
@@ -109,21 +109,21 @@
 
             <dl class="sum-box sum-box--cash">
               <dt class="t-14s">주문가능현금</dt>
-              <dd class="t-20s">123,350원</dd>
+              <dd class="t-20s"><a class="sum-go" href="#/charge"><span data-bind="cash">123,350원</span><span class="sr-only"> 채우기</span></a></dd>
             </dl>
             <div class="sum-split">
               <dl class="sum-box">
                 <dt class="t-14s">판매수익</dt>
-                <dd class="t-20s">2,350원</dd>
+                <dd class="t-20s"><a class="sum-go" href="#/orders">2,350원<span class="sr-only"> 주문 내역 보기</span></a></dd>
               </dl>
               <dl class="sum-box">
                 <dt class="t-14s">분배금</dt>
-                <dd class="t-20s">350원</dd>
+                <dd class="t-20s"><a class="sum-go" href="#/dividends">350원<span class="sr-only"> 분배금 내역 보기</span></a></dd>
               </dl>
             </div>
 
             <div class="sum-actions">
-              <a class="btn btn--primary t-14m" href="#/order-buy">거래하기</a>
+              <a class="btn btn--primary t-14m" href="#/list">거래하기</a>
               <a class="btn btn--secondary t-14m" href="#/send">송금</a>
             </div>
           </section>
@@ -736,7 +736,11 @@
             </section>
           </div>
         </div>
-        <div class="dt-buy"><a class="btn btn--primary t-14m" href="#/order-buy">구매하기</a></div>
+        <div class="dt-buy">
+          <p class="dt-own t-13m" data-own>1주 보유 중 · 살 때보다 <em class="is-up">+280원</em></p>
+          <a class="btn btn--secondary t-14m dt-sell" href="#/order-sell" data-own>판매하기</a>
+          <a class="btn btn--primary t-14m dt-go" href="#/order-buy">구매하기</a>
+        </div>
       </div>
     </section>
     <!-- 297 볼 기간 고르기 · Figma 3168:23548/3168:27543 (360/393) · 상세와 지수 세 화면이 함께 쓴다 -->
@@ -759,8 +763,8 @@
       <div class="card mt-8 pt-12 pr-14 pb-13 pl-14">
         <div class="row-x ai-c" data-stepper="span">
           <div class="fit"><p class="t-12m c-sub one">언제부터</p><p class="t-20s c-title mt-4 one" data-bind="sp-from">2025년 10월</p></div>
-          <button class="step ml-auto" type="button" data-step="-1" aria-label="한 달 앞부터"></button>
-          <button class="step step--plus ml-8" type="button" data-step="1" aria-label="한 달 뒤부터"></button>
+          <button class="step ml-auto" type="button" data-step="-1" aria-label="한 달 앞부터"><i></i></button>
+          <button class="step step--plus ml-8" type="button" data-step="1" aria-label="한 달 뒤부터"><i></i></button>
         </div>
         <p class="t-12m c-sub mt-9 one" data-bind="sp-for">오늘까지 6달을 보여드려요.</p>
       </div>
@@ -791,8 +795,8 @@
           <a class="nw-mkt" href="#/index-sp500"><img class="nw-mkt-line" style="top:38px" src="assets/news/spark-sp500.svg" width="152" height="74" alt=""><p class="nw-mkt-name nw-mkt-name--solid t-14s">S&amp;P500</p><p class="nw-mkt-val">7,126.06</p><p class="nw-mkt-chg t-13m" style="left:84px">-0.6%</p></a>
         </div>
         <div class="nw-band" aria-hidden="true"><img src="assets/news/glow-line.svg" width="291.6" height="42.6" alt=""></div>
-        <h2 class="nw-section t-18s">내가 보유한 종목별 뉴스</h2>
-        <div class="nw-holds" data-one role="group" aria-label="보유 종목">
+        <h2 class="nw-section t-18s">내가 보유한 상품별 뉴스</h2>
+        <div class="nw-holds" data-one role="group" aria-label="보유 상품">
           <div>
             <button class="nw-hold nw-hold--all t-13m" type="button" data-v="all" aria-pressed="true">전체</button>
             <button class="nw-hold t-13m" type="button" data-v="미국S&amp;P500 배당귀족커버드콜(합성)" aria-pressed="false" style="--g:8px"><img src="assets/news/logo-e.svg" width="28" height="28" alt=""><span>미국S&amp;P500 배당귀족커버드콜(합성)</span></button>
@@ -944,7 +948,7 @@
         </ul>
         <p class="fav-none t-14m c-sub" data-fav-none hidden>하트를 누른 상품이 여기에 모여요.</p>
         <div class="wt-none t-14m" data-watch-none hidden><p class="c-sub"></p><button class="c-brand" type="button" data-act="watch-none"></button></div>
-        <h2 class="wt-section t-18s">용선님이 관심 있어 할 종목</h2>
+        <h2 class="wt-section t-18s">용선님이 관심 있어 할 상품</h2>
         <div class="picks wt-picks">
           <div class="picks-col">
             <article class="pick-card">
@@ -1742,7 +1746,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
         <h1 class="t-24s c-title sub-title">내 투자 현황</h1>
         <p class="t-14m c-sub sub-desc">노브 AI가 테마별로 나눠 담아 두었어요.</p>
-        <p class="own-sum"><b>21,340원</b><span class="t-14m is-up">+ 204 (1.0%)</span></p>
+        <p class="own-sum"><b>21,340원</b><span class="t-14m is-up">+204 (1.0%)</span></p>
         <section class="own">
           <button class="wallet" type="button" data-act="theme" data-v="0">
             <span class="wallet-card"><span>NOVA 미국<br>S&amp;P500<br>배당귀족</span><b>3,540원</b></span>
@@ -1888,8 +1892,8 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
       </div>
       <p class="t-13m c-sub mt-51 ta-c one">더 선호하면 더 담고, 정리하면 덜어내요.</p>
       <div class="cols mt-14" style="--n:2">
-        <button class="btn btn--secondary t-14m" type="button" data-close>정리할래요</button>
-        <button class="btn btn--primary t-14m" type="button" data-close>더 선호해요</button>
+        <button class="btn btn--secondary t-14m" type="button" data-act="theme-like" data-v="less">정리할래요</button>
+        <button class="btn btn--primary t-14m" type="button" data-act="theme-like" data-v="more">더 선호해요</button>
       </div>
     </dialog>
     <!-- @end invest -->
@@ -1995,7 +1999,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
             <div class="row-x mt-1 ml-20 ai-c"><span class="t-12m c-sub">결제하고 남은 잔돈</span><span class="t-12m is-up ml-auto">+160</span></div>
           </div>
         </div>
-        <div class="foot pt-24"><a class="btn btn--primary t-14m f1" href="#/point-invest" data-need="points">포인트 투자하기</a></div>
+        <div class="foot foot--end pt-24"><a class="btn btn--primary t-14m f1" href="#/point-invest" data-need="points">포인트 투자하기</a></div>
       </div>
     </section>
     <!-- @end points -->
@@ -2007,9 +2011,10 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
         <h1 class="sub-title">포인트 투자하기</h1>
         <p class="sub-desc" data-bind="p-desc">노브 AI가 성향에 맞게 나눠 담아요.</p>
-        <a class="row-x mt-28 fit" href="#/point-amount" aria-label="투자할 금액 바꾸기" data-need="points">
+        <a class="row-x mt-28 tap" style="--tap:-4px 0" href="#/point-amount" data-need="points">
           <span class="t-28m c-title" data-bind="p-amt">21,340원</span>
           <span class="t-14m c-sub ml-8 mt-11" data-bind="p-of">모인 포인트 전부</span>
+          <span class="t-14m c-brand ml-auto mt-11">금액 바꾸기</span>
         </a>
         <div class="row-x mt-48 ai-c"><h2 class="t-18s c-title">이렇게 나눠 담아요</h2><span class="t-13m c-sub ml-auto">적극투자형 기준</span></div>
         <div class="card mt-12 pr-16 pb-15 pl-16">
@@ -2091,20 +2096,22 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           <hr class="ln mt-12">
           <div class="row-x mt-13 ai-c"><span class="t-14m c-sub">투자 뒤 내 투자</span><span class="t-16s c-title ml-auto" data-bind="p-after">31,340원</span></div>
         </div>
-        <a class="btn btn--primary t-14m mt-20" href="#/point-invest" data-back data-amount-ok="p"><span><span data-bind="p-amt">10,000원</span>으로 바꾸기</span></a>
-        <div class="keypad mt-auto" style="--rh:52px" data-keypad="p" role="group" aria-label="숫자판">
-          <button type="button" data-key="1"><span>1</span></button>
-          <button type="button" data-key="2"><span>2</span></button>
-          <button type="button" data-key="3"><span>3</span></button>
-          <button type="button" data-key="4"><span>4</span></button>
-          <button type="button" data-key="5"><span>5</span></button>
-          <button type="button" data-key="6"><span>6</span></button>
-          <button type="button" data-key="7"><span>7</span></button>
-          <button type="button" data-key="8"><span>8</span></button>
-          <button type="button" data-key="9"><span>9</span></button>
-          <button type="button" data-key="00" class="t-14m"><span>00</span></button>
-          <button type="button" data-key="0"><span>0</span></button>
-          <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+        <div class="dock">
+          <a class="btn btn--primary t-14m" href="#/point-invest" data-back data-amount-ok="p"><span><span data-bind="p-amt">10,000원</span>으로 바꾸기</span></a>
+          <div class="keypad" style="--rh:52px" data-keypad="p" role="group" aria-label="숫자판">
+            <button type="button" data-key="1"><span>1</span></button>
+            <button type="button" data-key="2"><span>2</span></button>
+            <button type="button" data-key="3"><span>3</span></button>
+            <button type="button" data-key="4"><span>4</span></button>
+            <button type="button" data-key="5"><span>5</span></button>
+            <button type="button" data-key="6"><span>6</span></button>
+            <button type="button" data-key="7"><span>7</span></button>
+            <button type="button" data-key="8"><span>8</span></button>
+            <button type="button" data-key="9"><span>9</span></button>
+            <button type="button" data-key="00" class="t-14m"><span>00</span></button>
+            <button type="button" data-key="0"><span>0</span></button>
+            <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+          </div>
         </div>
       </div>
     </section>
@@ -2213,7 +2220,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           </div>
         </div>
         <p class="t-12m c-sub mt-10 one">포인트는 1P = 1원으로 쳐서 투자에 쓸 수 있어요.</p>
-        <div class="foot pt-24"><a class="btn btn--primary t-14m f1" href="#/point-invest" data-need="points">포인트 투자하기</a></div>
+        <div class="foot foot--end pt-24"><a class="btn btn--primary t-14m f1" href="#/point-invest" data-need="points">포인트 투자하기</a></div>
       </div>
     </section>
     <!-- @end point-log -->
@@ -2323,17 +2330,17 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               </div>
               <div class="row-x mt-8 ai-c" data-stepper="b-price">
                 <span class="t-20s c-title" data-bind="b-price">7,560원</span>
-                <button class="step ml-auto" type="button" data-step="-1" aria-label="가격 10원 내리기"></button>
-                <button class="step step--plus ml-8" type="button" data-step="1" aria-label="가격 10원 올리기"></button>
+                <button class="step ml-auto" type="button" data-step="-1" aria-label="가격 10원 내리기"><i></i></button>
+                <button class="step step--plus ml-8" type="button" data-step="1" aria-label="가격 10원 올리기"><i></i></button>
               </div>
               <div class="now-tag mt-2"><p class="t-12m c-chip one" data-bind="b-tag">현재가</p></div>
             </div>
             <div class="card mt-8 pt-12 pr-14 pb-13 pl-14">
               <p class="t-12m c-sub one">수량</p>
               <div class="row-x mt-1 ai-c" data-stepper="b-qty">
-                <span class="t-20s c-title" data-bind="b-qty">5주</span>
-                <button class="step ml-auto" type="button" data-step="-1" aria-label="한 주 빼기"></button>
-                <button class="step step--plus ml-8" type="button" data-step="1" aria-label="한 주 더하기"></button>
+                <span class="t-20s c-title" data-bind="b-qty">1주</span>
+                <button class="step ml-auto" type="button" data-step="-1" aria-label="한 주 빼기"><i></i></button>
+                <button class="step step--plus ml-8" type="button" data-step="1" aria-label="한 주 더하기"><i></i></button>
               </div>
               <p class="t-12m c-sub mt-6 one" data-bind="b-unit">1주에 7,560원</p>
             </div>
@@ -2343,10 +2350,10 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <img class="flow mt-13" src="assets/img/chart-order.svg" width="208" height="84" alt="">
             </div>
             <div class="card mt-8 pt-11 pr-14 pb-11 pl-14">
-              <div class="row-x"><span class="t-13m mt-4">총 주문금액</span><span class="t-18s c-title ml-auto" style="line-height:23.4px" data-bind="b-total">37,800원</span></div>
+              <div class="row-x"><span class="t-13m mt-4">총 주문금액</span><span class="t-18s c-title ml-auto" style="line-height:23.4px" data-bind="b-total">7,560원</span></div>
               <hr class="ln mt-12">
-              <div class="row-x mt-9 ai-c"><span class="t-12m c-sub">주문가능현금</span><span class="t-12m ml-auto">123,350원</span></div>
-              <div class="row-x mt-4 ai-c"><span class="t-12m c-sub" data-bind="b-left-t">구매 후 남는 현금</span><span class="t-12m ml-auto" data-bind="b-left">85,550원</span></div>
+              <div class="row-x mt-9 ai-c"><span class="t-12m c-sub">주문가능현금</span><span class="t-12m ml-auto" data-bind="cash">123,350원</span></div>
+              <div class="row-x mt-4 ai-c"><span class="t-12m c-sub" data-bind="b-left-t">구매 후 남는 현금</span><span class="t-12m ml-auto" data-bind="b-left">115,790원</span></div>
               <div class="row-x mt-4 ai-c"><span class="t-12m c-sub">수수료</span><span class="t-12m ml-auto">0원</span></div>
             </div>
           </div>
@@ -2357,14 +2364,14 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
     <dialog class="dlg" id="dlg-order-buy" aria-labelledby="dlg-order-buy-s dlg-order-buy-t">
       <img class="art mx-auto" src="assets/art/cart.webp" width="56" height="56" alt="" loading="lazy">
       <p class="t-14m mt-10 ta-c one" id="dlg-order-buy-s" data-bind="g-name2">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
-      <h2 class="t-24s c-title mt-12 ta-c one" id="dlg-order-buy-t"><em class="is-up" data-bind="b-qty">5주</em> 구매 주문</h2>
+      <h2 class="t-24s c-title mt-12 ta-c one" id="dlg-order-buy-t"><em class="is-up" data-bind="b-qty">1주</em> 구매 주문</h2>
       <div class="row-x mt-21 ai-c"><span class="t-14m c-sub">주문 가격</span><span class="t-16m c-title ml-auto" data-bind="b-pay">7,560원</span></div>
       <div class="row-x mt-8 ai-c"><span class="t-14m c-sub">수수료</span><span class="t-16m c-title ml-auto">0원</span></div>
-      <div class="row-x mt-8 ai-c"><span class="t-14m c-sub">총 주문금액</span><span class="t-16s c-title ml-auto" data-bind="b-total">37,800원</span></div>
+      <div class="row-x mt-8 ai-c"><span class="t-14m c-sub">총 주문금액</span><span class="t-16s c-title ml-auto" data-bind="b-total">7,560원</span></div>
       <p class="t-12m c-brand mt-16 ta-c one">노브는 거래 수수료가 무료예요.</p>
       <div class="row-x mt-19 ai-c">
         <button class="btn btn--secondary t-14m w-88" type="button" data-close>닫기</button>
-        <button class="btn btn--primary t-14m f1 ml-8" type="button" data-act="order" data-v="b"><span><span data-bind="b-total">37,800원</span> 주문하기</span></button>
+        <button class="btn btn--primary t-14m f1 ml-8" type="button" data-act="order" data-v="b"><span><span data-bind="b-total">7,560원</span> 주문하기</span></button>
       </div>
     </dialog>
     <!-- @end order-buy -->
@@ -2380,16 +2387,16 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           <p class="t-16s c-ondark one" data-bind="g-name2">CoRE 미국S&amp;P500<br>배당귀족커버드콜(합성)</p>
           <hr class="ln ln--d mt-16">
           <div class="row-x mt-15 ai-c"><span class="t-14m c-dim">주문 가격</span><span class="t-16s c-ondark ml-auto" data-bind="b-pay">7,560원</span></div>
-          <div class="row-x mt-10 ai-c"><span class="t-14m c-dim">수량</span><span class="t-16s c-ondark ml-auto" data-bind="b-qty">5주</span></div>
+          <div class="row-x mt-10 ai-c"><span class="t-14m c-dim">수량</span><span class="t-16s c-ondark ml-auto" data-bind="b-qty">1주</span></div>
           <div class="row-x mt-10 ai-c"><span class="t-14m c-dim">수수료</span><span class="t-16s c-ondark ml-auto">0원</span></div>
           <p class="t-12m c-brand one">노브는 거래 수수료 무료!</p>
           <div class="abs mt-13 h-72">
             <i class="bx card-in x-0 xr-0 y-0 h-72"></i>
             <span class="t-14s c-brand x-16 y-14">총 주문금액</span>
-            <span class="t-20s c-ondark x-16 y-34" data-bind="b-total">37,800원</span>
+            <span class="t-20s c-ondark x-16 y-34" data-bind="b-total">7,560원</span>
           </div>
         </div>
-        <div class="row-x mt-20 ai-c"><span class="t-14m c-sub">남은 주문가능현금</span><span class="t-14s c-title ml-auto" data-bind="b-left">85,550원</span></div>
+        <div class="row-x mt-20 ai-c"><span class="t-14m c-sub">남은 주문가능현금</span><span class="t-14s c-title ml-auto" data-bind="b-left">115,790원</span></div>
         <div class="foot"><a class="btn btn--primary t-14m f1" href="#/" data-tab>처음으로 돌아가기</a><a class="btn btn--secondary t-14m w-100" href="#/invest" data-replace>내 투자 보기</a></div>
       </div>
     </section>
@@ -2500,8 +2507,8 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               </div>
               <div class="row-x mt-8 ai-c" data-stepper="s-price">
                 <span class="t-20s c-title" data-bind="s-price">7,560원</span>
-                <button class="step ml-auto" type="button" data-step="-1" aria-label="가격 10원 내리기"></button>
-                <button class="step step--plus ml-8" type="button" data-step="1" aria-label="가격 10원 올리기"></button>
+                <button class="step ml-auto" type="button" data-step="-1" aria-label="가격 10원 내리기"><i></i></button>
+                <button class="step step--plus ml-8" type="button" data-step="1" aria-label="가격 10원 올리기"><i></i></button>
               </div>
               <div class="now-tag mt-2"><p class="t-12m c-chip one" data-bind="s-tag">현재가</p></div>
             </div>
@@ -2509,8 +2516,8 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <p class="t-12m c-sub one">수량</p>
               <div class="row-x mt-1 ai-c" data-stepper="s-qty">
                 <span class="t-20s c-title" data-bind="s-qty">1주</span>
-                <button class="step ml-auto" type="button" data-step="-1" aria-label="한 주 빼기"></button>
-                <button class="step step--plus ml-8" type="button" data-step="1" aria-label="한 주 더하기" disabled></button>
+                <button class="step ml-auto" type="button" data-step="-1" aria-label="한 주 빼기"><i></i></button>
+                <button class="step step--plus ml-8" type="button" data-step="1" aria-label="한 주 더하기" disabled><i></i></button>
               </div>
               <p class="t-12m c-sub mt-6 one" data-bind="s-unit">가진 1주를 모두 팔아요</p>
             </div>
@@ -2775,13 +2782,13 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         <p class="t-14m c-sub mt-12" data-send-none hidden>연결된 계좌가 없어요. 마이데이터에서 먼저 연결해 주세요.</p>
         <h2 class="t-18s c-title mt-48 one">보낼 금액</h2>
         <a class="card mt-12 blk pt-16 pb-16" href="#/send-amount" aria-label="보낼 금액 바꾸기">
-          <span class="t-28m c-title one blk" data-bind="s-amt">50,000원</span>
-          <span class="abs mt-16 blk h-8"><i class="bx bg-chip rd-4 x-0 xr-0 y-0 h-8"></i><i class="bx bg-brand rd-4 x-0 y-0 h-8" style="width:40.6%" data-bar="s-amt"></i></span>
-          <span class="row-x mt-9 ai-c"><span class="t-12m c-sub">보낼 수 있는 돈</span><span class="t-12m c-sub ml-auto">123,350원</span></span>
+          <span class="t-28m c-title one blk" data-bind="s-amt">0원</span>
+          <span class="abs mt-16 blk h-8"><i class="bx bg-chip rd-4 x-0 xr-0 y-0 h-8"></i><i class="bx bg-brand rd-4 x-0 y-0 h-8" style="width:0%" data-bar="s-amt"></i></span>
+          <span class="row-x mt-9 ai-c"><span class="t-12m c-sub">보낼 수 있는 돈</span><span class="t-12m c-sub ml-auto" data-bind="cash">123,350원</span></span>
         </a>
         <div class="row-x mt-12 fit ai-c" data-amounts="s" role="group" aria-label="금액 고르기">
           <button class="pill mw-58" type="button" aria-pressed="false" data-v="10000">1만원</button>
-          <button class="pill ml-8 mw-60" type="button" aria-pressed="true" data-v="50000">5만원</button>
+          <button class="pill ml-8 mw-60" type="button" aria-pressed="false" data-v="50000">5만원</button>
           <button class="pill ml-8 mw-66" type="button" aria-pressed="false" data-v="100000">10만원</button>
           <button class="pill ml-8 mw-48" type="button" aria-pressed="false" data-v="all">전부</button>
         </div>
@@ -2789,13 +2796,14 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           <div class="row-x fit ai-c">
             <img class="art" src="assets/art/coin.webp" width="34" height="34" alt="" loading="lazy">
             <div class="ml-8 fit">
-              <p class="t-16s c-title one">잔돈 <em class="c-brand" data-bind="s-chg">350원</em>은 포인트로 모여요</p>
-              <p class="t-13m c-sub mt-1 one" data-bind="s-of">보내고 남는 돈 73,350원 가운데 350원</p>
+              <p class="t-16s c-title one" data-amt="some" hidden>잔돈 <em class="c-brand" data-bind="s-chg">0원</em>은 포인트로 모여요</p>
+              <p class="t-16s c-title one" data-amt="none">잔돈은 포인트로 모여요</p>
+              <p class="t-13m c-sub mt-1 one" data-bind="s-of">금액을 정하면 얼마가 모이는지 알려드려요</p>
             </div>
           </div>
         </div>
-        <div class="row-x mt-16 ai-c"><span class="t-14m c-sub">보낸 뒤 주문가능현금</span><span class="t-14m c-title ml-auto" data-bind="s-rest">73,000원</span></div>
-        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-act="send" data-need="account"><span><span data-bind="s-amt">50,000원</span> 보내기</span></button></div>
+        <div class="row-x mt-16 ai-c"><span class="t-14m c-sub">보낸 뒤 주문가능현금</span><span class="t-14m c-title ml-auto" data-bind="s-rest">123,350원</span></div>
+        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-act="send" data-need="send-ok" data-bind="sd-go" disabled>보낼 금액을 정해 주세요</button></div>
       </div>
     </section>
     <!-- @end send -->
@@ -2810,7 +2818,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         <div class="card mt-24 pt-16 pb-16">
           <div class="row-x fit ai-c" aria-live="polite"><span class="t-28m c-title" data-bind="s-num">35,500</span><i class="caret ml-3"></i><span class="t-28m c-title ml-4">원</span></div>
           <div class="abs mt-16 h-8"><i class="bx bg-chip rd-4 x-0 xr-0 y-0 h-8"></i><i class="bx bg-brand rd-4 x-0 y-0 h-8" style="width:28.8%" data-bar="s-amt"></i></div>
-          <div class="row-x mt-9 ai-c"><span class="t-12m c-sub">보낼 수 있는 돈</span><span class="t-12m c-sub ml-auto">123,350원</span></div>
+          <div class="row-x mt-9 ai-c"><span class="t-12m c-sub">보낼 수 있는 돈</span><span class="t-12m c-sub ml-auto" data-bind="cash">123,350원</span></div>
         </div>
         <div class="row-x mt-12 fit ai-c" data-amounts="s" role="group" aria-label="금액 고르기">
           <button class="pill mw-58" type="button" aria-pressed="false" data-v="10000">1만원</button>
@@ -2822,26 +2830,29 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           <div class="row-x fit ai-c">
             <img class="art" src="assets/art/coin.webp" width="34" height="34" alt="" loading="lazy">
             <div class="ml-8 fit">
-              <p class="t-16s c-title one">잔돈 <em class="c-brand" data-bind="s-chg">850원</em>은 포인트로 모여요</p>
+              <p class="t-16s c-title one" data-amt="some">잔돈 <em class="c-brand" data-bind="s-chg">850원</em>은 포인트로 모여요</p>
+              <p class="t-16s c-title one" data-amt="none" hidden>잔돈은 포인트로 모여요</p>
               <p class="t-13m c-sub mt-1 one" data-bind="s-of">보내고 남는 돈 87,850원 가운데 850원</p>
             </div>
           </div>
         </div>
         <div class="row-x mt-16 ai-c"><span class="t-14m c-sub">보낸 뒤 주문가능현금</span><span class="t-14m c-title ml-auto" data-bind="s-rest">87,000원</span></div>
-        <a class="btn btn--primary t-14m mt-52" href="#/send" data-back data-amount-ok="s"><span><span data-bind="s-amt">35,500원</span>으로 바꾸기</span></a>
-        <div class="keypad mt-auto" style="--rh:52px" data-keypad="s" role="group" aria-label="숫자판">
-          <button type="button" data-key="1"><span>1</span></button>
-          <button type="button" data-key="2"><span>2</span></button>
-          <button type="button" data-key="3"><span>3</span></button>
-          <button type="button" data-key="4"><span>4</span></button>
-          <button type="button" data-key="5"><span>5</span></button>
-          <button type="button" data-key="6"><span>6</span></button>
-          <button type="button" data-key="7"><span>7</span></button>
-          <button type="button" data-key="8"><span>8</span></button>
-          <button type="button" data-key="9"><span>9</span></button>
-          <button type="button" data-key="00" class="t-14m"><span>00</span></button>
-          <button type="button" data-key="0"><span>0</span></button>
-          <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+        <div class="dock">
+          <a class="btn btn--primary t-14m" href="#/send" data-back data-amount-ok="s"><span><span data-bind="s-amt">35,500원</span>으로 바꾸기</span></a>
+          <div class="keypad" style="--rh:52px" data-keypad="s" role="group" aria-label="숫자판">
+            <button type="button" data-key="1"><span>1</span></button>
+            <button type="button" data-key="2"><span>2</span></button>
+            <button type="button" data-key="3"><span>3</span></button>
+            <button type="button" data-key="4"><span>4</span></button>
+            <button type="button" data-key="5"><span>5</span></button>
+            <button type="button" data-key="6"><span>6</span></button>
+            <button type="button" data-key="7"><span>7</span></button>
+            <button type="button" data-key="8"><span>8</span></button>
+            <button type="button" data-key="9"><span>9</span></button>
+            <button type="button" data-key="00" class="t-14m"><span>00</span></button>
+            <button type="button" data-key="0"><span>0</span></button>
+            <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+          </div>
         </div>
       </div>
     </section>
@@ -2872,6 +2883,111 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
       </div>
     </section>
     <!-- @end send-done -->
+
+    <!-- @screen charge · 채우기 · Figma 348 (360/393) -->
+    <section class="screen screen--sub is-hidden" data-screen="charge" aria-label="채우기" inert>
+      <div class="app sub">
+        <div class="top-veil" aria-hidden="true"></div>
+        <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
+        <h1 class="sub-title">채우기</h1>
+        <p class="sub-desc">연결된 내 계좌에서 돈을 가져와요.</p>
+        <h2 class="t-18s c-title mt-24 one">가져올 계좌</h2>
+        <div class="opts mt-12" style="--n:2;--g:10px;--tk:18px;--tr:6px" role="radiogroup" aria-label="가져올 계좌" data-fill-from>
+          <button class="opt opt--tick pt-12 pr-12 pb-9 pl-12" type="button" role="radio" aria-checked="true" data-v="kb">
+            <span class="row-x fit ai-c"><img src="assets/bank/kb.svg" width="32" height="32" alt=""><span class="t-14s c-title ml-6">국민은행</span></span>
+            <span class="t-12m blk mt-8 ml-4 one">KB국민ONE통장 - 저축예금</span>
+            <span class="t-12m c-sub blk mt-1 ml-4 one">3842-****-3343</span>
+          </button>
+          <button class="opt opt--tick pt-11 pr-11 pb-9 pl-11" type="button" role="radio" aria-checked="false" data-v="shinhan">
+            <span class="row-x fit ai-c"><img src="assets/bank/shinhan.svg" width="35" height="35" alt=""><span class="t-14s c-title ml-4">신한은행</span></span>
+            <span class="t-12m blk mt-6 ml-5 one">쏠편한 입출금통장</span>
+            <span class="t-12m c-sub blk mt-1 ml-5 one">1102-****-8821</span>
+          </button>
+        </div>
+        <p class="t-14m c-sub mt-12" data-send-none hidden>연결된 계좌가 없어요. 마이데이터에서 먼저 연결해 주세요.</p>
+        <h2 class="t-18s c-title mt-48 one">채울 금액</h2>
+        <a class="card mt-12 blk pt-16 pb-16" href="#/charge-amount" aria-label="채울 금액 바꾸기">
+          <span class="t-28m c-title one blk" data-bind="ch-amt">0원</span>
+          <span class="row-x mt-10 ai-c"><span class="t-12m c-sub">지금 주문가능현금</span><span class="t-12m c-sub ml-auto" data-bind="cash">123,350원</span></span>
+        </a>
+        <div class="row-x mt-12 fit ai-c" data-amounts="c" role="group" aria-label="금액 고르기">
+          <button class="pill mw-58" type="button" aria-pressed="false" data-v="10000">1만원</button>
+          <button class="pill ml-8 mw-60" type="button" aria-pressed="false" data-v="50000">5만원</button>
+          <button class="pill ml-8 mw-66" type="button" aria-pressed="false" data-v="100000">10만원</button>
+        </div>
+        <div class="row-x mt-16 ai-c"><span class="t-14m c-sub">채운 뒤 주문가능현금</span><span class="t-14m c-title ml-auto" data-bind="ch-after">123,350원</span></div>
+        <p class="t-12m c-sub mt-8">수수료는 없어요. 가져온 돈은 바로 주문에 쓸 수 있어요.</p>
+        <div class="foot"><button class="btn btn--primary t-14m f1" type="button" data-act="charge" data-need="fill-ok" data-bind="ch-go" disabled>채울 금액을 정해 주세요</button></div>
+      </div>
+    </section>
+    <!-- @end charge -->
+
+    <!-- @screen charge-amount · 채우기 · 금액 넣기 · 송금 금액 넣기(214)와 같은 짜임 -->
+    <section class="screen screen--sub is-hidden" data-screen="charge-amount" aria-label="채우기 · 금액 넣기" inert>
+      <div class="app sub">
+        <div class="top-veil" aria-hidden="true"></div>
+        <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
+        <h1 class="sub-title">얼마를 채울까요?</h1>
+        <p class="sub-desc" data-bind="ch-desc">국민은행 3842-****-3343 계좌에서 가져와요.</p>
+        <div class="card mt-24 pt-16 pb-16">
+          <div class="row-x fit ai-c" aria-live="polite"><span class="t-28m c-title" data-bind="ch-num">0</span><i class="caret ml-3"></i><span class="t-28m c-title ml-4">원</span></div>
+          <div class="row-x mt-9 ai-c"><span class="t-12m c-sub">한 번에 채울 수 있는 돈</span><span class="t-12m c-sub ml-auto">1,000,000원</span></div>
+        </div>
+        <div class="row-x mt-12 fit ai-c" data-amounts="c" role="group" aria-label="금액 고르기">
+          <button class="pill mw-58" type="button" aria-pressed="false" data-v="10000">1만원</button>
+          <button class="pill ml-8 mw-60" type="button" aria-pressed="false" data-v="50000">5만원</button>
+          <button class="pill ml-8 mw-66" type="button" aria-pressed="false" data-v="100000">10만원</button>
+        </div>
+        <div class="row-x mt-16 ai-c"><span class="t-14m c-sub">채운 뒤 주문가능현금</span><span class="t-14m c-title ml-auto" data-bind="ch-after">123,350원</span></div>
+        <div class="dock">
+          <a class="btn btn--primary t-14m" href="#/charge" data-back data-amount-ok="c" aria-disabled="true"><span><span data-bind="ch-amt">0원</span>으로 바꾸기</span></a>
+          <div class="keypad" style="--rh:52px" data-keypad="c" role="group" aria-label="숫자판">
+            <button type="button" data-key="1"><span>1</span></button>
+            <button type="button" data-key="2"><span>2</span></button>
+            <button type="button" data-key="3"><span>3</span></button>
+            <button type="button" data-key="4"><span>4</span></button>
+            <button type="button" data-key="5"><span>5</span></button>
+            <button type="button" data-key="6"><span>6</span></button>
+            <button type="button" data-key="7"><span>7</span></button>
+            <button type="button" data-key="8"><span>8</span></button>
+            <button type="button" data-key="9"><span>9</span></button>
+            <button type="button" data-key="00" class="t-14m"><span>00</span></button>
+            <button type="button" data-key="0"><span>0</span></button>
+            <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- @end charge-amount -->
+
+    <!-- @screen charge-done · 채우기 완료 · Figma 349 (360/393) -->
+    <section class="screen screen--sub is-hidden" data-screen="charge-done" aria-label="채우기 완료" inert>
+      <div class="app sub sub--top">
+        <div class="top-veil" aria-hidden="true"></div>
+        <img class="art mt-28 ml-6" src="assets/art/done.webp" width="88" height="88" alt="" loading="lazy">
+        <h1 class="t-24s c-title mt-6 one">채우기 완료!</h1>
+        <p class="t-14m c-sub mt-2 one">가져온 돈은 바로 주문에 쓸 수 있어요.</p>
+        <div class="card-d mt-25 pt-24 pr-24 pb-24 pl-24">
+          <p class="t-16s c-ondark one"><span data-bind="ch-bank">국민은행</span><br><span data-bind="ch-acct">KB국민ONE통장 - 저축예금</span></p>
+          <hr class="ln ln--d mt-16">
+          <div class="row-x mt-15 ai-c"><span class="t-14m c-dim">가져온 계좌</span><span class="t-16s c-ondark ml-auto" data-bind="ch-no">3842-****-3343</span></div>
+          <div class="row-x mt-10 ai-c"><span class="t-14m c-dim">수수료</span><span class="t-16s c-ondark ml-auto">0원</span></div>
+          <p class="t-12m c-brand one">채울 때도 수수료가 없어요.</p>
+          <div class="abs mt-13 h-72">
+            <i class="bx card-in x-0 xr-0 y-0 h-72"></i>
+            <span class="t-14s c-brand x-16 y-14">채운 금액</span>
+            <span class="t-20s c-ondark x-16 y-34" data-bind="ch-amt">50,000원</span>
+          </div>
+        </div>
+        <div class="row-x mt-20 ai-c"><span class="t-14m c-sub">지금 주문가능현금</span><span class="t-14s c-title ml-auto" data-bind="ch-now">173,350원</span></div>
+        <div class="foot">
+          <a class="btn btn--primary t-14m f1" href="#/order-buy" data-back data-fill="order" hidden>주문 이어서 하기</a>
+          <a class="btn btn--primary t-14m f1" href="#/" data-tab data-fill="free">처음으로 돌아가기</a>
+          <a class="btn btn--secondary t-14m w-100" href="#/list" data-replace data-fill="free">상품 보기</a>
+        </div>
+      </div>
+    </section>
+    <!-- @end charge-done -->
 
     <!-- @screen propensity · 내 투자 성향 · Figma 112 2947:8865/2947:9051 · 164 3007:13167/3007:13279 · 165 3014:13229/3014:13593 · 166 3014:13347/3014:13711 · 167 3014:13465/3014:13829 · 207 3048:16145/3048:16593 · 208 3048:16292/3048:16740 · 209 3048:16439/3048:16887 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="propensity" aria-label="내 투자 성향" inert>
@@ -4331,7 +4447,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
             </div>
           </li>
         </ul>
-        <div class="foot pt-32">
+        <div class="foot foot--end pt-32">
           <a class="btn btn--secondary t-14m w-100" href="#/survey-20" data-back>이전</a>
           <button class="btn btn--primary t-14m f1" type="button" data-open="dlg-confirm">확인하기</button>
         </div>
@@ -4545,7 +4661,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
             <img class="go ml-6" src="assets/icons/go-18.svg" width="18" height="18" alt="">
           </span>
         </a>
-        <div class="foot pt-32"><a class="btn btn--primary t-14m f1" href="#/propensity" data-unwind>내 투자 성향 보기</a><a class="btn btn--secondary t-14m w-100" href="#/" data-tab>홈으로</a></div>
+        <div class="foot foot--end pt-32"><a class="btn btn--primary t-14m f1" href="#/propensity" data-unwind>내 투자 성향 보기</a><a class="btn btn--secondary t-14m w-100" href="#/" data-tab>처음으로</a></div>
       </div>
     </section>
     <!-- @end survey-done -->
@@ -5523,14 +5639,14 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         <div class="card mt-20 pt-18 pb-21">
           <div class="row-x">
             <span class="t-13m c-sub">이번 달 옮겨 담은 금액</span>
-            <i class="bx ml-auto mt-8 bg-card rd-half h-8 w-8" style="box-shadow:inset 0 0 0 1.5px #8fa0b5"></i>
-            <span class="t-12m c-sub ml-20 mt-3">조정 전</span>
+            <i class="shift-k"></i>
+            <span class="t-12m c-sub mt-3">조정 전</span>
           </div>
           <div class="row-x mt-2">
             <span class="t-24s c-title">2,988원</span>
             <span class="chip t-11s ml-8 mt-7">3번 조정</span>
-            <i class="bx ml-auto mt-9 bg-card rd-half h-16 w-16" style="border:3px solid var(--brand)"></i>
-            <span class="t-12m c-sub ml-16 mt-8">조정 후</span>
+            <i class="shift-k shift-k--b"></i>
+            <span class="t-12m c-sub mt-8">조정 후</span>
           </div>
         </div>
         <div class="row-x mt-32 ai-c"><span class="t-16s c-title">오늘 · 4월 20일(월)</span><span class="t-13m c-sub ml-auto">2,134원 옮김</span></div>
@@ -6093,7 +6209,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
       <p class="t-14m c-sub mt-16 ta-c one">잔돈과 포인트가 더는 모이지 않아요.<br>지금까지 모인 포인트는 그대로 있어요.</p>
       <div class="row-x mt-28 ai-c">
         <button class="btn btn--secondary t-14m w-88" type="button" data-close>닫기</button>
-        <button class="btn btn--primary t-14m f1 ml-8" type="button" data-act="unlink-all">모두 끊기</button>
+        <button class="btn btn--primary btn--danger t-14m f1 ml-8" type="button" data-act="unlink-all">모두 끊기</button>
       </div>
     </dialog>
     <!-- @end mydata -->
@@ -6150,7 +6266,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
       <p class="t-14m c-sub mt-16 ta-c one">이 계좌에서는 잔돈이 더 모이지 않아요.<br>지금까지 모인 <span data-bind="bk-sum">6,200원</span>은 그대로 있어요.</p>
       <div class="row-x mt-28 ai-c">
         <button class="btn btn--secondary t-14m w-88" type="button" data-close>닫기</button>
-        <button class="btn btn--primary t-14m f1 ml-8" type="button" data-act="unlink">연결 끊기</button>
+        <button class="btn btn--primary btn--danger t-14m f1 ml-8" type="button" data-act="unlink">연결 끊기</button>
       </div>
     </dialog>
     <!-- @end bank -->
@@ -6289,13 +6405,14 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
         <h1 class="sub-title">노브 인증서로 확인</h1>
-        <p class="sub-desc">간편 비밀번호 6자리를 눌러 주세요.</p>
+        <p class="sub-desc" data-bind="ask-desc">간편 비밀번호 6자리를 눌러 주세요.</p>
         <div class="card mt-24 pt-16 pr-16 pb-17 pl-16">
           <div class="row-x fit ai-c">
-            <img class="art" src="assets/art/link.webp" width="34" height="34" alt="" loading="lazy">
+            <img class="art" src="assets/art/link.webp" width="34" height="34" alt="" loading="lazy" data-ask-art>
             <div class="ml-8 fit">
-              <p class="t-16s c-title one">계좌 연결을 허락해요</p>
-              <p class="t-13m c-sub mt-1 one"><span data-bind="lk-names">카카오뱅크 · 토스뱅크</span> <span data-bind="lk-n">2</span>곳</p>
+              <p class="t-16s c-title one" data-bind="ask-t">계좌 연결을 허락해요</p>
+              <p class="t-13m c-sub mt-1 one" data-ask="link"><span data-bind="lk-names">카카오뱅크 · 토스뱅크</span> <span data-bind="lk-n">2</span>곳</p>
+              <p class="t-13m c-sub mt-1 one" data-ask="what" data-bind="ask-d" hidden></p>
             </div>
           </div>
         </div>
@@ -6306,19 +6423,21 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         </div>
         <button class="t-14m c-brand mt-40 ta-c one tap" type="button" data-act="face">Face ID로 확인하기</button>
         <a class="t-14m c-sub mt-16 ta-c one tap" href="#/pin-forgot">비밀번호를 잊었어요</a>
-        <div class="keypad mt-auto" data-keypad="v" role="group" aria-label="숫자판">
-          <button type="button" data-key="1"><span>1</span></button>
-          <button type="button" data-key="2"><span>2</span></button>
-          <button type="button" data-key="3"><span>3</span></button>
-          <button type="button" data-key="4"><span>4</span></button>
-          <button type="button" data-key="5"><span>5</span></button>
-          <button type="button" data-key="6"><span>6</span></button>
-          <button type="button" data-key="7"><span>7</span></button>
-          <button type="button" data-key="8"><span>8</span></button>
-          <button type="button" data-key="9"><span>9</span></button>
-          <span></span>
-          <button type="button" data-key="0"><span>0</span></button>
-          <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+        <div class="dock">
+          <div class="keypad" data-keypad="v" role="group" aria-label="숫자판">
+            <button type="button" data-key="1"><span>1</span></button>
+            <button type="button" data-key="2"><span>2</span></button>
+            <button type="button" data-key="3"><span>3</span></button>
+            <button type="button" data-key="4"><span>4</span></button>
+            <button type="button" data-key="5"><span>5</span></button>
+            <button type="button" data-key="6"><span>6</span></button>
+            <button type="button" data-key="7"><span>7</span></button>
+            <button type="button" data-key="8"><span>8</span></button>
+            <button type="button" data-key="9"><span>9</span></button>
+            <span></span>
+            <button type="button" data-key="0"><span>0</span></button>
+            <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+          </div>
         </div>
       </div>
     </section>
@@ -6387,7 +6506,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <div class="row pr-20 pb-13">
                 <div class="row-x ai-c">
                   <div class="fit"><p class="t-16s c-title one">Face ID로 확인</p><p class="t-13m c-sub mt-1 one">주문·송금할 때 얼굴로 확인해요</p></div>
-                  <button class="tg ml-auto" type="button" role="switch" aria-checked="true" aria-label="Face ID로 확인" data-switch><i></i></button>
+                  <button class="tg ml-auto" type="button" role="switch" aria-checked="true" aria-label="Face ID로 확인" data-switch data-cert-opt="face"><i></i></button>
                 </div>
               </div>
             </li>
@@ -6404,7 +6523,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <div class="row pr-20 pb-13">
                 <div class="row-x ai-c">
                   <div class="fit"><p class="t-16s c-title one">큰 주문은 한 번 더 확인</p><p class="t-13m c-sub mt-1 one">10만원이 넘는 주문일 때</p></div>
-                  <button class="tg ml-auto" type="button" role="switch" aria-checked="true" aria-label="큰 주문은 한 번 더 확인" data-switch><i></i></button>
+                  <button class="tg ml-auto" type="button" role="switch" aria-checked="true" aria-label="큰 주문은 한 번 더 확인" data-switch data-cert-opt="big"><i></i></button>
                 </div>
               </div>
             </li>
@@ -6466,7 +6585,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
       <p class="t-14m c-sub mt-16 ta-c one">없애면 주문과 송금을 할 수 없어요.<br>다시 받으면 바로 쓸 수 있어요.</p>
       <div class="row-x mt-28 ai-c">
         <button class="btn btn--secondary t-14m w-88" type="button" data-close>닫기</button>
-        <button class="btn btn--primary t-14m f1 ml-8" type="button" data-act="cert-off">없애기</button>
+        <button class="btn btn--primary btn--danger t-14m f1 ml-8" type="button" data-act="cert-off">없애기</button>
       </div>
     </dialog>
     <!-- @end cert -->
@@ -6550,19 +6669,21 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
         </div>
         <div class="part" data-pin-step="2" hidden role="status"><p class="t-14m c-sub mt-40 ta-c one">생일이나 같은 숫자 6개는 쓸 수 없어요</p></div>
         <div class="part" data-pin-step="3" hidden role="status"><p class="t-14m c-sub mt-40 ta-c one">두 번이 같아야 바뀌어요</p></div>
-        <div class="keypad mt-auto" data-keypad="n" role="group" aria-label="숫자판">
-          <button type="button" data-key="1"><span>1</span></button>
-          <button type="button" data-key="2"><span>2</span></button>
-          <button type="button" data-key="3"><span>3</span></button>
-          <button type="button" data-key="4"><span>4</span></button>
-          <button type="button" data-key="5"><span>5</span></button>
-          <button type="button" data-key="6"><span>6</span></button>
-          <button type="button" data-key="7"><span>7</span></button>
-          <button type="button" data-key="8"><span>8</span></button>
-          <button type="button" data-key="9"><span>9</span></button>
-          <span></span>
-          <button type="button" data-key="0"><span>0</span></button>
-          <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+        <div class="dock">
+          <div class="keypad" data-keypad="n" role="group" aria-label="숫자판">
+            <button type="button" data-key="1"><span>1</span></button>
+            <button type="button" data-key="2"><span>2</span></button>
+            <button type="button" data-key="3"><span>3</span></button>
+            <button type="button" data-key="4"><span>4</span></button>
+            <button type="button" data-key="5"><span>5</span></button>
+            <button type="button" data-key="6"><span>6</span></button>
+            <button type="button" data-key="7"><span>7</span></button>
+            <button type="button" data-key="8"><span>8</span></button>
+            <button type="button" data-key="9"><span>9</span></button>
+            <span></span>
+            <button type="button" data-key="0"><span>0</span></button>
+            <button type="button" data-key="del" aria-label="지우기"><img src="assets/icons/key-del-28.svg" width="28" height="28" alt=""></button>
+          </div>
         </div>
       </div>
     </section>
@@ -6752,9 +6873,9 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
               <hr class="ln mt-13">
               <div class="row-x mt-15 ai-c" data-stepper="qt-from">
                 <span class="t-16m">시작</span>
-                <button class="step ml-auto" type="button" data-step="-1" aria-label="시작 시간 30분 앞당기기"></button>
+                <button class="step ml-auto" type="button" data-step="-1" aria-label="시작 시간 30분 앞당기기"><i></i></button>
                 <span class="t-18s c-title ml-13 ta-c" data-bind="qt-from" aria-live="polite">밤 10시</span>
-                <button class="step step--plus ml-13" type="button" data-step="1" aria-label="시작 시간 30분 늦추기"></button>
+                <button class="step step--plus ml-13" type="button" data-step="1" aria-label="시작 시간 30분 늦추기"><i></i></button>
               </div>
             </div>
           </li>
@@ -6762,9 +6883,9 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
             <div class="row pr-20 pb-16">
               <div class="row-x ai-c" data-stepper="qt-to">
                 <span class="t-16m">끝</span>
-                <button class="step ml-auto" type="button" data-step="-1" aria-label="끝 시간 30분 앞당기기"></button>
+                <button class="step ml-auto" type="button" data-step="-1" aria-label="끝 시간 30분 앞당기기"><i></i></button>
                 <span class="t-18s c-title ml-10 ta-c" data-bind="qt-to" aria-live="polite">아침 8시</span>
-                <button class="step step--plus ml-9" type="button" data-step="1" aria-label="끝 시간 30분 늦추기"></button>
+                <button class="step step--plus ml-9" type="button" data-step="1" aria-label="끝 시간 30분 늦추기"><i></i></button>
               </div>
             </div>
           </li>
@@ -8740,7 +8861,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           </li>
         </ul>
         <p class="t-12m c-sub mt-10 one">요청한 내용은 10일 안에 답해 드려요.</p>
-        <div class="foot pt-24"><button class="btn btn--primary t-14m f1" type="button" data-act="ask-erase" data-need="erase">지워 달라고 요청하기</button></div>
+        <div class="foot foot--end pt-24"><button class="btn btn--primary t-14m f1" type="button" data-act="ask-erase" data-need="erase">지워 달라고 요청하기</button></div>
       </div>
     </section>
     <!-- @end erase -->
@@ -8869,7 +8990,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
           <i class="ckb"></i>
           <span class="t-14m ml-8">위 내용을 모두 확인했어요</span>
         </button>
-        <div class="foot pt-24">
+        <div class="foot foot--end pt-24">
           <button class="btn btn--secondary t-14m w-100" type="button" disabled data-open="dlg-leave" data-need="leave">탈퇴하기</button>
           <a class="btn btn--primary t-14m f1" href="#/me" data-back>계속 쓸게요</a>
         </div>
@@ -8882,7 +9003,7 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
       <p class="t-14m c-sub mt-16 ta-c one">설문 답과 연결한 곳이 모두 지워져요.<br>거래 기록은 법에서 정한 기간 동안 보관해요.</p>
       <div class="row-x mt-28 ai-c">
         <button class="btn btn--secondary t-14m w-88" type="button" data-close>닫기</button>
-        <button class="btn btn--primary t-14m f1 ml-8" type="button" data-act="leave">탈퇴하기</button>
+        <button class="btn btn--primary btn--danger t-14m f1 ml-8" type="button" data-act="leave">탈퇴하기</button>
       </div>
     </dialog>
     <!-- @end leave -->
@@ -8917,6 +9038,9 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
       </div>
     </section>
     <!-- @end leave-done -->
+
+    <!-- 토스트: 한 일을 잠깐 알려 준다 · Figma Controls v1 Toast 3349:24320 · 예시 350 3349:24321/3349:24439 (js/flows.js 의 toast) -->
+    <div class="toast" role="status"><span class="t-14m"></span><button class="t-14s" type="button" hidden></button></div>
 
   </div>
 

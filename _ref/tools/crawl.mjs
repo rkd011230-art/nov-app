@@ -20,7 +20,8 @@ const open = async (name, wide) => { // wide: 홈의 위 시트를 펼친 모습
   await c.go(`${URL}#/${name === 'home' ? '' : name}`);
   for (let i = 0; i < 60 && !(await c.ev('!!window.Nov')); i++) await wait(50);
   await c.ev(`window.__now = () => document.querySelector('.screen:not(.is-hidden)');
-    window.__links = () => [...__now().querySelectorAll('a[href^="#/"]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); 1`);
+    // 꺼진 링크(aria-disabled)는 눌러도 가지 않는 것이 맞다: 금액 넣기를 바로 열면 0원이라 '0원으로 바꾸기' 가 꺼져 있다
+    window.__links = () => [...__now().querySelectorAll('a[href^="#/"]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.getAttribute('aria-disabled') !== 'true'); 1`);
   await idle();
   if (wide) {
     const [x, y] = await c.ev(`(() => { const b = document.querySelector('.ovm-open').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);

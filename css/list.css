@@ -65,8 +65,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 18px;
-  padding: 0 var(--gutter);
+  margin: 12px 0 -6px; /* 위아래 6 은 칩의 누르는 자리(css/sub.css). 보이는 간격은 그대로 18 */
+  padding: 6px var(--gutter);
   overflow-x: auto;
   scrollbar-width: none;
 }

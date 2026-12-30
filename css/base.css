@@ -243,6 +243,8 @@ em { font-style: normal; }
   border: 1px solid var(--brand);
   box-shadow: inset 2px 2px 12.8px rgba(255, 255, 255, 0.2);
 }
+/* 되돌릴 수 없는 일을 실행하는 버튼(없애기 · 끊기 · 탈퇴하기): Status/Warning. 안쪽 빛과 글 색은 Primary 그대로 (2026-12-30) */
+.btn--danger { background: var(--up); }
 .btn:active { filter: brightness(0.96); }
 
 /* 아이콘 버튼 (Controls v1 IconButton: 상단 44, 카드 관심 32, 그림 24) */
