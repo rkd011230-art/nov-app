@@ -108,7 +108,7 @@
 }
 .nw-hot {
   height: 16px; margin-top: 1px; padding: 0 3px; border-radius: 4px; background: #e2d2d2;
-  font-size: 11px; line-height: 16px; font-weight: 600; color: #a64343;
+  font-size: 11px; line-height: 16px; font-weight: 600; color: #8f2929;
 }
 
 /* 일일브리핑 확인하기: 탭바 위 24 에 탭바와 똑같이 떠 있다(css/tabbar.css 의 .tabs--fixed). 852 높이에서 위 691. 테두리는 안쪽 그림자라 크기가 늘지 않는다 */

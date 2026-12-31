@@ -25,7 +25,7 @@
 .ai-ask:active { background: linear-gradient(90deg, #8cbaff, #3a6de4); }
 .ai-ask:active::before { inset: 2px; }
 .ai-ask > * { position: absolute; }
-.ai-ask-text { left: 18px; top: 14px; color: #7a7a7a; white-space: nowrap; }
+.ai-ask-text { left: 18px; top: 14px; color: var(--text-sub); white-space: nowrap; }
 .ai-ask-send { right: calc(7.81px + var(--k1) * 0.0664); top: 10px; }
 
 /* ── 검은 띠 (188~274): 상황별 예상 수익률 ─── */

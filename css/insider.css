@@ -23,9 +23,9 @@
 .ins-name { left: 72px; top: 17px; display: flex; align-items: center; gap: 4px; }
 .ins-name b { font-size: 16px; line-height: 24px; font-weight: 600; color: #000; white-space: nowrap; }
 .ins-tag { height: 17px; padding: 0 4px; border-radius: 4px; font-size: 11px; line-height: 17px; font-weight: 600; letter-spacing: var(--ls-s); white-space: nowrap; }
-.ins-tag--hot { background: #fdefee; color: #e76856; }
-.ins-tag--watch { background: #fcf5db; color: #df9b1f; }
-.ins-tag--calm { background: #e6f3fc; color: #128af0; }
+.ins-tag--hot { background: #fdefee; color: #c23523; }
+.ins-tag--watch { background: #fcf5db; color: #996000; }
+.ins-tag--calm { background: #e6f3fc; color: #0068c9; }
 .ins-role { left: 72px; top: 39px; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: var(--ls-s); color: var(--text-sub); white-space: nowrap; }
 .ins-val { right: 50px; top: 29px; font-size: 16px; line-height: 24px; font-weight: 600; color: #000; white-space: nowrap; }
 .ins-toggle { right: 12px; top: 23px; width: 32px; height: 32px; }
@@ -41,5 +41,5 @@
 .ins-dot { left: 30px; top: 150px; width: 16px; height: 16px; border-radius: 50%; background: #ccd4ff; }
 .ins-dot::after { content: ""; position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #1429a0; }
 .ins-date { left: 53px; display: flex; gap: 8px; font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: var(--ls-s); color: var(--text-sub); white-space: nowrap; }
-.ins-soon { width: 25px; height: 15px; margin-top: -1px; padding-left: 4px; border-radius: 4px; background: #d9d9d9; font-size: 11px; line-height: 15px; font-weight: 600; color: #686868; }
+.ins-soon { width: 25px; height: 15px; margin-top: -1px; padding-left: 4px; border-radius: 4px; background: #d9d9d9; font-size: 11px; line-height: 15px; font-weight: 600; color: #545454; }
 .ins-what { left: 53px; font-size: 14px; line-height: 20px; font-weight: 500; color: #000; white-space: nowrap; }

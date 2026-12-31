@@ -72,7 +72,7 @@
 .vec { display: block; overflow: visible; flex: none; }
 
 /* 색 · 자리 */
-.c-hint { color: #7a7a7a; }
+.c-hint { color: var(--text-sub); }
 .c-note { color: var(--text-sub); }
 .c-black { color: #000; }
 .bg-brand { background: var(--brand); }
@@ -217,7 +217,7 @@ button.card { text-align: left; }
 /* 글자를 넣는 칸: 틀은 카드 줄이 맡고 칸에는 테두리가 없다 */
 .in { display: block; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: none; font-family: inherit; letter-spacing: inherit; color: inherit; -webkit-appearance: none; appearance: none; }
 .in.c-title { color: var(--text-title); }
-.in::placeholder { color: #7a7a7a; opacity: 1; }
+.in::placeholder { color: var(--text-sub); opacity: 1; }
 .in::-webkit-search-cancel-button { display: none; }
 /* 쓴 글만큼 늘어나는 칸: 같은 글을 뒤에 한 번 더 깔아 크기를 맞춘다(js/flows.js 가 data-v 를 채운다) */
 .grow { position: relative; display: block; min-width: 1em; min-height: 1.5em; }
@@ -355,8 +355,9 @@ button.card { text-align: left; }
 .book li:has([aria-pressed="true"])::before, .book li:has([aria-pressed="true"]) + li::before { display: none; }
 .book button { position: relative; display: block; width: 100%; padding: 7px 0 8px; text-align: left; }
 .book button > * { position: relative; display: block; }
-.book-vol { position: absolute !important; right: 0; top: 12px; display: flex !important; align-items: center; justify-content: flex-end; width: var(--w); height: 26px; padding-right: 6px; border-radius: 6px 0 0 6px; background: rgba(68, 146, 235, 0.16); }
-.book-vol.is-up { background: rgba(240, 68, 82, 0.16); }
+.book-vol { position: absolute !important; right: 0; top: 12px; display: flex !important; align-items: center; justify-content: flex-end; width: var(--w); height: 26px; padding-right: 6px; border-radius: 6px 0 0 6px; background: rgba(68, 146, 235, 0.16); color: #0f59b0; }
+.book-vol.is-down { color: #0f59b0; }
+.book-vol.is-up { background: rgba(240, 68, 82, 0.16); color: #b80d1b; }
 .book [aria-pressed="true"]::before { content: ""; position: absolute; left: -10px; right: 0; top: 3px; height: 44px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--brand); }
 .flow { width: 100%; }
 .now-tag { width: fit-content; padding: 2px 8px; border-radius: 32px; background: var(--chip); }
@@ -420,7 +421,7 @@ button.card { text-align: left; }
 .msg-link { display: flex; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--brand); }
 .msg-link img { margin-left: auto; }
 .ask input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; padding: 0 44px 0 16px; border: 0; border-radius: inherit; outline: none; background: none; color: #000; letter-spacing: var(--ls); font-family: inherit; }
-.ask input::placeholder { color: #7a7a7a; opacity: 1; }
+.ask input::placeholder { color: var(--text-sub); opacity: 1; }
 .ask button { position: absolute; right: 6px; top: 8px; --tap: -8px; }
 .ask button img { position: static; }
 
