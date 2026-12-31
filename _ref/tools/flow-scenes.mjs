@@ -172,10 +172,10 @@ export const SCENES = {
   },
   async 토스트(T) {
     const toast = `(() => { const t = document.querySelector('.toast'), r = t.getBoundingClientRect(); return [t.classList.contains('is-on'), t.innerText.replace(/\\s+/g, ' ').trim(), Math.round(innerHeight - r.bottom), Math.round(r.width), Math.round(r.height), t.firstElementChild.scrollWidth <= t.firstElementChild.clientWidth]; })()`;
-    // 테마 시트의 두 버튼은 고른 것을 알려 주고 닫힌다(전에는 둘 다 닫기만 했다)
+    // 내 투자 현황의 두 버튼(이 테마 더 선호해요 / 정리할래요)은 고른 것을 토스트로 알려 준다
     await T.open(); const wide = (await T.c.ev('innerWidth')) - 32; // 토스트 폭: 360 에서 328, 393 에서 361
-    await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"][data-v="1"]'); await T.at('invest + dlg-theme'); await T.wait(400); await T.tap('더 선호해요'); await T.wait(300); await T.at('invest'); await T.eq(toast, [true, '다음 조정부터 반도체·AI ETF 비중을 늘릴게요', 32, wide, 48, true], '테마 토스트: 아래 32');
-    await T.tap('[data-act="theme"][data-v="2"]'); await T.wait(400); await T.tap('정리할래요'); await T.wait(300); await T.eq(toast, [true, '다음 조정부터 소비·채권 ETF 비중을 줄일게요', 32, wide, 48, true], '정리 토스트'); await T.back(); await T.eq(`document.querySelector('.toast').classList.contains('is-on')`, false, '화면이 바뀌면 사라짐');
+    await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-inv-tab="1"]'); await T.tap('이 테마 더 선호해요'); await T.wait(250); await T.at('invest'); await T.eq(toast, [true, '다음 조정부터 반도체·AI ETF 비중을 늘릴게요', 32, wide, 48, true], '테마 토스트: 아래 32');
+    await T.tap('[data-inv-tab="2"]'); await T.tap('정리할래요'); await T.wait(250); await T.eq(toast, [true, '다음 조정부터 소비·채권 ETF 비중을 줄일게요', 32, wide, 48, true], '정리 토스트'); await T.back(); await T.eq(`document.querySelector('.toast').classList.contains('is-on')`, false, '화면이 바뀌면 사라짐');
     // 하트를 꺼서 관심에서 빼면 되돌릴 수 있다. 탭바가 있는 화면에서는 탭바 위 12
     const favs = `Nov.favs().join('|')`; const before = await T.c.ev(favs);
     await T.at('home'); await T.tap('#fav-home [data-fav], .watch-card [data-fav]'); await T.wait(250); await T.eq(toast, [true, '관심에서 뺐어요 되돌리기', 104, wide, 48, true], '하트 토스트: 탭바 위 12'); await T.eq(`Nov.favs().length`, before.split('|').length - 1, '하나 빠짐');
@@ -312,8 +312,8 @@ export const SCENES = {
     await T.c.ev(`Nov.go('list')`); await T.settle(); await T.tap(heart(PLAIN)); await same(PLAIN, false); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK); await match(); await T.back(); await T.at('watch');
     // 상세의 하트 = 관심 목록 첫 줄
     await T.tap('.wt-row a'); await T.at('detail'); await still('detail', CORE); await same(CORE, false); await rows(KOSPI, NASDAQ, KOREA, BANK); await cards(KOSPI, NASDAQ, KOREA); await still('detail', CORE); await same(CORE, true); await rows(CORE, KOSPI, NASDAQ, KOREA, BANK);
-    // 테마 시트의 카드도 같은 하트다
-    await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"]'); await T.at('invest + dlg-theme'); await T.wait(400); const front = await T.c.ev(`document.querySelector('[data-theme-pane]:not([hidden]) .product.is-on [data-fav]').dataset.fav`); await T.tap(`.product.is-on ${heart(front)}`); await T.at('invest + dlg-theme'); await same(front, true); await rows(front, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.tap(`.product.is-on ${heart(front)}`); await same(front, false); await T.back(); await T.at('home');
+    // 내 투자 현황에서 종목 상세로 들어가 켠 하트도 같은 하트다
+    await T.c.ev(`Nov.tab('home')`); await T.settle(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('NOVA 미국S&P500배당귀족'); await T.at('detail'); const front = 'NOVA 미국S&P500배당귀족'; await T.tap(`[data-screen="detail"] ${heart(front)}`); await same(front, true); await rows(front, CORE, KOSPI, NASDAQ, KOREA, BANK); await T.tap(`[data-screen="detail"] ${heart(front)}`); await same(front, false); await T.back(); await T.at('invest'); await T.back(); await T.at('home');
     // 홈에서 하나씩 끄면 다음 상품이 올라오고, 다 빼면 안내가 나온다
     for (const left of [[KOSPI, NASDAQ, KOREA], [NASDAQ, KOREA, BANK], [KOREA, BANK], [BANK], []]) { await T.tap('.watch-list [data-fav]'); await cards(...left); await T.at('home'); }
     await T.has('하트를 누른 상품이 여기에 모여요.'); await match(); await T.shot('fav-none-home'); await T.tap('관심목록'); await T.has('하트를 누른 상품이 여기에 모여요.'); await T.shot('fav-none-watch'); await T.tap(heart('CoRE 200 레버리지')); await rows('CoRE 200 레버리지'); await T.not('하트를 누른 상품이 여기에 모여요.');
@@ -422,7 +422,92 @@ export const SCENES = {
   },
   async 캘린더_테마(T) {
     await T.open('calendar'); await T.tap('다음 달'); await T.has('2026년 5월'); await T.shot('cal5'); await T.eq(`document.querySelector('[data-cal-move="1"]').disabled`, true, '6월은 없음'); await T.tap('[data-cal-move="0"]'); await T.has('2026년 4월'); await T.tap('분배금'); await T.eq(`[...document.querySelectorAll('#cal-list [data-kind]')].filter(e=>!e.hidden).length`, 1, '분배금 하나'); await T.shot('cal-pay');
-    await T.open('invest'); await T.tap('[data-act="theme"][data-v="1"]'); await T.at('invest + dlg-theme'); await T.wait(400); await T.eq(`document.querySelectorAll('[data-theme-pane]:not([hidden]) .is-on.product').length`, 1, '앞 카드 하나'); await T.shot('theme1'); const b = await T.c.ev(`(()=>{const d=document.querySelector('[data-theme-pane]:not([hidden]) [data-deck]').getBoundingClientRect();return [d.left+d.width/2,d.top+90]})()`); await T.drag(b[0], b[1], b[0] - 120, b[1]); await T.wait(350); await T.at('invest + dlg-theme'); await T.eq(`[...document.querySelectorAll('[data-theme-pane]:not([hidden]) .product')].findIndex(e=>e.classList.contains('is-on'))`, 1, '밀면 다음 카드'); await T.shot('theme2'); await T.drag(b[0], b[1], b[0] + 120, b[1]); await T.wait(350); await T.eq(`[...document.querySelectorAll('[data-theme-pane]:not([hidden]) .product')].findIndex(e=>e.classList.contains('is-on'))`, 0, '되밀면 앞 카드'); await T.c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: b[0], y: b[1], button: 'left', clickCount: 1 }); await T.c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: b[0], y: b[1], button: 'left', clickCount: 1 }); await T.settle(); await T.at('detail');
+    await T.open('invest'); await T.tap('[data-inv-tab="1"]'); await T.has('반도체·AI ETF에 담긴 상품 2개', 'CoRE 반도체 TOP10레버리지', 'METU'); await T.shot('theme1');
+    const b = await T.c.ev(`(()=>{const d=document.querySelector('[data-inv-deck]').getBoundingClientRect();return [d.left+d.width/2,d.top+90]})()`);
+    await T.drag(b[0], b[1], b[0] - 120, b[1]); await T.wait(350); await T.eq(`document.querySelector('[data-inv-tab][aria-selected="true"]').dataset.invTab`, '2', '밀면 소비·채권 카드'); await T.shot('theme2');
+    await T.drag(b[0], b[1], b[0] + 120, b[1]); await T.wait(350); await T.eq(`document.querySelector('[data-inv-tab][aria-selected="true"]').dataset.invTab`, '1', '되밀면 반도체·AI 카드');
+    await T.tap('CoRE 반도체 TOP10레버리지'); await T.at('detail'); await T.eq('Nov.item()', 'core-chip-2x', '상품 상세 이동');
+  },
+  async 내_투자(T) {
+    // 내 투자 현황(AC-1): 다크 요약 비중 막대·범례 탭 ↔ 3D 글래스 스와이프 덱 ↔ 하단 보유 6종목 양방향 연동 · 1화면 수납
+    const state = `(() => {
+      const root = document.querySelector('[data-screen="invest"]');
+      const tab = root.querySelector('[data-inv-tab][aria-selected="true"]')?.dataset.invTab;
+      const seg = root.querySelector('[data-inv-seg].is-on')?.dataset.invSeg;
+      const card = root.querySelector('[data-inv-card].is-on')?.dataset.invCard;
+      const dot = root.querySelector('[data-inv-dot].is-on')?.dataset.invDot;
+      const panel = root.querySelector('[data-inv-panel]:not([hidden])')?.dataset.invPanel;
+      const title = root.querySelector('[data-inv-sec-title]')?.textContent;
+      return [tab, seg, card, dot, panel, title];
+    })()`;
+    const legFit = `(() => {
+      const hero = document.querySelector('.inv-hero').getBoundingClientRect();
+      const btns = [...document.querySelectorAll('.inv-leg-btn')].map((b) => b.getBoundingClientRect());
+      return [btns.length, btns.every((r) => Math.abs(r.top - btns[0].top) <= 0.5 && r.height <= 26 && r.left >= hero.left && r.right <= hero.right), btns[0].right <= btns[1].left + 0.5 && btns[1].right <= btns[2].left + 0.5];
+    })()`;
+    await T.open('invest');
+    const [origW, origH] = await T.c.ev('[innerWidth, innerHeight]');
+    await T.has('내 투자 현황', '21,340원', '+204 (1.0%)', '적극투자형 · 6종목', '고배당 ETF에 담긴 상품 2개', '전체 6종목 중 2개');
+    await T.eq(state, ['0', '0', '0', '0', '0', '고배당 ETF에 담긴 상품 2개'], '처음은 1번 탭(고배당)');
+    await T.eq(legFit, [3, true, true], '범례 3개 한 줄 수납');
+    await T.eq(`document.querySelector('[data-screen="invest"]').scrollWidth <= innerWidth`, true, '가로 넘침 0');
+
+    // 393×852 기준 1화면 완결(scrollHeight <= 852, AI 질문 바 하단 <= 852) 확인
+    await T.c.size(393, 852); await T.wait(80);
+    await T.eq(`(() => { const s = document.querySelector('[data-screen="invest"]'), ask = s.querySelector('.own-ask').getBoundingClientRect(); return [s.scrollHeight <= 852, Math.round(ask.bottom) <= 852, s.scrollWidth <= innerWidth]; })()`, [true, true, true], '393×852 1화면 완결 및 가로 넘침 0');
+    await T.eq(legFit, [3, true, true], '393 범례 한 줄');
+    await T.c.size(origW, origH); await T.wait(60);
+
+    // 1) 범례 탭 · 비중 막대 · 페이지 점 · 카드 스와이프 · 옆 카드 클릭 양방향 연동
+    await T.tap('[data-inv-tab="1"]'); await T.eq(state, ['1', '1', '1', '1', '1', '반도체·AI ETF에 담긴 상품 2개'], '범례 탭 2');
+    await T.tap('[data-inv-seg="2"]'); await T.eq(state, ['2', '2', '2', '2', '2', '소비·채권 ETF에 담긴 상품 2개'], '비중 막대 3');
+    for (let i = 0; i < 25 && !(await T.c.ev(`Math.abs(document.querySelector('[data-inv-card="2"]').getBoundingClientRect().left - document.querySelector('[data-screen="invest"] .app').getBoundingClientRect().left - 16) <= 2`)); i++) await T.wait(40);
+    await T.eq(`Math.abs(document.querySelector('[data-inv-card="2"]').getBoundingClientRect().left - document.querySelector('[data-screen="invest"] .app').getBoundingClientRect().left - 16) <= 2`, true, '3번 카드 왼쪽 16px 스냅');
+    await T.tap('[data-inv-dot="0"]'); await T.eq(state, ['0', '0', '0', '0', '0', '고배당 ETF에 담긴 상품 2개'], '페이지 점 1');
+    for (let i = 0; i < 25 && !(await T.c.ev(`Math.abs(document.querySelector('[data-inv-card="0"]').getBoundingClientRect().left - 16) <= 2`)); i++) await T.wait(40);
+    // 옆 카드(엿보이는 2번 카드) 클릭으로 전환
+    await T.c.ev(`document.querySelector('[data-inv-card="1"]').click()`);
+    for (let i = 0; i < 25 && !(await T.c.ev(`Math.abs(document.querySelector('[data-inv-card="1"]').getBoundingClientRect().left - 16) <= 2`)); i++) await T.wait(40);
+    await T.eq(state, ['1', '1', '1', '1', '1', '반도체·AI ETF에 담긴 상품 2개'], '옆 카드 클릭으로 2번 전환');
+    // 드래그 스와이프
+    const deckMid = await T.c.ev(`(() => { const r = document.querySelector('[data-inv-deck]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await T.drag(deckMid[0], deckMid[1], deckMid[0] - 120, deckMid[1]); await T.wait(450);
+    await T.eq(state, ['2', '2', '2', '2', '2', '소비·채권 ETF에 담긴 상품 2개'], '왼쪽 스와이프로 3번 전환');
+    await T.drag(deckMid[0], deckMid[1], deckMid[0] + 120, deckMid[1]); await T.wait(450);
+    await T.eq(state, ['1', '1', '1', '1', '1', '반도체·AI ETF에 담긴 상품 2개'], '오른쪽 스와이프로 2번 복귀');
+
+    // 2) 보유 6종목 모두 상세 이동 + 뒤로(pop) 복귀 시 보던 테마 탭 유지
+    const owned = [
+      ['0', 'nova-noble', '3,540원'],
+      ['0', 'equis-noble-ccs', '7,560원'],
+      ['1', 'core-chip-2x', '5,120원'],
+      ['1', 'metu', '2,560원'],
+      ['2', 'core-consumer', '1,000원'],
+      ['2', 'nova-agg-bond', '1,560원'],
+    ];
+    for (const [tab, id, price] of owned) {
+      await T.tap(`[data-inv-tab="${tab}"]`); await T.wait(120);
+      await T.tap(`[data-inv-panel="${tab}"] a[href="#/detail?p=${id}"]`);
+      await T.at('detail'); await T.eq('Nov.item()', id, `상세 ${id}`); await T.has(price);
+      await T.back(); await T.at('invest');
+      await T.eq(`document.querySelector('[data-inv-tab][aria-selected="true"]').dataset.invTab`, tab, `${id} 뒤로 복귀 시 ${tab}번 탭 유지`);
+    }
+
+    // 3) AI 질문 바 이동 및 뒤로 복귀
+    await T.tap('[data-inv-tab="2"]');
+    await T.tap('.own-ask'); await T.at('ai-chat');
+    await T.back(); await T.at('invest');
+    await T.eq(`document.querySelector('[data-inv-tab][aria-selected="true"]').dataset.invTab`, '2', 'AI 대화에서 뒤로 복귀 시 탭 유지');
+
+    // 4) 선호 · 정리 버튼 토글 및 토스트 피드백 + 홈에서 새로 재진입 시 1번 탭 초기화
+    await T.tap('[data-inv-tab="0"]'); await T.tap('이 테마 더 선호해요'); await T.wait(180);
+    await T.eq(`document.querySelector('[data-act="theme-like"][data-v="more"]').getAttribute('aria-pressed')`, 'true', '고배당 선호 켜짐');
+    await T.eq(`document.querySelector('.toast > span').textContent`, '다음 조정부터 고배당 ETF 비중을 늘릴게요', '선호 토스트');
+    await T.tap('이 테마 더 선호해요'); await T.wait(180);
+    await T.eq(`document.querySelector('[data-act="theme-like"][data-v="more"]').getAttribute('aria-pressed')`, 'false', '다시 누르면 취소');
+    await T.eq(`document.querySelector('.toast > span').textContent`, '고배당 ETF 비중 요청을 취소했어요', '취소 토스트');
+    await T.open(); await T.tap('.sum-head'); await T.at('invest');
+    await T.eq(`document.querySelector('[data-inv-tab][aria-selected="true"]').dataset.invTab`, '0', '홈에서 새로 진입 시 1번 탭 초기화');
   },
   async 시트_끌기(T) {
     await T.open('survey-sheet'); await T.tap('[data-act="redo-ask"]'); await T.at('survey-sheet + dlg-redo'); await T.wait(400); const g = await T.c.ev(`(()=>{const b=document.querySelector('#dlg-redo .grip').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`); await T.drag(g[0], g[1], g[0], g[1] + 30, 10); await T.wait(250); await T.at('survey-sheet + dlg-redo'); await T.drag(g[0], g[1], g[0], g[1] + 160); await T.wait(300); await T.at('survey-sheet'); await T.tap('[data-act="redo-ask"]'); await T.drag(180, 60, 180, 61, 1); await T.wait(300); await T.at('survey-sheet'); await T.tap('[data-act="redo-ask"]'); for (const type of ['keyDown', 'keyUp']) await T.c.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await T.wait(300); await T.at('survey-sheet');
@@ -515,14 +600,14 @@ export const SCENES = {
     const CORE = 'CoRE 미국S&P500 배당귀족커버드콜(합성)', EQ = 'EQUIS 미국S&P500 배당귀족커버드콜(합성)';
     const box = '.product, .pick-card, .watch-card, .wt-row', price = '.product-price, .pick-price, .wt-price, .watch-price .t-20s';
     const all = (name) => `[...new Set([...document.querySelectorAll('[data-fav], [data-item]')].filter((e) => (e.dataset.fav || e.dataset.item) === ${JSON.stringify(name)}).map((e) => e.closest('${box}')).filter(Boolean).map((b) => b.querySelector('${price}').textContent + ' ' + b.innerHTML.match(/([\\d.]+%)/)[1]))]`;
-    await T.open(); await T.eq(all(CORE), ['7,560원 3.42%'], 'CoRE (합성) 홈·관심·목록'); await T.eq(all(EQ), ['7,560원 1.1%'], 'EQUIS (합성) 홈·관심·목록·내 투자');
-    await T.eq(`document.querySelectorAll('[data-fav="${EQ}"]').length`, 4, 'EQUIS (합성) 이 있는 곳: 홈·관심·목록·내 투자');
+    await T.open(); await T.eq(all(CORE), ['7,560원 3.42%'], 'CoRE (합성) 홈·관심·목록'); await T.eq(all(EQ), ['7,560원 1.1%'], 'EQUIS (합성) 홈·관심·목록');
+    await T.eq(`document.querySelectorAll('[data-fav="${EQ}"]').length`, 3, 'EQUIS (합성) 이 있는 곳: 홈·관심·목록');
     // 다른 상품도 두 화면에 있으면 값이 하나다
     await T.eq(`[...new Set([...document.querySelectorAll('[data-fav]')].map((e) => e.dataset.fav))].filter((n) => new Set([...document.querySelectorAll('[data-fav]')].filter((e) => e.dataset.fav === n).map((e) => e.closest('${box}')).filter(Boolean).map((b) => b.querySelector('${price}').textContent)).size > 1)`, [], '가격이 둘인 상품');
     await T.has('+3.42%', '+82 (1.1%)'); await T.tap('관심목록'); await T.at('watch'); await T.has('+250 (3.42%)', '+82 (1.1%)'); await T.not('5,430원');
     await T.tap('.wt-row a'); await T.at('detail'); await T.has('7,560원', '250원 (+3.42%)'); await T.tap('구매하기'); await T.at('order-buy'); await T.has('7,560원 (+3.42%)', '1주에 7,560원', '어제보다 250원 올랐어요');
     await T.open('order-sell'); await T.has('7,560원 (+3.42%)');
-    await T.open('invest'); await T.eq(`[...document.querySelectorAll('.wallet-card')].filter((e) => e.textContent.includes('커버드콜(합성)')).map((e) => e.querySelector('b').textContent)`, ['7,560원'], '내 투자의 EQUIS (합성)');
+    await T.open('invest'); await T.eq(`[...document.querySelectorAll('.inv-row')].filter((e) => e.textContent.includes('커버드콜(합성)')).map((e) => e.querySelector('.inv-pnum b').textContent)`, ['7,560원'], '내 투자의 EQUIS (합성)');
   },
   async 상품_자료와_화면(T) {
     // 화면에 적힌 가격·오른 돈·%·오르내림 색 = 누르면 열리는 상품의 js/products.js 값. 홈 관심목록 카드는 % 만 적는다. 다른 것이 있으면 그 자리를 돌려준다
@@ -555,7 +640,8 @@ export const SCENES = {
       await T.tap(`[data-screen="${screen}"] ${box} .product-link`, 1); await T.at('detail'); await T.eq(`[document.querySelector('.dt-name').textContent, document.querySelector('.dt-price').textContent]`, want, `${label}: 눌러 열린 상세`); await T.back();
     }
     // 홈의 내 투자 카드와 내 투자 현황의 합계도 같은 규칙이다(어제 21,136원)
-    await T.eq(`[['.sum-amount', '.sum-change'], ['.own-sum b', '.own-sum span']].map((pair) => { const [total, move] = pair.map((s) => document.querySelector(s).textContent), m = move.match(/^\\+([\\d,]+) \\(([\\d.]+)%\\)$/), up = Number(m[1].replace(/,/g, '')), was = Number(total.replace(/\\D/g, '')) - up; return [total, move, (up / was * 100).toFixed(1) === m[2]]; })`, [['21,340원', '+204 (1.0%)', true], ['21,340원', '+204 (1.0%)', true]], '내 투자 합계의 퍼센트');
+    await T.eq(`[['.sum-amount', '.sum-change'], ['.inv-amt b', '.inv-amt span']].map((pair) => { const [total, move] = pair.map((s) => document.querySelector(s).textContent), m = move.match(/^\\+([\\d,]+) \\(([\\d.]+)%\\)$/), up = Number(m[1].replace(/,/g, '')), was = Number(total.replace(/\\D/g, '')) - up; return [total, move, (up / was * 100).toFixed(1) === m[2]]; })`, [['21,340원', '+204 (1.0%)', true], ['21,340원', '+204 (1.0%)', true]], '내 투자 합계의 퍼센트');
+    await T.eq(`[...document.querySelectorAll('[data-screen="invest"] .inv-row')].map((r) => { const id = r.getAttribute('href').split('?p=')[1], p = NovData.byId[id], pr = r.querySelector('.inv-pnum b').textContent, ch = r.querySelector('.inv-pnum span').textContent; return pr === NovData.won(p.p[0]) && ch === NovData.change(p) ? '' : id + ' ' + pr + ' ' + ch; }).filter(Boolean)`, [], '내 투자 6종목의 가격·등락이 상품 자료와 일치');
     // 호가: 줄마다 어제 가격에서 몇 % 인지 소수 둘째 자리까지. 어제와 같은 가격은 색이 없다. 적힌 기준 상품(사기·팔기)과 31개 모두
     await T.c.ev(`window.__book = (root, p) => { const was = p.p[0] - p.p[1]; return [...root.querySelectorAll('[data-book]')].flatMap((book) => { const rows = [...book.querySelectorAll('[data-price]')], bad = rows.filter((b) => { const e = b.querySelector('.t-11m'), up = b.dataset.price - was, m = e.textContent.match(/^\\(([+-]?)(\\d+\\.\\d\\d)%\\)$/); return !m || m[1] !== (up > 0 ? '+' : up < 0 ? '-' : '') || Math.abs(m[2] - Math.abs(up / was * 100)) > 0.005 + 1e-9 || e.classList.contains('is-up') !== up > 0 || e.classList.contains('is-down') !== up < 0; }).map((b) => p.id + ' ' + b.innerText); return rows.length === 12 ? bad : bad.concat(p.id + ' ' + rows.length + '줄'); }); }; 1`);
     await T.eq(`[__written.querySelectorAll('[data-book]').length, __book(__written, NovData.list[0])]`, [2, []], '적힌 호가');
@@ -585,8 +671,8 @@ export const SCENES = {
     const loaded = async (sel) => { await T.c.ev(`document.querySelector('${sel}').scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })`); for (let i = 0; i < 40 && !(await T.c.ev(`[...document.querySelectorAll('${sel}')].every((e) => e.complete)`)); i++) await T.wait(50); };
     // METU: 뉴스의 칩과 묶음 제목, 관심에 넣었을 때의 줄과 홈 카드
     await T.open('news'); await loaded('.nw-hold[data-v="METU"] img'); await T.eq(pics('.nw-hold[data-v="METU"] img'), ['news/logo-m.svg true 28 28'], 'METU 칩'); await T.eq(pics('.nw-group[data-kind="METU"] .nw-ghead img'), ['news/logo-m-20.svg true 20 20'], 'METU 묶음 제목'); await T.shot('logo-news');
-    await T.open(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-act="theme"][data-v="1"]'); await T.at('invest + dlg-theme'); await T.wait(400); for (let i = 0; i < 2; i++) await T.c.ev(`document.querySelector('#dlg-theme [data-fav="METU"]').click()`); // 뒤에 있는 카드라 한 번은 앞으로 나오고, 한 번 더 눌러야 하트다
-    await T.back(); await T.at('home'); await T.c.ev(`Nov.tab('watch')`); await T.settle(); await loaded('.wt-row[data-item="METU"] img'); await T.eq(pics('.wt-row[data-item="METU"] img'), ['news/logo-m.svg true 40 40'], 'METU 관심 줄'); await T.shot('logo-watch');
+    await T.open(); await T.c.ev(`Nov.go('invest')`); await T.settle(); await T.tap('[data-inv-tab="1"]'); await T.tap('[data-inv-panel="1"] a[href="#/detail?p=metu"]'); await T.at('detail'); await T.tap('[data-screen="detail"] [data-fav="METU"]');
+    await T.back(); await T.at('invest'); await T.back(); await T.at('home'); await T.c.ev(`Nov.tab('watch')`); await T.settle(); await loaded('.wt-row[data-item="METU"] img'); await T.eq(pics('.wt-row[data-item="METU"] img'), ['news/logo-m.svg true 40 40'], 'METU 관심 줄'); await T.shot('logo-watch');
     await T.c.ev(`Nov.tab('home')`); await T.settle(); await loaded('.watch-list .logo-box--metu img'); await T.eq(pics('.watch-list .logo-box--metu img'), ['news/logo-m.svg true 16 16'], 'METU 홈 카드'); await T.shot('logo-home');
     await T.open('detail?p=metu'); await loaded('.dt-info-logo'); await T.eq(pics('.dt-info-logo'), ['news/logo-m.svg true 28 28'], 'METU 상세'); await T.shot('logo-detail');
     // AI: 은행 칩, 캘린더의 모든 주. 일정마다 그 상품의 로고다
@@ -657,7 +743,7 @@ export const SCENES = {
     await T.eq(`[...document.querySelectorAll('link[rel~="stylesheet"]')].map((l) => l.href)`, [], '따로 받는 CSS');
     await T.eq(`performance.getEntriesByType('resource').filter((r) => r.renderBlockingStatus === 'blocking' || /\\.css(\\?|$)/.test(r.name)).map((r) => r.name)`, [], '첫 그림을 막은 파일');
     const page = `fetch(location.pathname).then((r) => r.text())`;
-    await T.eq(`${page}.then((t) => ['@font-face{', '.screen{', '.ov-bell{', '.own-say p{'].filter((s) => !t.slice(0, t.indexOf('</head>')).includes(s)))`, [], '문서 머리에 없는 규칙(font · base · home · sub.css)');
+    await T.eq(`${page}.then((t) => ['@font-face{', '.screen{', '.ov-bell{', '.inv-hero{'].filter((s) => !t.slice(0, t.indexOf('</head>')).includes(s)))`, [], '문서 머리에 없는 규칙(font · base · home · sub.css)');
     // 문서가 커지면 그 뒤에 오는 그림과 js 가 그만큼 늦는다
     await T.eq(`${page}.then((t) => t.match(/data-screen=\\\\*"insider/g).length)`, 1, '문서에 화면이 몇 벌'); await T.eq(`${page}.then((t) => t.split('.ov-bell{').length - 1 <= 2)`, true, '문서에 CSS 가 두 벌까지'); await T.eq(`${page}.then((t) => [t.split('-Medium.subset.38.woff2').length - 1, t.indexOf('.subset.') > t.lastIndexOf('</dialog>')])`, [1, true], '드문 글자의 글꼴 규칙은 화면들 뒤에 한 벌');
     // 확장 프로그램 따위가 문서를 바꿔 놓아 React 가 처음부터 다시 그려도 화면이 비지 않는다(app/markup.tsx)
@@ -1178,7 +1264,7 @@ export const SCENES = {
     // 창과 시트
     const dlgs = await run(`(() => {
       const wrong = [], old = [], dark = []; let light = 0;
-      for (const id of ['dlg-order-buy', 'dlg-filter', 'dlg-theme', 'dlg-topic', 'dlg-span', 'dlg-confirm', 'dlg-photo', 'dlg-logout', 'dlg-cert', 'dlg-leave']) {
+      for (const id of ['dlg-order-buy', 'dlg-filter', 'dlg-topic', 'dlg-span', 'dlg-confirm', 'dlg-photo', 'dlg-logout', 'dlg-cert', 'dlg-leave']) {
         const d = document.getElementById(id); if (!d) continue;
         d.style.animation = 'none'; d.showModal();
         const r = __checkBlues(d, id);

@@ -1742,163 +1742,186 @@ AI 서버를 짓는 곳이 늘어서 사려는 쪽은 많은데, 만드는 양�
     </section>
     <!-- @end search -->
 
-    <!-- @screen invest · 내 투자 현황 · Figma 110 2941:8767/2941:8855 · 111 2944:8808/2944:8955 (360/393) -->
+    <!-- @screen invest · 내 투자 현황 (AC-1: 컴팩트 다크 요약 + 3D 글래스 스와이프 덱) · Figma 110 2941:8767/2941:8855 (360/393) -->
     <section class="screen screen--sub is-hidden" data-screen="invest" aria-label="내 투자 현황" inert>
-      <div class="app sub" style="--pb:56px">
+      <div class="app sub" style="--pb:24px">
         <div class="top-veil" aria-hidden="true"></div>
         <header class="gnb"><a class="icon-btn icon-btn--44" href="#/" data-back aria-label="뒤로"><img src="assets/icons/back-24.svg" width="24" height="24" alt=""></a></header>
-        <h1 class="t-24s c-title sub-title">내 투자 현황</h1>
-        <p class="t-14m c-sub sub-desc">노브 AI가 테마별로 나눠 담아 두었어요.</p>
-        <p class="own-sum"><b>21,340원</b><span class="t-14m is-up">+204 (1.0%)</span></p>
-        <section class="own">
-          <button class="wallet" type="button" data-act="theme" data-v="0">
-            <span class="wallet-card"><span>NOVA 미국<br>S&amp;P500<br>배당귀족</span><b>3,540원</b></span>
-            <span class="wallet-card"><span>EQUIS 미국<br>S&amp;P500배당귀족<br>커버드콜(합성)</span><b>7,560원</b></span>
-            <i class="wallet-front"></i>
-            <span class="wallet-name t-14s"><span>고배당 ETF</span><img class="go--dim" src="assets/icons/go-12.svg" width="12" height="12" alt=""></span>
-            <span class="wallet-cnt t-12m c-chip">상품 2개</span>
-            <span class="wallet-sum"><b class="t-20s c-title">11,100원</b><em class="t-13m is-up">+120</em></span>
-          </button>
-          <img class="own-art" src="assets/art/coin.webp" width="88" height="88" alt="">
-          <div class="own-say">
-            <div class="chip-row"><span class="chip t-11s">적극투자형</span><span class="chip t-11s">월배당</span></div>
-            <p class="t-14m"><em class="c-brand">매달 분배금</em>이 들어오도록<br>배당을 꾸준히 늘려 온 미국<br>기업을 가장 많이 담았어요.</p>
+        <div class="inv-head">
+          <h1 class="inv-title">내 투자 현황</h1>
+        </div>
+
+        <section class="inv-hero" aria-label="총 보유 요약 및 비중">
+          <div class="inv-hero-r1">
+            <p class="inv-amt inv-tabnum"><b>21,340원</b><span>+204 (1.0%)</span></p>
+            <span class="inv-badge">적극투자형 · 6종목</span>
+          </div>
+          <div class="inv-bar" aria-label="테마별 비중 막대">
+            <button class="inv-seg inv-seg--1 is-on" type="button" style="width:52%" data-inv-seg="0" aria-label="고배당 52% 보기"></button>
+            <button class="inv-seg inv-seg--2" type="button" style="width:36%" data-inv-seg="1" aria-label="반도체·AI 36% 보기"></button>
+            <button class="inv-seg inv-seg--3" type="button" style="width:12%" data-inv-seg="2" aria-label="소비·채권 12% 보기"></button>
+          </div>
+          <div class="inv-leg inv-tabnum" role="tablist" aria-label="테마 전환">
+            <button class="inv-leg-btn inv-leg-btn--1" id="inv-tab-0" type="button" role="tab" aria-selected="true" aria-controls="inv-panel-0" data-inv-tab="0"><i aria-hidden="true"></i>고배당 <b>52%</b></button>
+            <button class="inv-leg-btn inv-leg-btn--2" id="inv-tab-1" type="button" role="tab" aria-selected="false" aria-controls="inv-panel-1" tabindex="-1" data-inv-tab="1"><i aria-hidden="true"></i>반도체·AI <b>36%</b></button>
+            <button class="inv-leg-btn inv-leg-btn--3" id="inv-tab-2" type="button" role="tab" aria-selected="false" aria-controls="inv-panel-2" tabindex="-1" data-inv-tab="2"><i aria-hidden="true"></i>소비·채권 <b>12%</b></button>
           </div>
         </section>
-        <section class="own">
-          <button class="wallet" type="button" data-act="theme" data-v="1">
-            <span class="wallet-card"><span>METU</span><b>2,560원</b></span>
-            <span class="wallet-card"><span>CoRE 반도체<br>TOP10레버리지</span><b>5,120원</b></span>
-            <i class="wallet-front"></i>
-            <span class="wallet-name t-14s"><span>반도체·AI ETF</span><img class="go--dim" src="assets/icons/go-12.svg" width="12" height="12" alt=""></span>
-            <span class="wallet-cnt t-12m c-chip">상품 2개</span>
-            <span class="wallet-sum"><b class="t-20s c-title">7,680원</b><em class="t-13m is-up">+96</em></span>
-          </button>
-          <img class="own-art" src="assets/art/chip.webp" width="88" height="88" alt="">
-          <div class="own-say">
-            <div class="chip-row"><span class="chip t-11s">적극투자형</span><span class="chip t-11s">반도체랠리</span></div>
-            <p class="t-14m">적극투자형인 용선님을 위해<br>성장하는 <em class="c-brand">반도체 회사</em>와<br><em class="c-brand">AI 대표 기업</em>을 함께 넣었어요.</p>
+
+        <div class="inv-deck-wrap" aria-label="테마별 요약 카드">
+          <div class="inv-deck" data-inv-deck>
+            <article class="inv-glass is-on" data-inv-card="0">
+              <div class="inv-g-top">
+                <span class="inv-g-pct inv-tabnum">52% · 대표 비중</span>
+                <div class="inv-g-tags">
+                  <span class="chip t-11s">적극투자형</span>
+                  <span class="chip t-11s">월배당</span>
+                </div>
+              </div>
+              <div class="inv-g-mid">
+                <div>
+                  <h2 class="inv-g-name">고배당 ETF</h2>
+                  <p class="inv-g-val inv-tabnum"><b>11,100원</b><em class="is-up">+120</em></p>
+                </div>
+                <img class="inv-g-art" src="assets/art/coin.webp" width="70" height="70" alt="">
+              </div>
+              <p class="inv-g-story"><em>매달 분배금</em>이 들어오도록 배당을 꾸준히 늘려 온 미국 기업을 가장 많이 담았어요.</p>
+            </article>
+
+            <article class="inv-glass inv-glass--ai" data-inv-card="1">
+              <div class="inv-g-top">
+                <span class="inv-g-pct inv-tabnum">36% · 성장 비중</span>
+                <div class="inv-g-tags">
+                  <span class="chip t-11s">적극투자형</span>
+                  <span class="chip t-11s">반도체랠리</span>
+                </div>
+              </div>
+              <div class="inv-g-mid">
+                <div>
+                  <h2 class="inv-g-name">반도체·AI ETF</h2>
+                  <p class="inv-g-val inv-tabnum"><b>7,680원</b><em class="is-up">+96</em></p>
+                </div>
+                <img class="inv-g-art" src="assets/art/chip.webp" width="70" height="70" alt="">
+              </div>
+              <p class="inv-g-story">적극투자형인 용선님을 위해 성장하는 <em>반도체 회사</em>와 <em>AI 대표 기업</em>을 함께 넣었어요.</p>
+            </article>
+
+            <article class="inv-glass inv-glass--safe" data-inv-card="2">
+              <div class="inv-g-top">
+                <span class="inv-g-pct inv-tabnum">12% · 안정 비중</span>
+                <div class="inv-g-tags">
+                  <span class="chip t-11s">안전판</span>
+                  <span class="chip t-11s">금리</span>
+                </div>
+              </div>
+              <div class="inv-g-mid">
+                <div>
+                  <h2 class="inv-g-name">소비·채권 ETF</h2>
+                  <p class="inv-g-val inv-tabnum"><b>2,560원</b><em class="is-down">-12</em></p>
+                </div>
+                <img class="inv-g-art" src="assets/art/cart.webp" width="70" height="70" alt="">
+              </div>
+              <p class="inv-g-story">시장이 흔들릴 때를 대비해 생활 소비 기업과 <em>채권</em>을 조금씩 나눠 담아 두었어요.</p>
+            </article>
           </div>
-        </section>
-        <section class="own">
-          <button class="wallet" type="button" data-act="theme" data-v="2">
-            <span class="wallet-card"><span>CoRE 미국<br>소비트렌드<br>액티브</span><b>1,000원</b></span>
-            <span class="wallet-card"><span>NOVA 종합채권<br>(A-이상)액티브</span><b>1,560원</b></span>
-            <i class="wallet-front"></i>
-            <span class="wallet-name t-14s"><span>소비·채권 ETF</span><img class="go--dim" src="assets/icons/go-12.svg" width="12" height="12" alt=""></span>
-            <span class="wallet-cnt t-12m c-chip">상품 2개</span>
-            <span class="wallet-sum"><b class="t-20s c-title">2,560원</b><em class="t-13m is-down">-12</em></span>
-          </button>
-          <img class="own-art" src="assets/art/cart.webp" width="88" height="88" alt="">
-          <div class="own-say">
-            <div class="chip-row"><span class="chip t-11s">안전판</span><span class="chip t-11s">금리</span></div>
-            <p class="t-14m">시장이 흔들릴 때를 대비해<br>생활 소비 기업과 <em class="c-brand">채권</em>을<br>조금씩 나눠 담아 두었어요.</p>
+        </div>
+
+        <div class="inv-dots" aria-label="테마 카드 순서">
+          <button class="is-on" type="button" data-inv-dot="0" aria-label="고배당 ETF 카드 보기" aria-current="true"></button>
+          <button type="button" data-inv-dot="1" aria-label="반도체·AI ETF 카드 보기" aria-current="false"></button>
+          <button type="button" data-inv-dot="2" aria-label="소비·채권 ETF 카드 보기" aria-current="false"></button>
+        </div>
+
+        <div class="inv-sec-hd">
+          <h2 data-inv-sec-title>고배당 ETF에 담긴 상품 2개</h2>
+          <span>전체 6종목 중 2개</span>
+        </div>
+
+        <div class="inv-list-card">
+          <div class="inv-panel" id="inv-panel-0" role="tabpanel" aria-labelledby="inv-tab-0" data-inv-panel="0">
+            <a class="inv-row" href="#/detail?p=nova-noble">
+              <div class="inv-pname">
+                NOVA 미국S&amp;P500배당귀족
+                <span class="inv-psub">미국 · 배당 · 연 4회 분배</span>
+              </div>
+              <div class="inv-pnum inv-tabnum">
+                <b>3,540원</b>
+                <span class="is-up">+38 (1.1%)</span>
+              </div>
+              <img class="inv-go" src="assets/icons/go-18.svg" width="16" height="16" alt="">
+            </a>
+            <a class="inv-row" href="#/detail?p=equis-noble-ccs">
+              <div class="inv-pname">
+                EQUIS 미국S&amp;P500<wbr><span class="one">배당귀족커버드콜(합성)</span>
+                <span class="inv-psub">월배당 · 커버드콜</span>
+              </div>
+              <div class="inv-pnum inv-tabnum">
+                <b>7,560원</b>
+                <span class="is-up">+82 (1.1%)</span>
+              </div>
+              <img class="inv-go" src="assets/icons/go-18.svg" width="16" height="16" alt="">
+            </a>
           </div>
-        </section>
+
+          <div class="inv-panel" id="inv-panel-1" role="tabpanel" aria-labelledby="inv-tab-1" data-inv-panel="1" hidden>
+            <a class="inv-row" href="#/detail?p=core-chip-2x">
+              <div class="inv-pname">
+                CoRE 반도체 TOP10레버리지
+                <span class="inv-psub">반도체 · 레버리지 · 국내 10곳 2배</span>
+              </div>
+              <div class="inv-pnum inv-tabnum">
+                <b>5,120원</b>
+                <span class="is-up">+64 (1.3%)</span>
+              </div>
+              <img class="inv-go" src="assets/icons/go-18.svg" width="16" height="16" alt="">
+            </a>
+            <a class="inv-row" href="#/detail?p=metu">
+              <div class="inv-pname">
+                METU
+                <span class="inv-psub">빅테크 · 레버리지 · 메타 하루 2배</span>
+              </div>
+              <div class="inv-pnum inv-tabnum">
+                <b>2,560원</b>
+                <span class="is-up">+32 (1.3%)</span>
+              </div>
+              <img class="inv-go" src="assets/icons/go-18.svg" width="16" height="16" alt="">
+            </a>
+          </div>
+
+          <div class="inv-panel" id="inv-panel-2" role="tabpanel" aria-labelledby="inv-tab-2" data-inv-panel="2" hidden>
+            <a class="inv-row" href="#/detail?p=core-consumer">
+              <div class="inv-pname">
+                CoRE 미국소비트렌드 액티브
+                <span class="inv-psub">미국 · 소비 · 액티브</span>
+              </div>
+              <div class="inv-pnum inv-tabnum">
+                <b>1,000원</b>
+                <span class="is-down">-14 (-1.4%)</span>
+              </div>
+              <img class="inv-go" src="assets/icons/go-18.svg" width="16" height="16" alt="">
+            </a>
+            <a class="inv-row" href="#/detail?p=nova-agg-bond">
+              <div class="inv-pname">
+                NOVA 종합채권(A-이상)액티브
+                <span class="inv-psub">채권 · 안전판 · 연 4회 분배</span>
+              </div>
+              <div class="inv-pnum inv-tabnum">
+                <b>1,560원</b>
+                <span class="is-up">+2 (0.1%)</span>
+              </div>
+              <img class="inv-go" src="assets/icons/go-18.svg" width="16" height="16" alt="">
+            </a>
+          </div>
+        </div>
+
+        <div class="inv-acts">
+          <button class="inv-btn inv-btn--more" type="button" data-act="theme-like" data-v="more" aria-pressed="false">이 테마 더 선호해요</button>
+          <button class="inv-btn inv-btn--less" type="button" data-act="theme-like" data-v="less" aria-pressed="false">정리할래요</button>
+        </div>
+
         <a class="ask own-ask" href="#/ai-chat"><span class="t-14m c-hint">혹시 투자 취향이 바뀌었나요? 저에게 말해주세요!</span><img src="assets/ai/send.svg" width="28" height="28" alt=""></a>
       </div>
     </section>
-    <dialog class="sheet" id="dlg-theme" aria-label="테마 상품">
-      <i class="grip grip--52" aria-hidden="true"></i>
-      <div class="part" data-theme-pane="0" hidden>
-        <div class="row-x"><h2 class="t-24s c-title mt-22">고배당 ETF</h2><img class="art ml-auto" src="assets/art/coin.webp" width="56" height="56" alt="" loading="lazy"></div>
-        <div class="row-x mt-2 ai-c"><span class="t-16s c-title">11,100원</span><span class="t-13m ml-6 is-up">+120</span><span class="t-13m c-sub ml-auto">상품 2개</span></div>
-        <div class="deck mt-22" data-deck>
-          <article class="product is-on" data-i="0">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-noble">NOVA 미국S&amp;P500<br>배당귀족</a></h3>
-            <p class="product-price t-20s">3,540원</p>
-            <p class="product-change t-12m is-up">+38 (1.1%)</p>
-            <div class="chip-row"><span class="chip t-11s">미국</span><span class="chip t-11s">배당</span></div>
-            <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 미국S&amp;P500배당귀족">
-              <img class="fav-on" src="assets/icons/fav-on-32.svg" width="32" height="32" alt="">
-              <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
-            </button>
-          </article>
-          <article class="product" data-i="1">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=equis-noble-ccs">EQUIS 미국S&amp;P500배<br>당귀족커버드콜(합성)</a></h3>
-            <p class="product-price t-20s">7,560원</p>
-            <p class="product-change t-12m is-up">+82 (1.1%)</p>
-            <div class="chip-row"><span class="chip t-11s">월배당</span><span class="chip t-11s">커버드콜</span></div>
-            <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="EQUIS 미국S&amp;P500 배당귀족커버드콜(합성)">
-              <img class="fav-on" src="assets/icons/fav-on-32.svg" width="32" height="32" alt="">
-              <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
-            </button>
-          </article>
-        </div>
-        <p class="t-14m c-sub mt-26 ta-c one" data-i="0">25년 넘게 배당을 늘려 온<br>미국 기업에 투자하는 ETF예요.</p>
-        <p class="t-14m c-sub mt-26 ta-c one" data-i="1" hidden>배당 기업에 투자하면서<br>매달 분배금을 주는 ETF예요.</p>
-        <div class="dots mt-18 mx-auto" aria-hidden="true"><i class="is-on"></i><i></i></div>
-      </div>
-      <div class="part" data-theme-pane="1">
-        <div class="row-x"><h2 class="t-24s c-title mt-22">반도체·AI ETF</h2><img class="art ml-auto" src="assets/art/chip.webp" width="56" height="56" alt="" loading="lazy"></div>
-        <div class="row-x mt-2 ai-c"><span class="t-16s c-title">7,680원</span><span class="t-13m is-up ml-6">+96</span><span class="t-13m c-sub ml-auto">상품 2개</span></div>
-        <div class="deck mt-22" data-deck>
-          <article class="product is-on" data-i="0">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-chip-2x">CoRE 반도체<br>TOP10레버리지</a></h3>
-            <p class="product-price t-20s">5,120원</p>
-            <p class="product-change t-12m is-up">+64 (1.3%)</p>
-            <div class="chip-row"><span class="chip t-11s">반도체</span><span class="chip t-11s">레버리지</span><img class="product-warn" src="assets/icons/warn-16.svg" width="16" height="16" alt="매우 높은 위험"></div>
-            <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 반도체TOP10레버리지">
-              <img class="fav-on" src="assets/icons/fav-on-32.svg" width="32" height="32" alt="">
-              <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
-            </button>
-          </article>
-          <article class="product" data-i="1">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=metu">METU</a></h3>
-            <p class="product-price t-20s">2,560원</p>
-            <p class="product-change t-12m is-up">+32 (1.3%)</p>
-            <div class="chip-row"><span class="chip t-11s">빅테크</span><span class="chip t-11s">레버리지</span><img class="product-warn" src="assets/icons/warn-16.svg" width="16" height="16" alt="매우 높은 위험"></div>
-            <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="METU">
-              <img class="fav-on" src="assets/icons/fav-on-32.svg" width="32" height="32" alt="">
-              <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
-            </button>
-          </article>
-        </div>
-        <p class="t-14m c-sub mt-26 ta-c one" data-i="0">국내 반도체 대표 기업 10곳에<br>2배로 투자하는 ETF예요.</p>
-        <p class="t-14m c-sub mt-26 ta-c one" data-i="1" hidden>메타 주가가 하루에 움직인 만큼의<br>2배로 움직이는 ETF예요.</p>
-        <div class="dots mt-18 mx-auto" aria-hidden="true"><i class="is-on"></i><i></i></div>
-      </div>
-      <div class="part" data-theme-pane="2" hidden>
-        <div class="row-x"><h2 class="t-24s c-title mt-22">소비·채권 ETF</h2><img class="art ml-auto" src="assets/art/cart.webp" width="56" height="56" alt="" loading="lazy"></div>
-        <div class="row-x mt-2 ai-c"><span class="t-16s c-title">2,560원</span><span class="t-13m ml-6 is-down">-12</span><span class="t-13m c-sub ml-auto">상품 2개</span></div>
-        <div class="deck mt-22" data-deck>
-          <article class="product is-on" data-i="0">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=core-consumer">CoRE 미국소비트렌드<br>액티브</a></h3>
-            <p class="product-price t-20s">1,000원</p>
-            <p class="product-change t-12m is-down">-14 (-1.4%)</p>
-            <div class="chip-row"><span class="chip t-11s">미국</span><span class="chip t-11s">소비</span></div>
-            <img class="product-chart" src="assets/img/chart-equis-tech.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="CoRE 미국소비트렌드액티브">
-              <img class="fav-on" src="assets/icons/fav-on-32.svg" width="32" height="32" alt="">
-              <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
-            </button>
-          </article>
-          <article class="product" data-i="1">
-            <h3 class="product-name t-14m"><a class="product-link" href="#/detail?p=nova-agg-bond">NOVA 종합채권<br>(A-이상)액티브</a></h3>
-            <p class="product-price t-20s">1,560원</p>
-            <p class="product-change t-12m is-up">+2 (0.1%)</p>
-            <div class="chip-row"><span class="chip t-11s">채권</span><span class="chip t-11s">안전판</span></div>
-            <img class="product-chart" src="assets/img/chart-equis-sp500.svg" width="159" height="69" alt="">
-            <button class="fav" type="button" aria-pressed="false" aria-label="관심 등록" data-fav="NOVA 종합채권(A-이상)액티브">
-              <img class="fav-on" src="assets/icons/fav-on-32.svg" width="32" height="32" alt="">
-              <img class="fav-off" src="assets/icons/fav-off-32.svg" width="32" height="32" alt="">
-            </button>
-          </article>
-        </div>
-        <p class="t-14m c-sub mt-26 ta-c one" data-i="0">미국 사람들이 많이 찾는<br>소비 기업을 골라 담는 ETF예요.</p>
-        <p class="t-14m c-sub mt-26 ta-c one" data-i="1" hidden>신용이 A- 이상인 채권에<br>나눠 담는 ETF예요.</p>
-        <div class="dots mt-18 mx-auto" aria-hidden="true"><i class="is-on"></i><i></i></div>
-      </div>
-      <p class="t-13m c-sub mt-51 ta-c one">더 선호하면 더 담고, 정리하면 덜어내요.</p>
-      <div class="cols mt-14" style="--n:2">
-        <button class="btn btn--secondary t-14m" type="button" data-act="theme-like" data-v="less">정리할래요</button>
-        <button class="btn btn--primary t-14m" type="button" data-act="theme-like" data-v="more">더 선호해요</button>
-      </div>
-    </dialog>
     <!-- @end invest -->
 
     <!-- @screen points · 포인트 분석 · Figma 113 2947:8951/2947:9137 (360/393) -->

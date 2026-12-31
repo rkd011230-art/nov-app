@@ -1509,60 +1509,138 @@
     drawMonth();
   });
 
-  /* ── 테마 상품 시트: 카드를 옆으로 넘긴다 ── */
-  function turn(deck, k) {
-    var cards = all('.product', deck);
-    k = clamp(k, 0, cards.length - 1);
-    cards.forEach(function (c, j) { c.classList.toggle('is-on', j === k); c.classList.toggle('is-before', j < k); });
-    var pane = deck.closest('[data-theme-pane]');
-    all('p[data-i]', pane).forEach(function (p) { p.hidden = Number(p.getAttribute('data-i')) !== k; });
-    all('.dots i', pane).forEach(function (d, j) { d.classList.toggle('is-on', j === k); });
+  /* ── 내 투자 현황 (AC-1): 다크 요약 비중 막대·범례 탭 ↔ 3D 글래스 스와이프 덱 ↔ 하단 보유 종목 양방향 연동 ── */
+  var INV_NAMES = ['고배당 ETF', '반도체·AI ETF', '소비·채권 ETF'];
+  var invRoot = screen('invest');
+  var invDeck = one('[data-inv-deck]', invRoot);
+  var invCards = all('[data-inv-card]', invRoot);
+  var invTabs = all('[data-inv-tab]', invRoot);
+  var invSegs = all('[data-inv-seg]', invRoot);
+  var invDots = all('[data-inv-dot]', invRoot);
+  var invPanels = all('[data-inv-panel]', invRoot);
+  var invSecTitle = one('[data-inv-sec-title]', invRoot);
+  var invPrefBtns = all('[data-act="theme-like"]', invRoot);
+  var invIdx = 0;
+  var invPref = [null, null, null];
+  var invLockUntil = 0;
+  var invScrollTimer = 0;
+
+  function invStep() {
+    if (invCards.length > 1) {
+      var d = invCards[1].offsetLeft - invCards[0].offsetLeft;
+      if (d > 0) return d;
+    }
+    return (invCards[0] ? invCards[0].offsetWidth : 316) + 10;
   }
-  function at(deck) { return all('.product', deck).findIndex(function (c) { return c.classList.contains('is-on'); }); }
-  function openTheme(v) {
-    all('[data-theme-pane]').forEach(function (p) {
-      p.hidden = p.getAttribute('data-theme-pane') !== v;
-      turn(one('[data-deck]', p), 0);
+  function invDrawPref() {
+    var cur = invPref[invIdx];
+    invPrefBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === cur));
     });
-    window.Nov.open('dlg-theme');
   }
-  ACT.theme = openTheme;
-  // 시트의 두 버튼: 고른 것을 알려 주고 닫는다(2026-12-30). 전에는 둘 다 닫기만 해서 눌러도 달라지는 게 없었다
+  function setInvestTheme(k, opts) {
+    opts = opts || {};
+    k = clamp(Number(k) || 0, 0, INV_NAMES.length - 1);
+    invIdx = k;
+    invTabs.forEach(function (t, j) {
+      var on = j === k;
+      t.setAttribute('aria-selected', String(on));
+      if (on) t.removeAttribute('tabindex'); else t.setAttribute('tabindex', '-1');
+    });
+    invSegs.forEach(function (s, j) { s.classList.toggle('is-on', j === k); });
+    invCards.forEach(function (c, j) { c.classList.toggle('is-on', j === k); });
+    invDots.forEach(function (d, j) {
+      d.classList.toggle('is-on', j === k);
+      d.setAttribute('aria-current', String(j === k));
+    });
+    invPanels.forEach(function (p, j) { p.hidden = j !== k; });
+    if (invSecTitle) invSecTitle.textContent = INV_NAMES[k] + '에 담긴 상품 2개';
+    invDrawPref();
+    if (opts.scroll !== false && invDeck) {
+      var target = Math.round(k * invStep());
+      var instant = !!opts.instant || calm;
+      invLockUntil = Date.now() + (instant ? 450 : 650);
+      if (instant) invDeck.scrollLeft = target;
+      else invDeck.scrollTo({ left: target, behavior: 'smooth' });
+    }
+  }
+  ENTER.invest = function (dir) {
+    if (dir !== 'pop') invIdx = 0;
+    invLockUntil = Date.now() + 500;
+    setInvestTheme(invIdx, { instant: true });
+    requestAnimationFrame(function () {
+      if (window.Nov.current() === 'invest') {
+        invLockUntil = Date.now() + 400;
+        invDeck.scrollLeft = Math.round(invIdx * invStep());
+      }
+    });
+  };
   ACT['theme-like'] = function (v) {
-    var name = read(one('[data-theme-pane]:not([hidden]) h2'));
-    window.Nov.close(one('#dlg-theme'));
+    var name = INV_NAMES[invIdx];
+    if (invPref[invIdx] === v) {
+      invPref[invIdx] = null;
+      invDrawPref();
+      toast(name + ' 비중 요청을 취소했어요');
+      return;
+    }
+    invPref[invIdx] = v;
+    invDrawPref();
     toast('다음 조정부터 ' + name + ' 비중을 ' + (v === 'more' ? '늘릴게요' : '줄일게요'));
   };
-  var swipe = null;
-  document.addEventListener('pointerdown', function (e) {
-    var deck = e.target.closest && e.target.closest('[data-deck]');
-    swipe = deck ? { deck: deck, x: e.clientX, moved: false } : null;
-  });
-  document.addEventListener('pointerup', function (e) {
-    if (!swipe) return;
-    var dx = e.clientX - swipe.x;
-    if (Math.abs(dx) < 32) return;
-    swipe.moved = true;
-    turn(swipe.deck, at(swipe.deck) + (dx < 0 ? 1 : -1));
-  });
-  // 마우스로 밀 때 링크가 통째로 끌려 나오지 않게
-  document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('[data-deck]')) e.preventDefault(); });
-  // 옆 카드를 누르면 그 카드를 앞으로 (앞에 온 카드만 상세로 넘어간다)
-  document.addEventListener('click', function (e) {
-    var card = e.target.closest('[data-deck] .product');
-    if (!card) return;
-    var deck = card.closest('[data-deck]');
-    var moved = swipe && swipe.moved;
-    if (!moved && card.classList.contains('is-on')) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (!moved) turn(deck, Number(card.getAttribute('data-i')));
-    swipe = null;
-  }, true);
-  document.addEventListener('focusin', function (e) {
-    var card = e.target.closest && e.target.closest('[data-deck] .product:not(.is-on)');
-    if (card && e.target.matches(':focus-visible') && !swipe) turn(card.closest('[data-deck]'), Number(card.getAttribute('data-i')));
-  });
+  if (invRoot && invDeck) {
+    invRoot.addEventListener('click', function (e) {
+      var seg = e.target.closest('[data-inv-seg]');
+      if (seg) { setInvestTheme(seg.getAttribute('data-inv-seg')); return; }
+      var dot = e.target.closest('[data-inv-dot]');
+      if (dot) { setInvestTheme(dot.getAttribute('data-inv-dot')); return; }
+      var card = e.target.closest('[data-inv-card]');
+      if (card && !invDragMoved) {
+        var idx = Number(card.getAttribute('data-inv-card'));
+        if (idx !== invIdx) setInvestTheme(idx);
+      }
+    });
+    invDeck.addEventListener('scroll', function () {
+      if (invDrag || Date.now() < invLockUntil || window.Nov.current() !== 'invest' || window.Nov.moving() || invRoot.classList.contains('is-hidden')) return;
+      clearTimeout(invScrollTimer);
+      invScrollTimer = setTimeout(function () {
+        if (invDrag || Date.now() < invLockUntil || window.Nov.current() !== 'invest' || window.Nov.moving() || invRoot.classList.contains('is-hidden')) return;
+        var step = invStep();
+        if (!step) return;
+        var near = clamp(Math.round(invDeck.scrollLeft / step), 0, INV_NAMES.length - 1);
+        if (near !== invIdx) setInvestTheme(near, { scroll: false });
+      }, 60);
+    }, { passive: true });
+    // 마우스 드래그로도 가로 스와이프 가능 (모바일 터치는 기본 scroll-snap 사용)
+    var invDrag = null, invDragMoved = false;
+    invDeck.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button) return;
+      invDrag = { id: e.pointerId, x: e.clientX, left: invDeck.scrollLeft, moved: false };
+      invDragMoved = false;
+      invDeck.classList.add('is-dragging');
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!invDrag || e.pointerId !== invDrag.id) return;
+      var dx = e.clientX - invDrag.x;
+      if (Math.abs(dx) > 6) invDrag.moved = true;
+      invDeck.scrollLeft = invDrag.left - dx;
+    });
+    function endInvDrag(e) {
+      if (!invDrag || (e && e.pointerId !== invDrag.id)) return;
+      var d = invDrag;
+      invDrag = null;
+      invDeck.classList.remove('is-dragging');
+      invDragMoved = d.moved;
+      if (!d.moved) return;
+      var dx = (e ? e.clientX : d.x) - d.x;
+      var next = Math.abs(dx) >= 32 ? clamp(invIdx + (dx < 0 ? 1 : -1), 0, INV_NAMES.length - 1)
+        : clamp(Math.round(invDeck.scrollLeft / invStep()), 0, INV_NAMES.length - 1);
+      setInvestTheme(next);
+      setTimeout(function () { invDragMoved = false; }, 0);
+    }
+    document.addEventListener('pointerup', endInvDrag);
+    document.addEventListener('pointercancel', endInvDrag);
+    invDeck.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
 
   /* ── 칼럼 저장 ── */
   ACT.save = function (v, el) {
@@ -1928,6 +2006,7 @@
     else if (has('[data-send-to]')) { sendTo = el.getAttribute('data-v'); drawMoney('s'); }
     else if (has('[data-fill-from]')) { fillFrom = el.getAttribute('data-v'); drawMoney('c'); }
     else if (has('[data-picks]')) drawPicks(has('[data-picks]').getAttribute('data-picks'));
+    else if (has('.inv-leg')) setInvestTheme(el.getAttribute('data-inv-tab'));
     else if (has('.nw-holds')) { setKind(el.getAttribute('data-v')); drawNews(); }
     else if (has('[data-call]')) drawCall();
     else if (has('[data-check]')) drawLeave();
