@@ -167,7 +167,12 @@ em { font-style: normal; }
 @supports not (overflow-anchor: none) {
   .is-ios-app .top-veil::before {
     content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--bar) + min(var(--bar), 8px));
-    background: color-mix(in srgb, var(--top) 48%, transparent); -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6); mask: linear-gradient(#000 calc(100% - 12px), transparent);
+    background: color-mix(in srgb, var(--top) 48%, transparent);
+    -webkit-backdrop-filter: blur(var(--veil-blur, 8px)) saturate(1.6); backdrop-filter: blur(var(--veil-blur, 8px)) saturate(1.6);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
+    transform: translateZ(0);
+    will-change: backdrop-filter;
   }
 }
 /* iOS 가 켤 때 화면을 상태바 높이만큼 짧게 잡아 아래가 빈다(WebKit 313800). 바깥 틀이 100vh 면 끝까지 늘려 준다. 옛 아이콘의 100vh 는 화면보다 길어서(316008) 100% 로 둔다 */

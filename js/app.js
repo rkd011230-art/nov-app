@@ -117,14 +117,51 @@
     prepare(next, go, whole);
   }
 
+  function refreshVeil(el) {
+    if (!el || !document.documentElement.classList.contains('is-ios-app')) return;
+    var veil = el.querySelector('.top-veil');
+    if (!veil) return;
+    veil.style.setProperty('--veil-blur', '8.05px');
+    requestAnimationFrame(function () { veil.style.removeProperty('--veil-blur'); });
+  }
+
+  // 전환 애니메이션(transform) 중에는 .screen 안의 position:fixed(하단 탭바 · 일일브리핑 버튼)가 iOS Safari 에서 사라졌다 끝난 뒤 뿅 뜬다 → 동안만 현재 뷰포트 자리에 고정해 함께 밀린다
+  function pinFixed(el) {
+    var pinned = [];
+    if (!el) return pinned;
+    var viewH = el.clientHeight || window.innerHeight;
+    var scrollY = el.scrollTop || 0;
+    el.querySelectorAll('.tabs--fixed, .nw-brief').forEach(function (n) {
+      var cs = getComputedStyle(n);
+      if (cs.position !== 'fixed' || cs.display === 'none') return;
+      var bottom = parseFloat(cs.bottom) || 0;
+      var h = n.offsetHeight || 60;
+      n.style.position = 'absolute';
+      n.style.bottom = 'auto';
+      n.style.top = (scrollY + viewH - bottom - h) + 'px';
+      pinned.push(n);
+    });
+    return pinned;
+  }
+
+  function unpinFixed(list) {
+    list.forEach(function (n) {
+      n.style.position = '';
+      n.style.top = '';
+      n.style.bottom = '';
+    });
+  }
+
   function move(prev, next, dir) {
     if (!prev || !dir || reduceMotion || !next.animate) {
       if (prev) deactivate(prev);
       if (prev) focusScreen(next); // 첫 진입은 포커스를 옮기지 않는다
+      refreshVeil(next);
       resumeRest();
       return;
     }
 
+    var pinned = pinFixed(prev).concat(pinFixed(next));
     var timing = { duration: DURATION, easing: EASE, fill: 'both' };
     var anims;
     if (dir === 'push') {
@@ -132,14 +169,14 @@
       next.style.zIndex = '2';
       anims = [
         next.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], timing),
-        prev.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-25%)', filter: 'brightness(0.94)' }], timing)
+        prev.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-25%)' }], timing)
       ];
     } else {
       prev.style.zIndex = '2';
       next.style.zIndex = '1';
       anims = [
         prev.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], timing),
-        next.animate([{ transform: 'translateX(-25%)', filter: 'brightness(0.94)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], timing)
+        next.animate([{ transform: 'translateX(-25%)' }, { transform: 'translateX(0)' }], timing)
       ];
     }
 
@@ -151,9 +188,11 @@
       gliding = false;
       busy = null;
       anims.forEach(function (a) { a.cancel(); });
+      unpinFixed(pinned);
       deactivate(prev);
       next.style.zIndex = '';
       focusScreen(next);
+      refreshVeil(next);
       resumeRest();
     };
     anims[0].onfinish = busy;

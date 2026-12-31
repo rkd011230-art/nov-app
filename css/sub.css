@@ -9,7 +9,7 @@
 .sub { --pb: 34px; display: flex; flex-direction: column; min-height: 100%; background: var(--bg); padding-bottom: calc(var(--pb) + var(--safe-bottom)); }
 .sub:has(.foot) { --pb: 32px; }
 [data-screen="propensity"] .sub:has([data-when="after"]:not([hidden])) { padding-bottom: calc(40px + var(--safe-bottom)); } /* 설문을 마치면 맨 아래에 다시 하기 카드가 온다 */
-.sub > *, :where(.sub) .part > * { flex: none; margin-left: 16px; margin-right: 16px; }
+.sub > *, :where(.sub > .part, .sub > .part > .part) > * { flex: none; margin-left: 16px; margin-right: 16px; }
 /* 탭·접는 칸·입력 묶음: 상자 없이 안의 것만 화면 흐름에 놓는다 */
 .part { display: contents; }
 .sub > .top-veil { margin-left: 0; margin-right: 0; }
@@ -613,7 +613,8 @@ button.card { text-align: left; }
 }
 .inv-deck {
   display: flex; gap: 10px; align-items: stretch;
-  padding: 2px 0 6px 16px;
+  padding: 12px 0 26px 16px;
+  margin: -10px 0 -20px;
   overflow-x: auto; overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-padding-left: 16px;
@@ -689,7 +690,7 @@ button.card { text-align: left; }
 .inv-g-mid + .inv-g-story { margin-top: 10px; }
 .inv-g-story em { color: var(--brand); font-weight: 600; }
 
-.inv-dots { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
+.inv-dots { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
 .inv-dots button {
   position: relative; width: 6px; height: 6px; border-radius: 999px;
   background: #cbd3de; transition: width 0.2s, background 0.2s;
